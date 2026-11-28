@@ -1,0 +1,230 @@
+#gaia-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 38px;
+}
+
+#gaia-tabs .gaia-tab-icon {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px;
+  color: var(--ink);
+}
+
+#gaia-tabs .gaia-tab-icon svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+
+#gaia-tabs .gaia-tab-icon:is(:hover, [aria-selected="true"]) svg {
+  transform: rotate(38deg);
+}
+
+.gaia-panel:popover-open:has(#gaia-settings:not([hidden])),
+#gaia-settings:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.gaia-panel:has(#gaia-settings:not([hidden])) {
+  max-height: min(540px, var(--gaia-panel-avail-h));
+  overflow: clip;
+}
+
+#gaia-settings {
+  min-height: 0;
+}
+
+.gaia-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #a89c83 transparent;
+}
+
+.gaia-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px;
+  border: var(--control-border);
+  border-radius: 13px;
+  background: #152521cc;
+}
+
+.gaia-settings-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.gaia-settings-group-title {
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.gaia-settings-pill-btn {
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid #96f2e866;
+  border-radius: 999px;
+  background: #1d3630;
+  color: var(--aqua);
+  font-size: .7rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.gaia-settings-pill-btn:hover {
+  border-color: var(--aqua);
+  background: var(--control-hover);
+}
+
+.gaia-settings-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-top: 1px solid #fff1d714;
+  cursor: pointer;
+}
+
+.gaia-settings-item:first-of-type {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.gaia-settings-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gaia-settings-label {
+  font-size: .82rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.gaia-settings-desc {
+  font-size: .72rem;
+  color: #d5ceb8;
+  line-height: 1.3;
+}
+
+.gaia-switch {
+  appearance: none;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid #ffe9c24d;
+  border-radius: 999px;
+  background: #101e1a;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.gaia-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #cfc6b0;
+  transition: transform 160ms cubic-bezier(.22, 1, .36, 1), background 160ms ease;
+}
+
+.gaia-switch:checked {
+  border-color: var(--aqua);
+  background: #23534b;
+}
+
+.gaia-switch:checked::after {
+  transform: translateX(16px);
+  background: var(--aqua);
+}
+
+.gaia-switch:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.gaia-settings-field {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.gaia-settings-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: var(--control-border);
+  border-radius: 9px;
+  background: #111e1a;
+  color: var(--ink);
+  font: inherit;
+  font-size: .82rem;
+}
+
+.gaia-settings-input:focus-visible {
+  outline: 1px solid var(--aqua);
+}
+
+.gaia-settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.gaia-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: var(--control-border);
+  border-radius: 9px;
+  background: var(--control);
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.gaia-settings-btn:hover {
+  border-color: var(--aqua);
+  background: var(--control-hover);
+}
+
+.gaia-settings-btn-wide {
+  grid-column: 1 / -1;
+}
+
+/* Reglas de ocultación de capas superpuestas en el visor 360° */
+#tour[data-hide-products="true"] .product-hotspot,
+#tour[data-hide-points="true"] :is(.point-hotspot, .gaia-marker),
+#tour[data-hide-arrows="true"] .tour-hotspot,
+#tour[data-hide-kiosk="true"] .kiosk-stage,
+#tour[data-hide-route-guide="true"] .viewer-route-guide,
+#tour[data-hide-quiz="true"] #gaia-point-quiz {
+  display: none !important;
+}
