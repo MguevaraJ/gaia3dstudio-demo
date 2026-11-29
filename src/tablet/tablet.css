@@ -1,0 +1,219 @@
+.tablet-stage {
+  z-index: 6;
+}
+
+.tablet-screen {
+  border: 2.5px solid #355c52;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #122621 0%, #0e1e1a 60%, #0a1613 100%);
+  box-shadow: inset 0 0 24px #030907d9, 0 0 20px #5cd6c833;
+}
+
+.tablet-screen[data-focused="true"] {
+  border-color: #62e5d6;
+  box-shadow: inset 0 0 26px #030907cc, 0 0 26px #62e5d640;
+}
+
+.tablet-peek-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 18px;
+  border: 0;
+  border-bottom: 1px solid #62e5d640;
+  background: linear-gradient(180deg, #1b3b34 0%, #112621 100%);
+  color: #fff1d7;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 160ms ease;
+}
+
+.tablet-peek-bar:hover {
+  background: linear-gradient(180deg, #244d44 0%, #16332c 100%);
+}
+
+.tablet-peek-handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: #7ef5e7;
+  box-shadow: 0 0 8px #7ef5e799;
+}
+
+.tablet-peek-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tablet-peek-text strong {
+  font-size: 13px;
+  letter-spacing: .1em;
+  color: #7ef5e7;
+}
+
+.tablet-peek-text small {
+  font-size: 12px;
+  color: #ffe2b6;
+  font-weight: 600;
+}
+
+.tablet-screen[data-focused="true"] .tablet-peek-bar {
+  display: none;
+}
+
+.tablet-screen:not([data-focused="true"]) .tablet-topbar {
+  display: none;
+}
+
+.tablet-screen:not([data-focused="true"]) .tablet-content-slot {
+  pointer-events: none;
+  opacity: 0.45;
+  filter: blur(1px);
+}
+
+.tablet-topbar {
+  min-height: 28px;
+  padding: 2px 10px;
+  cursor: grab;
+  user-select: none;
+}
+
+.tablet-drag-pill {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: #7ef5e766;
+  box-shadow: 0 0 6px #7ef5e740;
+}
+
+.tablet-lower-btn {
+  width: auto;
+  height: 24px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #62e5d64d;
+  background: #17332d;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.tablet-lower-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tablet-content-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.tablet-screen[data-focused="true"] .tablet-content-slot {
+  cursor: grab;
+  user-select: none;
+}
+
+.tablet-screen[data-dragging="true"],
+.tablet-screen[data-dragging="true"] .tablet-content-slot,
+.tablet-screen[data-dragging="true"] .tablet-topbar {
+  cursor: grabbing !important;
+}
+
+.tablet-content-slot > .gaia-panel {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 4px 12px 10px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: #62e5d64d transparent;
+  --gaia-details: 1 !important;
+}
+
+.tablet-content-slot > .gaia-panel * {
+  scrollbar-width: thin;
+  scrollbar-color: #62e5d64d transparent;
+}
+
+.tablet-content-slot > .gaia-panel .gaia-panel-header {
+  margin-bottom: 6px;
+}
+
+.tablet-content-slot > .gaia-panel #gaia-tabs button {
+  min-height: 34px;
+  padding: 2px 0;
+}
+
+.tablet-content-slot > .gaia-panel #map-title {
+  display: none;
+}
+
+.tablet-content-slot > .gaia-panel .scene-heading {
+  margin-bottom: 6px;
+}
+
+.tablet-content-slot > .gaia-panel #scene-nav {
+  margin-bottom: 8px;
+}
+
+.tablet-content-slot > .gaia-panel .gaia-actions {
+  gap: 6px;
+}
+
+.tablet-content-slot > .gaia-panel .gaia-product-header {
+  margin-bottom: 8px;
+}
+
+.tablet-content-slot > .gaia-panel > * {
+  opacity: 1 !important;
+}
+
+/* En modo tablet se oculta el botón flotante de Gaia, pero la tarjeta del tour se muestra como HUD superior */
+#tour[data-interface-mode="tablet"] :is(#gaia-heart-button, #gaia-button) {
+  display: none !important;
+}
+
+#tour[data-interface-mode="tablet"] .gaia-float {
+  --gaia-left: 50dvw;
+  --gaia-rest-top: 86px;
+  left: 50dvw !important;
+  top: max(68px, env(safe-area-inset-top)) !important;
+  translate: -50% 0 !important;
+  z-index: 5;
+}
+
+#tour[data-interface-mode="tablet"] .gaia-tour-card:not([hidden]) {
+  position: static;
+  translate: none;
+  width: min(21rem, calc(100dvw - 32px));
+  max-height: 46dvh;
+}
+
+#tour[data-interface-mode="tablet"][data-tablet-focused="true"] .gaia-tour-card {
+  visibility: hidden;
+}
+
+#tour[data-kiosk-focused="true"] .tablet-stage {
+  opacity: 0;
+  pointer-events: none;
+}

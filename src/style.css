@@ -780,19 +780,20 @@ noscript { z-index: 2; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 10px;
   text-align: center;
   font-size: .76rem;
   font-weight: 650;
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 #gaia-products .gaia-product-card-add[data-in-cart="true"],
 #gaia-products .gaia-product-add-cta[data-in-cart="true"] {
   border-color: var(--gold);
   color: var(--gold);
-}
-#gaia-products .gaia-product-add-cta {
-  width: 100%;
-  margin-top: 10px;
 }
 #gaia-cart-empty { color: #ebe5d4; font-size: .85rem; }
 .gaia-cart-item {
@@ -945,6 +946,7 @@ noscript { z-index: 2; }
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: 10px;
+  overflow-x: hidden;
 }
 .gaia-product-body figure { margin: 0; }
 .gaia-product-body figcaption {

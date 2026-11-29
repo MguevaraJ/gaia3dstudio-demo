@@ -126,8 +126,8 @@ export function createProductsController(options: ProductsControllerOptions) {
       const qty = cartStore.getQuantity(activeProduct.label);
       const priceStr = formatUsd(activeProduct.price);
       detailAddButton.textContent = qty > 0
-        ? `✓ En el carrito (${qty}) · Agregar otro (${priceStr})`
-        : `+ Agregar al carrito · ${priceStr}`;
+        ? `✓ En carrito (${qty}) · +1`
+        : `+ Agregar · ${priceStr}`;
       detailAddButton.dataset.inCart = String(qty > 0);
     }
 
@@ -341,7 +341,9 @@ export function createProductsController(options: ProductsControllerOptions) {
       return item;
     }));
     syncCartUI();
-    const isTabVisible = panel.matches(':popover-open') && tab.getAttribute('aria-selected') === 'true';
+    const isTabVisible =
+      (panel.matches(':popover-open') || Boolean(panel.closest('.tablet-screen[data-focused="true"]'))) &&
+      tab.getAttribute('aria-selected') === 'true';
     flushPreviews(isTabVisible);
   }
 

@@ -8,6 +8,7 @@ export interface OverlaySettingsState {
   routeGuide: boolean;
   quiz: boolean;
   smoothMotion: boolean;
+  tabletMode: boolean;
 }
 
 export type OverlaySettingKey = keyof OverlaySettingsState;
@@ -41,6 +42,7 @@ const DEFAULT_SETTINGS: OverlaySettingsState = {
   routeGuide: true,
   quiz: true,
   smoothMotion: true,
+  tabletMode: false,
 };
 
 const OVERLAY_ITEMS: Array<{ key: OverlaySettingKey; label: string; desc: string }> = [
@@ -76,7 +78,7 @@ const OVERLAY_ITEMS: Array<{ key: OverlaySettingKey; label: string; desc: string
   },
 ];
 
-const DATA_ATTR_MAP: Record<OverlaySettingKey, string> = {
+const DATA_ATTR_MAP: Partial<Record<OverlaySettingKey, string>> = {
   products: 'hideProducts',
   points: 'hidePoints',
   arrows: 'hideArrows',
@@ -141,6 +143,13 @@ export function createSettingsController(options: SettingsControllerOptions) {
         </div>
         <label class="gaia-settings-item">
           <span class="gaia-settings-text">
+            <span class="gaia-settings-label">Modo Tablet en mano 3D (Prototipo)</span>
+            <span class="gaia-settings-desc">Reemplaza el menú flotante de Gaia por una tablet 3D integrada abajo en mano.</span>
+          </span>
+          <input type="checkbox" class="gaia-switch" data-setting-key="tabletMode">
+        </label>
+        <label class="gaia-settings-item">
+          <span class="gaia-settings-text">
             <span class="gaia-settings-label">Transiciones y efectos suaves</span>
             <span class="gaia-settings-desc">Animaciones de cámara, caminata 3D y flotación de Gaia.</span>
           </span>
@@ -192,6 +201,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
 
   function applyDomAttributes() {
     for (const [key, attr] of Object.entries(DATA_ATTR_MAP) as Array<[OverlaySettingKey, string]>) {
+      if (!attr) continue;
       if (!state[key]) tourRoot.dataset[attr] = 'true';
       else delete tourRoot.dataset[attr];
     }

@@ -35,6 +35,11 @@
 - `src/presentation/presentation-stage.ts` (331L): Sincronizador espacial 360° (`WebGLRenderer` + proyección `matrix3d`) anclado a la derecha de `punto-3` con caminata de acercamiento y raycasting.
 - `src/presentation/presentation-ui.ts` (267L): Controlador táctil de presentación interactiva de diapositivas con navegación por clic (`Anterior` / `Siguiente` / indicadores) y onda táctil.
 - `src/presentation/presentation.css` (201L): Estilos dedicados de las diapositivas interactivas, tarjetas de métricas y controles del pedestal.
+- `src/tablet/tablet-model.ts` (161L): Modelo 3D Three.js procedural de la tablet táctica en mano (chasis metálico cepillado, marco de bronce, grips laterales, cámara frontal y tiras LED reactivas).
+- `src/tablet/tablet-stage.ts` (315L): Escenario híbrido en primera persona (`WebGLRenderer` + proyección `matrix3d` CSS3D) que mantiene la tablet asomando abajo en mano, la levanta al tocarla con balanceo inercial de cámara y aloja `#gaia-panel` en su pantalla.
+- `src/tablet/tablet.css` (166L): Estilos de la pantalla táctil de la tablet, barra de asomo (`tablet-peek-bar`), botón de guardado y adaptación del panel de Gaia dentro del dispositivo.
+- `src/ui/entrance-intro.ts` (279L): Controlador de la animación de bienvenida "Living Sanctuary" (paralaje 3D, emblema SVG animado, partículas bioluminiscentes en Canvas 2D y transición Portal Warp al visor 360°).
+- `src/ui/entrance-intro.css` (219L): Estilos de atmósfera volumétrica (rayos de sol, viñeta), Ken Burns, emblema superior y destello de cruce de portal.
 - `src/ui/point-quiz.ts` (146L): Controlador modular de cuestionarios educativos en puntos de interés (`createPointQuizController`).
 - `src/ui/products.ts` (378L): Controlador modular de Productos y Carrito (`createProductsController`) conectado a `CartStore` con precios USD, hidratación perezosa en idle y acceso directo al Autopago.
 - `src/ui/gallery.ts` (370L): Controlador modular de la pestaña Galería (`createGalleryController`) con renderizado diferido y carga progresiva (`thumb.jpg` → `preview.jpg`).
