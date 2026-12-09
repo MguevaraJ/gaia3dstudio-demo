@@ -10,6 +10,7 @@ import {
   preloadImage,
   scheduleAdjacentPreload,
   warmSceneOnIntent,
+  withPanoramaVersion,
 } from './network-loader';
 import {
   createOutgoingOverlayDissolver,
@@ -99,10 +100,10 @@ export function createPanorama(
       ...scene,
       links: [],
       panorama: {
-        baseUrl: `${path}/preview.jpg`,
+        baseUrl: withPanoramaVersion(`${path}/preview.jpg`),
         levels: activeLevels,
         tileUrl: (col: number, row: number, level: number) => {
-          const url = `${path}/${activeLevels[level].width}/${col}-${row}.jpg`;
+          const url = withPanoramaVersion(`${path}/${activeLevels[level].width}/${col}-${row}.jpg`);
           const tracker = activeTileTracker;
           if (tracker && !tracker.settled && tracker.collecting && tracker.sceneId === scene.id) {
             tracker.requestedCount++;
@@ -337,7 +338,7 @@ export function createPanorama(
   }
 
   // Only preload the initial scene preview at boot; adjacent scenes load in idle waterfall after ready.
-  void preloadImage(`${panoramaPath(activeScenes[0].id)}/preview.jpg`, 'high');
+  void preloadImage(withPanoramaVersion(`${panoramaPath(activeScenes[0].id)}/preview.jpg`), 'high');
 
   interface ProductHotspotEntry {
     product: SceneProduct;

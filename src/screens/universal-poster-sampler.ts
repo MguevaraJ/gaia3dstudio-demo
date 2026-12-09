@@ -13,6 +13,7 @@ import {
 } from '../tour/universal-posters';
 import { runWhenIdle } from '../viewer/network-loader';
 import { panoramaPath } from '../viewer/panorama';
+import { withPanoramaVersion } from '../viewer/network-loader';
 import {
   createTopicPosterTexture,
   UNIVERSAL_SCREEN_FRONT_Z,
@@ -163,7 +164,7 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
     const jobs: Promise<{ col: number; row: number; img: HTMLImageElement }>[] = [];
     for (let row = rowMin; row <= rowMax; row++) {
       for (let col = colMin; col <= colMax; col++) {
-        jobs.push(loadImage(`${baseUrl}/${TILE_LEVEL_WIDTH}/${col}-${row}.jpg`).then((img) => ({ col, row, img })));
+        jobs.push(loadImage(withPanoramaVersion(`${baseUrl}/${TILE_LEVEL_WIDTH}/${col}-${row}.jpg`)).then((img) => ({ col, row, img })));
       }
     }
     const tiles = await Promise.all(jobs);
@@ -188,7 +189,7 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
   }
 
   async function loadPatchFromPreview(baseUrl: string, plane: ScreenWorldPlane): Promise<PanoramaCropPatch> {
-    const img = await loadImage(`${baseUrl}/preview.jpg`);
+    const img = await loadImage(withPanoramaVersion(`${baseUrl}/preview.jpg`));
     const panoW = img.naturalWidth || 3072;
     const panoH = img.naturalHeight || 1536;
     const { minEu, maxEu, minEv, maxEv } = computeEquirectBounds(plane);

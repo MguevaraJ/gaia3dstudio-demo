@@ -1,5 +1,11 @@
 import { scenes, tileLevels, type Scene, type SceneId, type TileLevel } from '../tour/manifest';
 
+const PANORAMA_CACHE_VERSION = '20261209-1805';
+
+export function withPanoramaVersion(url: string): string {
+  return url.includes('?') ? `${url}&v=${PANORAMA_CACHE_VERSION}` : `${url}?v=${PANORAMA_CACHE_VERSION}`;
+}
+
 export type NetworkTier = 'constrained' | 'moderate' | 'fast';
 
 interface NetworkInformation {
@@ -92,7 +98,7 @@ function getCentralArrivalTiles(basePath: string, arrivalYaw = 0, levels: TileLe
   const urls: string[] = [];
   for (const col of cols) {
     for (let row = 0; row < level0.rows; row++) {
-      urls.push(`${basePath}/${level0.width}/${col}-${row}.jpg`);
+      urls.push(withPanoramaVersion(`${basePath}/${level0.width}/${col}-${row}.jpg`));
     }
   }
   return urls;
@@ -104,7 +110,7 @@ export function warmSceneOnIntent(
   arrivalYaw = 0,
   levels: TileLevel[] = tileLevels,
 ): void {
-  void preloadImage(`${basePath}/preview.jpg`, 'high').then(() => {
+  void preloadImage(withPanoramaVersion(`${basePath}/preview.jpg`), 'high').then(() => {
     if (getNetworkTier() === 'constrained') return;
     for (const tileUrl of getCentralArrivalTiles(basePath, arrivalYaw, levels).slice(0, 2)) {
       void preloadImage(tileUrl, 'low');
@@ -137,7 +143,7 @@ export function scheduleAdjacentPreload(
   const queue: string[] = [];
   for (const { id, arrivalYaw } of [...linkedIds, ...remainingIds]) {
     const base = getPath(id);
-    queue.push(`${base}/preview.jpg`, `${base}/thumb.jpg`);
+    queue.push(withPanoramaVersion(`${base}/preview.jpg`), withPanoramaVersion(`${base}/thumb.jpg`));
     if (getNetworkTier() === 'fast') {
       queue.push(...getCentralArrivalTiles(base, arrivalYaw, levels).slice(0, 4));
     }
