@@ -1,9 +1,18 @@
-export type SceneId = 'portico' | 'punto-2' | 'punto-3';
+export type SceneId = string;
 
-type SceneLink = {
+export type ExperienceId = 'gaia' | 'universal';
+
+export interface TileLevel {
+  width: number;
+  cols: number;
+  rows: number;
+}
+
+export type SceneLink = {
   nodeId: SceneId;
   position: { yaw: string; pitch: string };
   arrivalYaw: number;
+  categoryLabel?: string;
 };
 
 export type PointQuizQuestion = {
@@ -16,6 +25,12 @@ export type ScenePoint = {
   label: string;
   description: string;
   position: { yaw: string; pitch: string };
+  curiosity?: boolean;
+  trivia?: boolean;
+  posterLabel?: boolean;
+  screenId?: string;
+  audioSrc?: string;
+  videoSrc?: string;
   quiz?: [PointQuizQuestion, PointQuizQuestion];
 };
 
@@ -45,7 +60,7 @@ export const PRESENTATION_PEDESTAL = {
   mobileFocusZoom: 46,
 } as const;
 
-type Scene = {
+export type Scene = {
   id: SceneId;
   name: string;
   description: string;
@@ -53,6 +68,40 @@ type Scene = {
   products: SceneProduct[];
   links: SceneLink[];
 };
+
+export interface SceneCategory {
+  id: string;
+  name: string;
+  sceneIds: SceneId[];
+  audioSrc?: string;
+}
+
+export interface PresenterVideoConfig {
+  sceneId: SceneId;
+  src: string;
+  position: { yaw: string; pitch: string };
+  distance: number;
+  height: number;
+  floorY: number;
+  aspectRatio: number;
+}
+
+export interface ExperienceConfig {
+  id: ExperienceId;
+  name: string;
+  brandText: string;
+  brandSubtext: string;
+  agentName: string;
+  avatar: 'heart' | 'universal-u';
+  tabletTitle: string;
+  tabletSubtitle: string;
+  scenes: [Scene, ...Scene[]];
+  categories?: SceneCategory[];
+  tileLevels: TileLevel[];
+  homeView: { yaw: number; pitch: number; zoom: number };
+  enableGaiaExtras: boolean;
+  presenterVideo?: PresenterVideoConfig;
+}
 
 export const scenes: [Scene, ...Scene[]] = [
   {
@@ -329,10 +378,25 @@ export const scenes: [Scene, ...Scene[]] = [
   },
 ];
 
-export const tileLevels = [
+export const tileLevels: TileLevel[] = [
   { width: 3072, cols: 4, rows: 2 },
   { width: 6144, cols: 8, rows: 4 },
   { width: 12288, cols: 16, rows: 8 },
 ];
 
 export const homeView = { yaw: 0, pitch: 0, zoom: 30 };
+
+export const gaiaExperience: ExperienceConfig = {
+  id: 'gaia',
+  name: 'Gaia World',
+  brandText: 'GAIA',
+  brandSubtext: 'WORLD',
+  agentName: 'Gaia',
+  avatar: 'heart',
+  tabletTitle: 'GAIA PAD',
+  tabletSubtitle: 'ASISTENTE DE CAMPO',
+  scenes,
+  tileLevels,
+  homeView,
+  enableGaiaExtras: true,
+};

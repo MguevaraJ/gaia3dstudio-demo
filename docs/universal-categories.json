@@ -1,0 +1,269 @@
+[
+  {
+    "id": "recepcion",
+    "name": "Ingreso",
+    "scenes": [
+      {
+        "slug": "escena-2_1",
+        "file": "RECEPCION/Escena 2_2.png",
+        "label": "Paseo del Lago y Arco Principal"
+      },
+      {
+        "slug": "escena-1_1",
+        "file": "RECEPCION/Universal_Idiomas_Escena_7_16K_texturas.png",
+        "label": "Plaza de Acceso y Jardines"
+      },
+      {
+        "slug": "escena-3_1",
+        "file": "RECEPCION/Escena 3_2.png",
+        "label": "Muelle y Tótems Informativos"
+      },
+      {
+        "slug": "escena-4_1",
+        "file": "RECEPCION/Escena 4_2.png",
+        "label": "Mirador Frente al Lago"
+      },
+      {
+        "slug": "escena-5_1",
+        "file": "RECEPCION/Universal_Idiomas_Escena_6_16K_sin_marca.png",
+        "label": "Pórtico de Arcos de Entrada"
+      }
+    ]
+  },
+  {
+    "id": "francia",
+    "name": "Mundo Francés",
+    "scenes": [
+      {
+        "slug": "escena-1_1_1",
+        "file": "FRANCIA/Escena 1_2.png",
+        "label": "Torre Eiffel y Pabellón Central"
+      },
+      {
+        "slug": "escena-2",
+        "file": "FRANCIA/Escena 2_1.png",
+        "label": "Puente y Jardines de Monet"
+      },
+      {
+        "slug": "escena-3",
+        "file": "FRANCIA/Escena 3_1.png",
+        "label": "Palacio de Versalles"
+      },
+      {
+        "slug": "escena-4_1_1",
+        "file": "FRANCIA/Escena 4_2.png",
+        "label": "Galería del Louvre"
+      },
+      {
+        "slug": "escena-5_1_1",
+        "file": "FRANCIA/Escena 5_2.png",
+        "label": "Isla de Mont-Saint-Michel"
+      }
+    ]
+  },
+  {
+    "id": "portugal",
+    "name": "Mundo Portugués",
+    "scenes": [
+      {
+        "slug": "escena-1_3",
+        "file": "PORTUGAL/Escena 1_4.png",
+        "label": "Zona de Descanso y Murales"
+      },
+      {
+        "slug": "escena-2_3_1",
+        "file": "PORTUGAL/Escena 2_4.png",
+        "label": "Escenario Cultural Lusófono"
+      },
+      {
+        "slug": "escena-3_3_1",
+        "file": "PORTUGAL/Escena 3_4.png",
+        "label": "Monumento Cristo Rei y Plaza Azul"
+      },
+      {
+        "slug": "escena-4_3",
+        "file": "PORTUGAL/Escena 4_4.png",
+        "label": "Pabellón de Portugal"
+      },
+      {
+        "slug": "escena-5_3",
+        "file": "PORTUGAL/Escena 5_4.png",
+        "label": "Plaza Central y Pabellón de Brasil"
+      },
+      {
+        "slug": "escena-6_2",
+        "file": "PORTUGAL/Escena 6_3.png",
+        "label": "Jardín Tropical y Mirador"
+      }
+    ]
+  },
+  {
+    "id": "alemania",
+    "name": "Mundo Alemán",
+    "scenes": [
+      {
+        "slug": "escena-1",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_1_Nieve_360_16K.png",
+        "label": "Torre Medieval y Entrada Nevada"
+      },
+      {
+        "slug": "escena-2_2",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_2_Nieve_360_16K.png",
+        "label": "Plaza de Invierno y Carrusel"
+      },
+      {
+        "slug": "escena-3_2",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_3_Nieve_360_16K.png",
+        "label": "Cabaña Alpina y Sendero Nevado"
+      },
+      {
+        "slug": "escena-4",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_4_Nieve_360_16K.png",
+        "label": "Castillo de Cuento y Paseo Rojo"
+      },
+      {
+        "slug": "escena-5",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_5_Nieve_360_16K.png",
+        "label": "Aldea Bávara de Invierno"
+      },
+      {
+        "slug": "escena-6",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_6_Nieve_360_16K.png",
+        "label": "Escenario Clásico de Beethoven"
+      },
+      {
+        "slug": "escena-7",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_7_Nieve_360_16K.png",
+        "label": "Taberna Alemana y Terraza"
+      },
+      {
+        "slug": "escena-8",
+        "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_8_Nieve_360_16K.png",
+        "label": "Feria Invernal y Puesto de Pretzels"
+      }
+    ]
+  },
+  {
+    "id": "inglaterra-eeuu",
+    "name": "Mundo Inglés",
+    "scenes": [
+      {
+        "slug": "escena-1_1_3",
+        "file": "INGLES/Escena 1_1_3.png",
+        "label": "Acceso English Experience"
+      },
+      {
+        "slug": "escena-2_1_2",
+        "file": "INGLES/Escena 2_1_2.png",
+        "label": "Rotonda Central y Cohete Espacial"
+      },
+      {
+        "slug": "escena-3_1_2",
+        "file": "INGLES/Escena 3_1_2.png",
+        "label": "Torre Big Ben y Zona Británica"
+      },
+      {
+        "slug": "escena-4_1_3",
+        "file": "INGLES/Escena 4_1_3.png",
+        "label": "Paseo Nocturno de Londres"
+      },
+      {
+        "slug": "escena-5_1_3",
+        "file": "INGLES/Escena 5_1_3.png",
+        "label": "Pabellón Education & Kids"
+      },
+      {
+        "slug": "escena-6_1_1",
+        "file": "INGLES/Escena 6_1_1.png",
+        "label": "Sala Lifestyle en Inglés"
+      },
+      {
+        "slug": "escena-7_1_1",
+        "file": "INGLES/Escena 7_1_1.png",
+        "label": "Galería de Inmersión Inglesa"
+      }
+    ]
+  },
+  {
+    "id": "ninos",
+    "name": "Mundo Niños",
+    "scenes": [
+      {
+        "slug": "escena-1_2",
+        "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 1_3.png",
+        "label": "Zona de Juegos y Bienvenida"
+      },
+      {
+        "slug": "escena-2_3",
+        "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena2_1.png",
+        "label": "Mesas Creativas y Globos"
+      },
+      {
+        "slug": "escena-3_3",
+        "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 3_1.png",
+        "label": "Estación de Idiomas y Lectura"
+      },
+      {
+        "slug": "escena-4_2",
+        "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 4_2.png",
+        "label": "Autobús Rojo y Plaza Infantil"
+      },
+      {
+        "slug": "escena-5_2",
+        "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 5_2.png",
+        "label": "Área ABC y Teatro Infantil"
+      }
+    ]
+  },
+  {
+    "id": "espanol",
+    "name": "Mundo Español",
+    "scenes": [
+      {
+        "slug": "escena-1_1_2",
+        "file": "ESPAÑOL/Escena 1_1_2.png",
+        "label": "Paseo de las Chivas Tradicionales"
+      },
+      {
+        "slug": "escena-2_1_1",
+        "file": "ESPAÑOL/Escena 2_1_1.png",
+        "label": "Plaza de Palmeras y Artesanías"
+      },
+      {
+        "slug": "escena-3_1_1",
+        "file": "ESPAÑOL/Escena 3_1_1.png",
+        "label": "Kiosco Central y Fachada Colonial"
+      },
+      {
+        "slug": "escena-4_1_2",
+        "file": "ESPAÑOL/Escena 4_1_2.png",
+        "label": "Muro Universal y Jardín Tropical"
+      },
+      {
+        "slug": "escena-5_1_2",
+        "file": "ESPAÑOL/Escena 5_1_2.png",
+        "label": "Calendario Prehispánico y Plaza"
+      },
+      {
+        "slug": "escena-6_1",
+        "file": "ESPAÑOL/Escena 6_1.png",
+        "label": "Relieve Ancestral y Paseo Costero"
+      },
+      {
+        "slug": "escena-7_1",
+        "file": "ESPAÑOL/Escena 7_1.png",
+        "label": "Escultura Folclórica y Descanso"
+      },
+      {
+        "slug": "escena-8_1",
+        "file": "ESPAÑOL/Escena 8_1.png",
+        "label": "Traje Típico y Casa Tradicional"
+      },
+      {
+        "slug": "escena-9",
+        "file": "ESPAÑOL/Escena 9.png",
+        "label": "Jardín de Guacamayos y Rotonda"
+      }
+    ]
+  }
+]

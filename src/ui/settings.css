@@ -1,5 +1,5 @@
-#gaia-tabs {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) 38px;
+#gaia-tabs > .gaia-tab-icon {
+  flex: 0 0 38px;
 }
 
 #gaia-tabs .gaia-tab-icon {
@@ -26,15 +26,18 @@
 }
 
 .gaia-panel:has(#gaia-settings:not([hidden])) {
-  max-height: min(540px, var(--gaia-panel-avail-h));
+  height: min(740px, var(--gaia-panel-avail-h));
+  max-height: min(740px, var(--gaia-panel-avail-h));
   overflow: clip;
 }
 
 #gaia-settings {
+  flex: 1;
   min-height: 0;
 }
 
 .gaia-settings-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -219,12 +222,18 @@
   grid-column: 1 / -1;
 }
 
-/* Reglas de ocultación de capas superpuestas en el visor 360° */
+/* Reglas de ocultación suave de capas superpuestas en el visor 360° */
 #tour[data-hide-products="true"] .product-hotspot,
 #tour[data-hide-points="true"] :is(.point-hotspot, .gaia-marker),
 #tour[data-hide-arrows="true"] .tour-hotspot,
 #tour[data-hide-kiosk="true"] .kiosk-stage,
 #tour[data-hide-route-guide="true"] .viewer-route-guide,
+#tour[data-hide-quiz="true"] :is(.point-hotspot[data-kind="trivia"], .gaia-marker[data-kind="trivia"]) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 220ms ease, visibility 0s linear 220ms !important;
+}
 #tour[data-hide-quiz="true"] #gaia-point-quiz {
   display: none !important;
 }

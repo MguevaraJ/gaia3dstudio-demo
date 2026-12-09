@@ -1,4 +1,4 @@
-import { scenes, tileLevels, type SceneId } from '../tour/manifest';
+import { scenes, tileLevels, type Scene, type SceneId, type TileLevel } from '../tour/manifest';
 
 export type NetworkTier = 'constrained' | 'moderate' | 'fast';
 
@@ -27,11 +27,8 @@ export function getNetworkTier(): NetworkTier {
   return 'fast';
 }
 
-export function getAdaptiveTileLevels() {
-  const tier = getNetworkTier();
-  if (tier === 'constrained') return tileLevels.slice(0, 1);
-  if (tier === 'moderate') return tileLevels.slice(0, 2);
-  return tileLevels;
+export function getAdaptiveTileLevels(levels: TileLevel[] = tileLevels): TileLevel[] {
+  return [...levels];
 }
 
 export function shouldAutoPreload(): boolean {
@@ -85,8 +82,8 @@ export function runWhenIdle(task: () => void, timeout = 1200): () => void {
   return () => window.clearTimeout(id);
 }
 
-function getCentralArrivalTiles(basePath: string, arrivalYaw = 0): string[] {
-  const level0 = tileLevels[0];
+function getCentralArrivalTiles(basePath: string, arrivalYaw = 0, levels: TileLevel[] = tileLevels): string[] {
+  const level0 = levels[0];
   const normYaw = ((arrivalYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   const centerCol = Math.floor((normYaw / (Math.PI * 2)) * level0.cols) % level0.cols;
   const prevCol = (centerCol - 1 + level0.cols) % level0.cols;
@@ -102,13 +99,14 @@ function getCentralArrivalTiles(basePath: string, arrivalYaw = 0): string[] {
 }
 
 export function warmSceneOnIntent(
-  sceneId: SceneId,
+  _sceneId: SceneId,
   basePath: string,
   arrivalYaw = 0,
+  levels: TileLevel[] = tileLevels,
 ): void {
   void preloadImage(`${basePath}/preview.jpg`, 'high').then(() => {
     if (getNetworkTier() === 'constrained') return;
-    for (const tileUrl of getCentralArrivalTiles(basePath, arrivalYaw).slice(0, 2)) {
+    for (const tileUrl of getCentralArrivalTiles(basePath, arrivalYaw, levels).slice(0, 2)) {
       void preloadImage(tileUrl, 'low');
     }
   });
@@ -119,18 +117,20 @@ let cancelActiveQueue: (() => void) | undefined;
 export function scheduleAdjacentPreload(
   currentId: SceneId,
   getPath: (id: SceneId) => string,
+  activeScenes: readonly Scene[] = scenes,
+  levels: TileLevel[] = tileLevels,
 ): void {
   cancelActiveQueue?.();
   if (!shouldAutoPreload()) return;
 
-  const currentScene = scenes.find((s) => s.id === currentId);
+  const currentScene = activeScenes.find((s) => s.id === currentId);
   if (!currentScene) return;
 
   const linkedIds = currentScene.links.map((l) => ({
     id: l.nodeId,
     arrivalYaw: l.arrivalYaw,
   }));
-  const remainingIds = scenes
+  const remainingIds = activeScenes
     .filter((s) => s.id !== currentId && !linkedIds.some((l) => l.id === s.id))
     .map((s) => ({ id: s.id, arrivalYaw: 0 }));
 
@@ -139,7 +139,7 @@ export function scheduleAdjacentPreload(
     const base = getPath(id);
     queue.push(`${base}/preview.jpg`, `${base}/thumb.jpg`);
     if (getNetworkTier() === 'fast') {
-      queue.push(...getCentralArrivalTiles(base, arrivalYaw).slice(0, 4));
+      queue.push(...getCentralArrivalTiles(base, arrivalYaw, levels).slice(0, 4));
     }
   }
 

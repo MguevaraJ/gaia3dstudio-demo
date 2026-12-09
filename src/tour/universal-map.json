@@ -1,0 +1,1855 @@
+{
+  "initialSceneId": "escena-2-1",
+  "sceneCount": 45,
+  "scenes": [
+    {
+      "id": "escena-2-1",
+      "name": "Escena 2_1",
+      "image": "Escena 2_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-1",
+          "position": {
+            "yaw": "-57.06deg",
+            "pitch": "-8.47deg"
+          },
+          "arrivalYaw": -22.07
+        },
+        {
+          "nodeId": "escena-3-1",
+          "position": {
+            "yaw": "48.71deg",
+            "pitch": "-10.19deg"
+          },
+          "arrivalYaw": -18.86
+        },
+        {
+          "nodeId": "escena-5-1",
+          "position": {
+            "yaw": "-3.46deg",
+            "pitch": "-2.96deg"
+          },
+          "arrivalYaw": -0.59
+        }
+      ]
+    },
+    {
+      "id": "escena-3-1",
+      "name": "Escena 3_1",
+      "image": "Escena 3_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-1",
+          "position": {
+            "yaw": "-82.12deg",
+            "pitch": "-3.88deg"
+          },
+          "arrivalYaw": -82.12
+        },
+        {
+          "nodeId": "escena-4-1",
+          "position": {
+            "yaw": "-128.6deg",
+            "pitch": "-3.29deg"
+          },
+          "arrivalYaw": -70.67
+        },
+        {
+          "nodeId": "escena-2-1",
+          "position": {
+            "yaw": "161.14deg",
+            "pitch": "-6.93deg"
+          },
+          "arrivalYaw": -131.29
+        }
+      ]
+    },
+    {
+      "id": "escena-4-1",
+      "name": "Escena 4_1",
+      "image": "Escena 4_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-1",
+          "position": {
+            "yaw": "157.93deg",
+            "pitch": "-6.37deg"
+          },
+          "arrivalYaw": 122.94
+        },
+        {
+          "nodeId": "escena-5-1",
+          "position": {
+            "yaw": "70.12deg",
+            "pitch": "-3.79deg"
+          },
+          "arrivalYaw": 70.12
+        },
+        {
+          "nodeId": "escena-3-1",
+          "position": {
+            "yaw": "109.33deg",
+            "pitch": "-2.47deg"
+          },
+          "arrivalYaw": 51.4
+        }
+      ]
+    },
+    {
+      "id": "escena-5-1",
+      "name": "Escena 5_1",
+      "image": "Escena 5_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-1",
+          "position": {
+            "yaw": "179.41deg",
+            "pitch": "-5.52deg"
+          },
+          "arrivalYaw": 176.54
+        },
+        {
+          "nodeId": "escena-1-1",
+          "position": {
+            "yaw": "1.94deg",
+            "pitch": "-6.21deg"
+          },
+          "arrivalYaw": 2.49
+        }
+      ]
+    },
+    {
+      "id": "escena-1-1",
+      "name": "Escena 1_1",
+      "image": "Escena 1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-1",
+          "position": {
+            "yaw": "-177.51deg",
+            "pitch": "-4.75deg"
+          },
+          "arrivalYaw": -178.06
+        },
+        {
+          "nodeId": "escena-1-1-3",
+          "position": {
+            "yaw": "84.93deg",
+            "pitch": "0.9deg"
+          },
+          "arrivalYaw": 11.33
+        },
+        {
+          "nodeId": "escena-1-1-2",
+          "position": {
+            "yaw": "-111.06deg",
+            "pitch": "0.76deg"
+          },
+          "arrivalYaw": 5.71
+        },
+        {
+          "nodeId": "escena-1",
+          "position": {
+            "yaw": "-27.39deg",
+            "pitch": "-0.16deg"
+          },
+          "arrivalYaw": -4.0
+        },
+        {
+          "nodeId": "escena-1-1-4",
+          "position": {
+            "yaw": "23.2deg",
+            "pitch": "-0.89deg"
+          },
+          "arrivalYaw": -42.16
+        },
+        {
+          "nodeId": "escena-1-2",
+          "position": {
+            "yaw": "47.29deg",
+            "pitch": "0.23deg"
+          },
+          "arrivalYaw": -36.16
+        }
+      ]
+    },
+    {
+      "id": "escena-1-1-2",
+      "name": "Escena 1_1",
+      "image": "Escena 1_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-1-2",
+          "position": {
+            "yaw": "-62.95deg",
+            "pitch": "-9.62deg"
+          },
+          "arrivalYaw": 75.1
+        },
+        {
+          "nodeId": "escena-2",
+          "position": {
+            "yaw": "65.27deg",
+            "pitch": "-8.39deg"
+          },
+          "arrivalYaw": -66.84
+        },
+        {
+          "nodeId": "escena-1-1",
+          "position": {
+            "yaw": "-174.29deg",
+            "pitch": "0.92deg"
+          },
+          "arrivalYaw": 68.94
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 06- Torre eiffel",
+          "position": {
+            "yaw": "-19.22deg",
+            "pitch": "-6.8deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-2",
+      "name": "Escena 2",
+      "image": "Escena 2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-1-1-2",
+          "position": {
+            "yaw": "113.16deg",
+            "pitch": "-12.01deg"
+          },
+          "arrivalYaw": -114.73
+        },
+        {
+          "nodeId": "escena-3",
+          "position": {
+            "yaw": "-126.31deg",
+            "pitch": "-5.51deg"
+          },
+          "arrivalYaw": -46.01
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 01- Monet",
+          "position": {
+            "yaw": "-20.46deg",
+            "pitch": "-10.46deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-3",
+      "name": "Escena 3",
+      "image": "Escena 3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-1-2",
+          "position": {
+            "yaw": "-139.51deg",
+            "pitch": "-5.78deg"
+          },
+          "arrivalYaw": -87.95
+        },
+        {
+          "nodeId": "escena-2",
+          "position": {
+            "yaw": "133.99deg",
+            "pitch": "-5.85deg"
+          },
+          "arrivalYaw": 53.69
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 05- Palacio de versalles",
+          "position": {
+            "yaw": "-32.54deg",
+            "pitch": "-8.39deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-4-1-2",
+      "name": "Escena 4_1",
+      "image": "Escena 4_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3",
+          "position": {
+            "yaw": "92.05deg",
+            "pitch": "-4.58deg"
+          },
+          "arrivalYaw": 40.49
+        },
+        {
+          "nodeId": "escena-5-1-2",
+          "position": {
+            "yaw": "-162.61deg",
+            "pitch": "-8.98deg"
+          },
+          "arrivalYaw": 75.1
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 03- Mona lisa",
+          "position": {
+            "yaw": "33.99deg",
+            "pitch": "-0.54deg"
+          }
+        },
+        {
+          "label": "Tarjeta 04- Museo de louvre",
+          "position": {
+            "yaw": "3.15deg",
+            "pitch": "-14.74deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-5-1-2",
+      "name": "Escena 5_1",
+      "image": "Escena 5_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-1-2",
+          "position": {
+            "yaw": "-104.9deg",
+            "pitch": "-18.49deg"
+          },
+          "arrivalYaw": 17.39
+        },
+        {
+          "nodeId": "escena-1-1-2",
+          "position": {
+            "yaw": "-104.9deg",
+            "pitch": "-18.49deg"
+          },
+          "arrivalYaw": 117.05
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 02- Mont Saint Michel",
+          "position": {
+            "yaw": "-29.75deg",
+            "pitch": "-15.66deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-1",
+      "name": "Escena 1",
+      "image": "Escena 1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-2",
+          "position": {
+            "yaw": "-3.07deg",
+            "pitch": "-8.25deg"
+          },
+          "arrivalYaw": 4.55
+        },
+        {
+          "nodeId": "escena-1-1",
+          "position": {
+            "yaw": "176.0deg",
+            "pitch": "-8.0deg"
+          },
+          "arrivalYaw": 152.61
+        }
+      ]
+    },
+    {
+      "id": "escena-2-2",
+      "name": "Escena 2",
+      "image": "Escena 2_2.png",
+      "initialView": {
+        "yaw": "3.05deg",
+        "pitch": "4.45deg",
+        "hfov": 80.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4",
+          "position": {
+            "yaw": "63.63deg",
+            "pitch": "-10.98deg"
+          },
+          "arrivalYaw": -92.35
+        },
+        {
+          "nodeId": "escena-1",
+          "position": {
+            "yaw": "-175.45deg",
+            "pitch": "-11.09deg"
+          },
+          "arrivalYaw": 176.93
+        },
+        {
+          "nodeId": "escena-8",
+          "position": {
+            "yaw": "-50.03deg",
+            "pitch": "-9.55deg"
+          },
+          "arrivalYaw": 85.94
+        }
+      ]
+    },
+    {
+      "id": "escena-3-2",
+      "name": "Escena 3",
+      "image": "Escena 3_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5",
+          "position": {
+            "yaw": "-99.32deg",
+            "pitch": "-12.08deg"
+          },
+          "arrivalYaw": -8.88
+        },
+        {
+          "nodeId": "escena-4",
+          "position": {
+            "yaw": "98.78deg",
+            "pitch": "-9.97deg"
+          },
+          "arrivalYaw": 20.22
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 05- Mercados alemanes",
+          "position": {
+            "yaw": "-10.95deg",
+            "pitch": "-0.16deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-4",
+      "name": "Escena 4",
+      "image": "Escena 4.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 80.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-2",
+          "position": {
+            "yaw": "-159.78deg",
+            "pitch": "-7.4deg"
+          },
+          "arrivalYaw": -81.22
+        },
+        {
+          "nodeId": "escena-2-2",
+          "position": {
+            "yaw": "87.65deg",
+            "pitch": "-11.15deg"
+          },
+          "arrivalYaw": -116.37
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 06- Castillo",
+          "position": {
+            "yaw": "-15.7deg",
+            "pitch": "-0.52deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-5",
+      "name": "Escena 5",
+      "image": "Escena 5.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 85.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-2",
+          "position": {
+            "yaw": "171.12deg",
+            "pitch": "-6.96deg"
+          },
+          "arrivalYaw": 80.68
+        },
+        {
+          "nodeId": "escena-6",
+          "position": {
+            "yaw": "-95.36deg",
+            "pitch": "-6.5deg"
+          },
+          "arrivalYaw": -54.0
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 01- Casas alemanas",
+          "position": {
+            "yaw": "-38.87deg",
+            "pitch": "-5.04deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-6",
+      "name": "Escena 6",
+      "image": "Escena 6.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 85.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5",
+          "position": {
+            "yaw": "126.0deg",
+            "pitch": "-5.89deg"
+          },
+          "arrivalYaw": 84.64
+        },
+        {
+          "nodeId": "escena-7",
+          "position": {
+            "yaw": "-160.79deg",
+            "pitch": "-8.13deg"
+          },
+          "arrivalYaw": -46.12
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 04- Beethoven",
+          "position": {
+            "yaw": "48.78deg",
+            "pitch": "-0.83deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-7",
+      "name": "Escena 7",
+      "image": "Escena 7.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 85.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-8",
+          "position": {
+            "yaw": "-38.55deg",
+            "pitch": "-8.86deg"
+          },
+          "arrivalYaw": -17.15
+        },
+        {
+          "nodeId": "escena-6",
+          "position": {
+            "yaw": "133.88deg",
+            "pitch": "-7.77deg"
+          },
+          "arrivalYaw": 19.21
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 02- Ocktoberfest",
+          "position": {
+            "yaw": "57.66deg",
+            "pitch": "-2.67deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-8",
+      "name": "Escena 8",
+      "image": "Escena 8.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 85.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-2",
+          "position": {
+            "yaw": "-94.06deg",
+            "pitch": "-9.86deg"
+          },
+          "arrivalYaw": 129.97
+        },
+        {
+          "nodeId": "escena-7",
+          "position": {
+            "yaw": "162.85deg",
+            "pitch": "-18.85deg"
+          },
+          "arrivalYaw": 141.45
+        }
+      ],
+      "points": [
+        {
+          "label": "ALEMANIA PUEBLO CENTRAL-01",
+          "position": {
+            "yaw": "-150.08deg",
+            "pitch": "-2.11deg"
+          }
+        },
+        {
+          "label": "Tarjeta 03- Pretzel",
+          "position": {
+            "yaw": "31.99deg",
+            "pitch": "-8.39deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-1-2",
+      "name": "Escena 1",
+      "image": "Escena 1_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-2",
+          "position": {
+            "yaw": "-16.02deg",
+            "pitch": "-6.86deg"
+          },
+          "arrivalYaw": 131.46
+        },
+        {
+          "nodeId": "escena-2-3",
+          "position": {
+            "yaw": "21.14deg",
+            "pitch": "-7.24deg"
+          },
+          "arrivalYaw": -125.82
+        },
+        {
+          "nodeId": "escena-1-1",
+          "position": {
+            "yaw": "143.84deg",
+            "pitch": "-0.61deg"
+          },
+          "arrivalYaw": -132.71
+        }
+      ]
+    },
+    {
+      "id": "escena-2-3",
+      "name": "Escena 2",
+      "image": "Escena 2_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-3",
+          "position": {
+            "yaw": "-143.35deg",
+            "pitch": "-8.43deg"
+          },
+          "arrivalYaw": -25.99
+        },
+        {
+          "nodeId": "escena-1-2",
+          "position": {
+            "yaw": "54.18deg",
+            "pitch": "-9.45deg"
+          },
+          "arrivalYaw": -158.86
+        },
+        {
+          "nodeId": "escena-5-2",
+          "position": {
+            "yaw": "111.39deg",
+            "pitch": "-11.72deg"
+          },
+          "arrivalYaw": 75.33
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 03- Existen idiomas con silbidos",
+          "position": {
+            "yaw": "-29.71deg",
+            "pitch": "-9.54deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-3-3",
+      "name": "Escena 3",
+      "image": "Escena 3_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-3",
+          "position": {
+            "yaw": "154.01deg",
+            "pitch": "-9.06deg"
+          },
+          "arrivalYaw": 36.65
+        },
+        {
+          "nodeId": "escena-4-2",
+          "position": {
+            "yaw": "-108.14deg",
+            "pitch": "-10.53deg"
+          },
+          "arrivalYaw": -64.81
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 04-  Arcoiris",
+          "position": {
+            "yaw": "-157.34deg",
+            "pitch": "-8.28deg"
+          }
+        },
+        {
+          "label": "Tarjeta 02- Dragon de komodo",
+          "position": {
+            "yaw": "60.99deg",
+            "pitch": "-5.25deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-4-2",
+      "name": "Escena 4",
+      "image": "Escena 4_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-2",
+          "position": {
+            "yaw": "-122.54deg",
+            "pitch": "-9.73deg"
+          },
+          "arrivalYaw": -37.08
+        },
+        {
+          "nodeId": "escena-3-3",
+          "position": {
+            "yaw": "115.19deg",
+            "pitch": "-12.88deg"
+          },
+          "arrivalYaw": 71.86
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 01- Jirafa",
+          "position": {
+            "yaw": "17.32deg",
+            "pitch": "-14.45deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-5-2",
+      "name": "Escena 5",
+      "image": "Escena 5_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-2",
+          "position": {
+            "yaw": "142.92deg",
+            "pitch": "-10.61deg"
+          },
+          "arrivalYaw": 57.46
+        },
+        {
+          "nodeId": "escena-1-2",
+          "position": {
+            "yaw": "-48.54deg",
+            "pitch": "-9.07deg"
+          },
+          "arrivalYaw": 163.98
+        },
+        {
+          "nodeId": "escena-2-3",
+          "position": {
+            "yaw": "-104.67deg",
+            "pitch": "-9.93deg"
+          },
+          "arrivalYaw": -68.61
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 05- Neptuno y urano",
+          "position": {
+            "yaw": "-25.62deg",
+            "pitch": "-9.89deg"
+          }
+        },
+        {
+          "label": "Tarjeta 06- Los pulpos",
+          "position": {
+            "yaw": "67.13deg",
+            "pitch": "-8.42deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-1-1-3",
+      "name": "Escena 1_1",
+      "image": "Escena 1_1_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-1-2",
+          "position": {
+            "yaw": "1.95deg",
+            "pitch": "-12.7deg"
+          },
+          "arrivalYaw": 2.68
+        },
+        {
+          "nodeId": "escena-3-1-2",
+          "position": {
+            "yaw": "78.49deg",
+            "pitch": "-11.78deg"
+          },
+          "arrivalYaw": -84.86
+        },
+        {
+          "nodeId": "escena-6-1",
+          "position": {
+            "yaw": "-75.72deg",
+            "pitch": "-11.24deg"
+          },
+          "arrivalYaw": 77.14
+        },
+        {
+          "nodeId": "escena-1-1",
+          "position": {
+            "yaw": "-168.67deg",
+            "pitch": "-14.76deg"
+          },
+          "arrivalYaw": -95.07
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 01- Las chivas",
+          "position": {
+            "yaw": "117.03deg",
+            "pitch": "-8.81deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-2-1-2",
+      "name": "Escena 2_1",
+      "image": "Escena 2_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-1-2",
+          "position": {
+            "yaw": "116.06deg",
+            "pitch": "-10.65deg"
+          },
+          "arrivalYaw": 12.45
+        },
+        {
+          "nodeId": "escena-8-1",
+          "position": {
+            "yaw": "36.08deg",
+            "pitch": "-9.46deg"
+          },
+          "arrivalYaw": 36.08
+        },
+        {
+          "nodeId": "escena-7-1",
+          "position": {
+            "yaw": "-32.8deg",
+            "pitch": "-11.33deg"
+          },
+          "arrivalYaw": -139.95
+        },
+        {
+          "nodeId": "escena-6-1",
+          "position": {
+            "yaw": "-108.39deg",
+            "pitch": "-9.33deg"
+          },
+          "arrivalYaw": -13.4
+        },
+        {
+          "nodeId": "escena-1-1-3",
+          "position": {
+            "yaw": "-177.32deg",
+            "pitch": "-12.53deg"
+          },
+          "arrivalYaw": -178.05
+        }
+      ]
+    },
+    {
+      "id": "escena-3-1-2",
+      "name": "Escena 3_1",
+      "image": "Escena 3_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-1-3",
+          "position": {
+            "yaw": "-108.87deg",
+            "pitch": "-5.24deg"
+          },
+          "arrivalYaw": -76.81
+        },
+        {
+          "nodeId": "escena-1-1-3",
+          "position": {
+            "yaw": "95.14deg",
+            "pitch": "-12.44deg"
+          },
+          "arrivalYaw": -101.51
+        },
+        {
+          "nodeId": "escena-2-1-2",
+          "position": {
+            "yaw": "-167.55deg",
+            "pitch": "-12.24deg"
+          },
+          "arrivalYaw": -63.94
+        },
+        {
+          "nodeId": "escena-8-1",
+          "position": {
+            "yaw": "-128.75deg",
+            "pitch": "-14.32deg"
+          },
+          "arrivalYaw": -107.61
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 04- Biodiversidad",
+          "position": {
+            "yaw": "37.96deg",
+            "pitch": "-5.03deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-4-1-3",
+      "name": "Escena 4_1",
+      "image": "Escena 4_1_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-1-2",
+          "position": {
+            "yaw": "103.19deg",
+            "pitch": "-4.63deg"
+          },
+          "arrivalYaw": 71.13
+        },
+        {
+          "nodeId": "escena-5-1-3",
+          "position": {
+            "yaw": "-152.57deg",
+            "pitch": "-7.65deg"
+          },
+          "arrivalYaw": -53.79
+        },
+        {
+          "nodeId": "escena-9",
+          "position": {
+            "yaw": "148.87deg",
+            "pitch": "-11.61deg"
+          },
+          "arrivalYaw": 15.76
+        },
+        {
+          "nodeId": "escena-7-1",
+          "position": {
+            "yaw": "120.95deg",
+            "pitch": "-13.32deg"
+          },
+          "arrivalYaw": 120.95
+        }
+      ]
+    },
+    {
+      "id": "escena-5-1-3",
+      "name": "Escena 5_1",
+      "image": "Escena 5_1_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-1-3",
+          "position": {
+            "yaw": "126.21deg",
+            "pitch": "-5.47deg"
+          },
+          "arrivalYaw": 27.43
+        },
+        {
+          "nodeId": "escena-6-1",
+          "position": {
+            "yaw": "-131.61deg",
+            "pitch": "-4.74deg"
+          },
+          "arrivalYaw": -70.36
+        },
+        {
+          "nodeId": "escena-8-1",
+          "position": {
+            "yaw": "-159.56deg",
+            "pitch": "-9.59deg"
+          },
+          "arrivalYaw": -159.56
+        },
+        {
+          "nodeId": "escena-9",
+          "position": {
+            "yaw": "165.38deg",
+            "pitch": "-12.17deg"
+          },
+          "arrivalYaw": -100.33
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 05- Café",
+          "position": {
+            "yaw": "-31.61deg",
+            "pitch": "-9.98deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-6-1",
+      "name": "Escena 6_1",
+      "image": "Escena 6_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-1-3",
+          "position": {
+            "yaw": "109.64deg",
+            "pitch": "-3.15deg"
+          },
+          "arrivalYaw": 48.39
+        },
+        {
+          "nodeId": "escena-1-1-3",
+          "position": {
+            "yaw": "-102.86deg",
+            "pitch": "-11.38deg"
+          },
+          "arrivalYaw": 104.28
+        },
+        {
+          "nodeId": "escena-2-1-2",
+          "position": {
+            "yaw": "166.6deg",
+            "pitch": "-10.59deg"
+          },
+          "arrivalYaw": 71.61
+        },
+        {
+          "nodeId": "escena-7-1",
+          "position": {
+            "yaw": "128.39deg",
+            "pitch": "-10.4deg"
+          },
+          "arrivalYaw": -29.73
+        }
+      ]
+    },
+    {
+      "id": "escena-7-1",
+      "name": "Escena 7_1",
+      "image": "Escena 7_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-1-2",
+          "position": {
+            "yaw": "40.05deg",
+            "pitch": "-11.66deg"
+          },
+          "arrivalYaw": 147.2
+        },
+        {
+          "nodeId": "escena-9",
+          "position": {
+            "yaw": "-27.76deg",
+            "pitch": "-8.63deg"
+          },
+          "arrivalYaw": -150.31
+        },
+        {
+          "nodeId": "escena-5-1-3",
+          "position": {
+            "yaw": "-64.05deg",
+            "pitch": "-5.88deg"
+          },
+          "arrivalYaw": -64.05
+        },
+        {
+          "nodeId": "escena-6-1",
+          "position": {
+            "yaw": "150.27deg",
+            "pitch": "-8.0deg"
+          },
+          "arrivalYaw": -51.61
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 03- Palenqueras",
+          "position": {
+            "yaw": "0.07deg",
+            "pitch": "-6.22deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-8-1",
+      "name": "Escena 8_1",
+      "image": "Escena 8_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-1-2",
+          "position": {
+            "yaw": "72.39deg",
+            "pitch": "-6.67deg"
+          },
+          "arrivalYaw": 51.25
+        },
+        {
+          "nodeId": "escena-4-1-3",
+          "position": {
+            "yaw": "-62.25deg",
+            "pitch": "-7.14deg"
+          },
+          "arrivalYaw": -62.25
+        },
+        {
+          "nodeId": "escena-1-1-3",
+          "position": {
+            "yaw": "102.18deg",
+            "pitch": "-5.73deg"
+          },
+          "arrivalYaw": 102.18
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 02- Balcones de madera",
+          "position": {
+            "yaw": "-21.49deg",
+            "pitch": "-4.36deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-9",
+      "name": "Escena 9",
+      "image": "Escena 9.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-7-1",
+          "position": {
+            "yaw": "29.69deg",
+            "pitch": "-9.26deg"
+          },
+          "arrivalYaw": 152.24
+        },
+        {
+          "nodeId": "escena-8-1",
+          "position": {
+            "yaw": "-31.64deg",
+            "pitch": "-16.18deg"
+          },
+          "arrivalYaw": -31.64
+        },
+        {
+          "nodeId": "escena-5-1-3",
+          "position": {
+            "yaw": "79.67deg",
+            "pitch": "-5.43deg"
+          },
+          "arrivalYaw": -14.62
+        },
+        {
+          "nodeId": "escena-4-1-3",
+          "position": {
+            "yaw": "-164.24deg",
+            "pitch": "-11.82deg"
+          },
+          "arrivalYaw": -31.13
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 06- La guacamaya",
+          "position": {
+            "yaw": "1.53deg",
+            "pitch": "-2.18deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-1-1-4",
+      "name": "Escena 1_1",
+      "image": "Escena 1_1_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-6-1-2",
+          "position": {
+            "yaw": "-39.1deg",
+            "pitch": "-9.75deg"
+          },
+          "arrivalYaw": 92.09
+        },
+        {
+          "nodeId": "escena-2-1-3",
+          "position": {
+            "yaw": "3.53deg",
+            "pitch": "-11.52deg"
+          },
+          "arrivalYaw": 2.72
+        },
+        {
+          "nodeId": "escena-1-1",
+          "position": {
+            "yaw": "137.84deg",
+            "pitch": "-8.88deg"
+          },
+          "arrivalYaw": -156.8
+        }
+      ]
+    },
+    {
+      "id": "escena-2-1-3",
+      "name": "Escena 2_1",
+      "image": "Escena 2_1_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-1-3",
+          "position": {
+            "yaw": "45.62deg",
+            "pitch": "-11.35deg"
+          },
+          "arrivalYaw": -102.18
+        },
+        {
+          "nodeId": "escena-1-1-4",
+          "position": {
+            "yaw": "-177.28deg",
+            "pitch": "-15.25deg"
+          },
+          "arrivalYaw": -176.47
+        },
+        {
+          "nodeId": "escena-6-1-2",
+          "position": {
+            "yaw": "-55.58deg",
+            "pitch": "-9.37deg"
+          },
+          "arrivalYaw": 32.28
+        }
+      ]
+    },
+    {
+      "id": "escena-3-1-3",
+      "name": "Escena 3_1",
+      "image": "Escena 3_1_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-1-3",
+          "position": {
+            "yaw": "77.82deg",
+            "pitch": "-16.91deg"
+          },
+          "arrivalYaw": -134.38
+        },
+        {
+          "nodeId": "escena-4-1-4",
+          "position": {
+            "yaw": "-105.73deg",
+            "pitch": "-8.2deg"
+          },
+          "arrivalYaw": -76.12
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 05- Cabinas telefónicas rojas",
+          "position": {
+            "yaw": "9.97deg",
+            "pitch": "-6.19deg"
+          }
+        },
+        {
+          "label": "Tarjeta 04- London Eye",
+          "position": {
+            "yaw": "36.39deg",
+            "pitch": "2.28deg"
+          }
+        },
+        {
+          "label": "Tarjeta 06- Big ben",
+          "position": {
+            "yaw": "-157.7deg",
+            "pitch": "2.08deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-4-1-4",
+      "name": "Escena 4_1",
+      "image": "Escena 4_1_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-1-3",
+          "position": {
+            "yaw": "103.88deg",
+            "pitch": "-12.96deg"
+          },
+          "arrivalYaw": 74.27
+        },
+        {
+          "nodeId": "escena-5-1-4",
+          "position": {
+            "yaw": "-162.48deg",
+            "pitch": "-17.96deg"
+          },
+          "arrivalYaw": -44.38
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 02- Hollywood",
+          "position": {
+            "yaw": "-39.3deg",
+            "pitch": "-3.13deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-5-1-4",
+      "name": "Escena 5_1",
+      "image": "Escena 5_1_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-1-4",
+          "position": {
+            "yaw": "135.62deg",
+            "pitch": "-18.62deg"
+          },
+          "arrivalYaw": 17.52
+        },
+        {
+          "nodeId": "escena-6-1-2",
+          "position": {
+            "yaw": "-86.29deg",
+            "pitch": "-11.25deg"
+          },
+          "arrivalYaw": -70.62
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 01- Empire state",
+          "position": {
+            "yaw": "16.96deg",
+            "pitch": "-0.32deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-6-1-2",
+      "name": "Escena 6_1",
+      "image": "Escena 6_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-1-4",
+          "position": {
+            "yaw": "109.38deg",
+            "pitch": "-10.51deg"
+          },
+          "arrivalYaw": 93.71
+        },
+        {
+          "nodeId": "escena-1-1-4",
+          "position": {
+            "yaw": "-87.91deg",
+            "pitch": "-13.97deg"
+          },
+          "arrivalYaw": 140.9
+        },
+        {
+          "nodeId": "escena-2-1-3",
+          "position": {
+            "yaw": "-147.72deg",
+            "pitch": "-21.14deg"
+          },
+          "arrivalYaw": 124.42
+        }
+      ],
+      "points": [
+        {
+          "label": "Tarjeta 03- Estatua de la libertad",
+          "position": {
+            "yaw": "-41.78deg",
+            "pitch": "0.66deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-7-1-2",
+      "name": "Escena 7_1",
+      "image": "Escena 7_1_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [],
+      "points": [
+        {
+          "label": "Tarjeta 06- Big ben",
+          "position": {
+            "yaw": "140.98deg",
+            "pitch": "-2.46deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-1-3",
+      "name": "Escena 1_3",
+      "image": "Escena 1_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-6-1-3",
+          "position": {
+            "yaw": "-26.16deg",
+            "pitch": "-10.31deg"
+          },
+          "arrivalYaw": 119.36
+        },
+        {
+          "nodeId": "escena-2-2-2",
+          "position": {
+            "yaw": "30.52deg",
+            "pitch": "-10.23deg"
+          },
+          "arrivalYaw": -122.53
+        }
+      ]
+    },
+    {
+      "id": "escena-2-2-2",
+      "name": "Escena 2_2",
+      "image": "Escena 2_3_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-1-3",
+          "position": {
+            "yaw": "57.47deg",
+            "pitch": "-12.61deg"
+          },
+          "arrivalYaw": -149.48
+        },
+        {
+          "nodeId": "escena-6-1-3",
+          "position": {
+            "yaw": "121.56deg",
+            "pitch": "-13.56deg"
+          },
+          "arrivalYaw": 58.06
+        },
+        {
+          "nodeId": "escena-3-2-2",
+          "position": {
+            "yaw": "-106.07deg",
+            "pitch": "-13.35deg"
+          },
+          "arrivalYaw": -38.64
+        }
+      ],
+      "points": [
+        {
+          "label": "Trajeta 01- Carabelas",
+          "position": {
+            "yaw": "-37.87deg",
+            "pitch": "-15.45deg"
+          }
+        },
+        {
+          "label": "Trajeta 04- Cristo redentor",
+          "position": {
+            "yaw": "-166.4deg",
+            "pitch": "-2.12deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-3-2-2",
+      "name": "Escena 3_2",
+      "image": "Escena 3_3_1.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-2-2-2",
+          "position": {
+            "yaw": "141.36deg",
+            "pitch": "-17.28deg"
+          },
+          "arrivalYaw": 73.93
+        },
+        {
+          "nodeId": "escena-4-2-2",
+          "position": {
+            "yaw": "-83.02deg",
+            "pitch": "-12.28deg"
+          },
+          "arrivalYaw": -46.61
+        }
+      ]
+    },
+    {
+      "id": "escena-4-2-2",
+      "name": "Escena 4_2",
+      "image": "Escena 4_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-3-2-2",
+          "position": {
+            "yaw": "133.39deg",
+            "pitch": "-13.25deg"
+          },
+          "arrivalYaw": 96.98
+        },
+        {
+          "nodeId": "escena-5-2-2",
+          "position": {
+            "yaw": "-110.36deg",
+            "pitch": "-12.65deg"
+          },
+          "arrivalYaw": -34.58
+        }
+      ],
+      "points": [
+        {
+          "label": "Trajeta 03- Tranvia 28",
+          "position": {
+            "yaw": "-28.24deg",
+            "pitch": "-12.33deg"
+          }
+        },
+        {
+          "label": "Trajeta 02- Torre belem",
+          "position": {
+            "yaw": "29.76deg",
+            "pitch": "-10.37deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-5-2-2",
+      "name": "Escena 5_2",
+      "image": "Escena 5_3.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-4-2-2",
+          "position": {
+            "yaw": "145.42deg",
+            "pitch": "-16.7deg"
+          },
+          "arrivalYaw": 69.64
+        },
+        {
+          "nodeId": "escena-6-1-3",
+          "position": {
+            "yaw": "-115.13deg",
+            "pitch": "-9.17deg"
+          },
+          "arrivalYaw": -38.81
+        }
+      ],
+      "points": [
+        {
+          "label": "Trajeta 05- Carnaval de brasil",
+          "position": {
+            "yaw": "-27.24deg",
+            "pitch": "-7.66deg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "escena-6-1-3",
+      "name": "Escena 6_1",
+      "image": "Escena 6_2.png",
+      "initialView": {
+        "yaw": "0.0deg",
+        "pitch": "0.0deg",
+        "hfov": 95.0
+      },
+      "links": [
+        {
+          "nodeId": "escena-5-2-2",
+          "position": {
+            "yaw": "141.19deg",
+            "pitch": "-9.07deg"
+          },
+          "arrivalYaw": 64.87
+        },
+        {
+          "nodeId": "escena-1-3",
+          "position": {
+            "yaw": "-60.64deg",
+            "pitch": "-11.11deg"
+          },
+          "arrivalYaw": 153.84
+        },
+        {
+          "nodeId": "escena-2-2-2",
+          "position": {
+            "yaw": "-121.94deg",
+            "pitch": "-12.55deg"
+          },
+          "arrivalYaw": -58.44
+        }
+      ],
+      "points": [
+        {
+          "label": "Trajeta 06- Jaguar",
+          "position": {
+            "yaw": "-30.61deg",
+            "pitch": "-11.73deg"
+          }
+        }
+      ]
+    }
+  ]
+}

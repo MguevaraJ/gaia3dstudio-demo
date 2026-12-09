@@ -15,15 +15,20 @@ export interface TabletModelHandle {
   dispose(): void;
 }
 
-function createBrushedMetalTexture(): CanvasTexture {
+export interface TabletModelOptions {
+  variant?: 'gaia' | 'universal';
+  decalText?: string;
+}
+
+function createBrushedMetalTexture(baseHex: string): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#1e312b';
+  ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 128, 128);
   for (let y = 0; y < 128; y += 2) {
-    ctx.fillStyle = y % 4 === 0 ? 'rgba(255, 250, 240, 0.04)' : 'rgba(10, 18, 15, 0.07)';
+    ctx.fillStyle = y % 4 === 0 ? 'rgba(255, 250, 240, 0.05)' : 'rgba(6, 12, 28, 0.08)';
     ctx.fillRect(0, y, 128, 1);
   }
   const texture = new CanvasTexture(canvas);
@@ -31,27 +36,29 @@ function createBrushedMetalTexture(): CanvasTexture {
   return texture;
 }
 
-function createTopBarDecalTexture(): CanvasTexture {
+function createTopBarDecalTexture(isUniversal: boolean, decalText: string): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 48;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#14241f';
+  ctx.fillStyle = isUniversal ? '#0c1d4a' : '#14241f';
   ctx.fillRect(0, 0, 512, 48);
-  ctx.strokeStyle = '#c89b57';
+  ctx.strokeStyle = isUniversal ? '#5ad4ff' : '#c89b57';
   ctx.lineWidth = 2;
   ctx.strokeRect(4, 4, 504, 40);
-  ctx.fillStyle = '#ffe9c2';
-  ctx.font = '700 18px Georgia, serif';
+  ctx.fillStyle = isUniversal ? '#eff7ff' : '#ffe9c2';
+  ctx.font = isUniversal ? '700 17px system-ui, sans-serif' : '700 18px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('GAIA PAD · ASISTENTE DE CAMPO', 256, 25);
+  ctx.fillText(decalText, 256, 25);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
 }
 
-export function createTabletModel(): TabletModelHandle {
+export function createTabletModel(options: TabletModelOptions = {}): TabletModelHandle {
+  const isUniversal = options.variant === 'universal';
+  const decalLabel = options.decalText ?? (isUniversal ? 'UNI PAD · UNIVERSO DE IDIOMAS' : 'GAIA PAD · ASISTENTE DE CAMPO');
   const group = new Group();
   const geometries: BufferGeometry[] = [];
   const materials: Material[] = [];
@@ -60,28 +67,28 @@ export function createTabletModel(): TabletModelHandle {
   const trackGeo = <T extends BufferGeometry>(geo: T): T => { geometries.push(geo); return geo; };
   const trackMat = <T extends Material>(mat: T): T => { materials.push(mat); return mat; };
 
-  const metalTex = createBrushedMetalTexture();
+  const metalTex = createBrushedMetalTexture(isUniversal ? '#162d66' : '#1e312b');
   const chassisMat = trackMat(new MeshStandardMaterial({
     map: metalTex,
-    color: 0x223831,
-    roughness: 0.36,
-    metalness: 0.62,
+    color: isUniversal ? 0x1c3a82 : 0x223831,
+    roughness: 0.34,
+    metalness: 0.66,
   }));
   const gripMat = trackMat(new MeshStandardMaterial({
-    color: 0x162621,
-    roughness: 0.72,
-    metalness: 0.18,
+    color: isUniversal ? 0x0e1e48 : 0x162621,
+    roughness: 0.70,
+    metalness: 0.22,
   }));
   const bronzeMat = trackMat(new MeshStandardMaterial({
-    color: 0xc99c58,
-    roughness: 0.28,
-    metalness: 0.82,
+    color: isUniversal ? 0xa6cff5 : 0xc99c58,
+    roughness: 0.24,
+    metalness: 0.85,
   }));
-  const glassBackMat = trackMat(new MeshBasicMaterial({ color: 0x0a1512 }));
+  const glassBackMat = trackMat(new MeshBasicMaterial({ color: isUniversal ? 0x060f28 : 0x0a1512 }));
   const ledMat = trackMat(new MeshStandardMaterial({
-    color: 0x62e5d6,
-    emissive: new Color(0x2ca899),
-    emissiveIntensity: 0.75,
+    color: isUniversal ? 0x5ad4ff : 0x62e5d6,
+    emissive: new Color(isUniversal ? 0x2299e6 : 0x2ca899),
+    emissiveIntensity: 0.80,
     roughness: 0.2,
   }));
 
@@ -122,7 +129,7 @@ export function createTabletModel(): TabletModelHandle {
   );
   bezelPlate.position.set(0, screenCenterY, bodyDepth / 2 + 0.001);
 
-  const decalTex = createTopBarDecalTexture();
+  const decalTex = createTopBarDecalTexture(isUniversal, decalLabel);
   const topDecal = new Mesh(
     trackGeo(new PlaneGeometry(0.27, 0.017)),
     trackMat(new MeshBasicMaterial({ map: decalTex })),
@@ -144,8 +151,13 @@ export function createTabletModel(): TabletModelHandle {
     screenWorldWidth,
     screenWorldHeight,
     setActive(active: boolean) {
-      ledMat.color.setHex(active ? 0x7ef5e7 : 0xffe0a6);
-      ledMat.emissive.setHex(active ? 0x36b8a8 : 0xc89548);
+      if (isUniversal) {
+        ledMat.color.setHex(active ? 0x69dcff : 0xff6254);
+        ledMat.emissive.setHex(active ? 0x2299f0 : 0xd9382c);
+      } else {
+        ledMat.color.setHex(active ? 0x7ef5e7 : 0xffe0a6);
+        ledMat.emissive.setHex(active ? 0x36b8a8 : 0xc89548);
+      }
       ledMat.emissiveIntensity = active ? 0.95 : 0.65;
     },
     dispose() {

@@ -10,6 +10,10 @@ export interface TabletStageOptions {
   tourRoot: HTMLElement;
   panorama: KioskPanoramaPort;
   panelElement: HTMLElement;
+  variant?: 'gaia' | 'universal';
+  agentName?: string;
+  tabletTitle?: string;
+  tabletSubtitle?: string;
   onRequestOpen: () => void;
   onRequestClose: () => void;
 }
@@ -34,7 +38,18 @@ function findScrollableTarget(start: Element | null, root: HTMLElement): { el: H
 }
 
 export function createTabletStage(options: TabletStageOptions) {
-  const { viewerContainer, tourRoot, panorama, panelElement, onRequestOpen, onRequestClose } = options;
+  const {
+    viewerContainer,
+    tourRoot,
+    panorama,
+    panelElement,
+    variant = 'gaia',
+    agentName = 'Gaia',
+    tabletTitle = 'GAIA PAD',
+    tabletSubtitle = 'ASISTENTE DE CAMPO',
+    onRequestOpen,
+    onRequestClose,
+  } = options;
 
   const stage = document.createElement('div');
   stage.className = 'kiosk-stage tablet-stage';
@@ -49,7 +64,7 @@ export function createTabletStage(options: TabletStageOptions) {
 
   const screenFrame = document.createElement('div');
   screenFrame.className = 'kiosk-screen tablet-screen';
-  screenFrame.setAttribute('aria-label', 'Tablet táctica de Gaia');
+  screenFrame.setAttribute('aria-label', `Tablet táctica de ${agentName}`);
 
   const topbar = document.createElement('header');
   topbar.className = 'kiosk-topbar tablet-topbar';
@@ -72,17 +87,17 @@ export function createTabletStage(options: TabletStageOptions) {
 
   const brandBadge = document.createElement('span');
   brandBadge.className = 'kiosk-topbar-brand';
-  brandBadge.innerHTML = '<i aria-hidden="true"></i> GAIA PAD · OS 5D';
+  brandBadge.innerHTML = `<i aria-hidden="true"></i> ${tabletTitle} · ${variant === 'universal' ? 'OS 360' : 'OS 5D'}`;
   topbar.append(lowerBtn, dragPill, brandBadge);
 
   const peekBar = document.createElement('button');
   peekBar.type = 'button';
   peekBar.className = 'tablet-peek-bar';
-  peekBar.setAttribute('aria-label', 'Levantar tablet de Gaia');
+  peekBar.setAttribute('aria-label', `Levantar tablet de ${agentName}`);
   peekBar.innerHTML = `
     <span class="tablet-peek-handle" aria-hidden="true"></span>
     <span class="tablet-peek-text">
-      <strong>GAIA PAD</strong>
+      <strong>${tabletTitle}</strong>
       <small>Toca o desliza hacia arriba</small>
     </span>
   `;
@@ -106,12 +121,19 @@ export function createTabletStage(options: TabletStageOptions) {
   const camera = new PerspectiveCamera(50, 1, 0.05, 10);
   camera.rotation.order = 'YXZ';
 
-  const hemiLight = new HemisphereLight(0xfff7e6, 0x263830, 1.7);
-  const keyLight = new DirectionalLight(0xffe8c2, 1.9);
+  const hemiLight = new HemisphereLight(
+    variant === 'universal' ? 0xeef7ff : 0xfff7e6,
+    variant === 'universal' ? 0x162a58 : 0x263830,
+    1.7,
+  );
+  const keyLight = new DirectionalLight(variant === 'universal' ? 0xd8eeff : 0xffe8c2, 1.9);
   keyLight.position.set(0.9, 1.6, 1.4);
   scene.add(hemiLight, keyLight);
 
-  const model = createTabletModel();
+  const model = createTabletModel({
+    variant,
+    decalText: `${tabletTitle} · ${tabletSubtitle}`,
+  });
   scene.add(model.group);
 
   const logicalHeight = Math.round(SCREEN_LOGICAL_WIDTH * (model.screenWorldHeight / model.screenWorldWidth));

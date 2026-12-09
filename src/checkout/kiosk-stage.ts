@@ -4,11 +4,13 @@ import {
 } from 'three';
 import { SELF_CHECKOUT_KIOSK, type SceneId } from '../tour/manifest';
 import type { PanoramaCameraState } from '../viewer/panorama';
+import { applyWalkClearance, type PanoramaWalkState } from '../viewer/spatial-overlays';
 import { createKioskModel, type KioskLedState } from './kiosk-model';
 
 export interface KioskPanoramaPort {
   parsePosition(pos: { yaw: string; pitch: string }): { yaw: number; pitch: number };
   getCameraState(): PanoramaCameraState;
+  getWalkState?: () => PanoramaWalkState;
   onRender(listener: () => void): () => void;
   focusAt(pos: { yaw: string; pitch: string }, zoom: number): Promise<boolean>;
   stepBack(zoom?: number): Promise<void>;
@@ -179,6 +181,14 @@ export function createKioskStage(options: KioskStageOptions) {
     // Slight forward lean boost at mid-walk so spatial perspective opens up before settling
     camPosition.addScaledVector(forwardDir, strideEnvelope * 0.08);
 
+    const sceneWalk = panorama.getWalkState?.();
+    if (sceneWalk?.active && sceneWalk.progress > 0) {
+      const wPos = applyWalkClearance(sceneWalk, walkOrigin.x, walkOrigin.z, 0.82);
+      camPosition.x += wPos.x;
+      camPosition.y += wPos.y;
+      camPosition.z += wPos.z;
+    }
+
     applyBackgroundParallax(approachProgress, stepBob, stepSway);
 
     camera.fov = vFovDeg;
@@ -308,21 +318,16 @@ export function createKioskStage(options: KioskStageOptions) {
     },
     setTransitioning(transitioning: boolean) {
       if (transitioning) {
-        if (activeScene === SELF_CHECKOUT_KIOSK.sceneId) {
-          screenElement.dataset.power = 'off';
-        }
-        window.cancelAnimationFrame(approachFrame);
-        approachProgress = 0;
-        approachRaw = 0;
-        applyBackgroundParallax(0, 0, 0);
         if (focused) {
           focused = false;
           delete tourRoot.dataset.kioskFocused;
           onFocusChange(false);
+          animateApproach(0);
         }
         renderFrame();
       } else {
         delete screenElement.dataset.power;
+        renderFrame();
       }
     },
     enterFocus,

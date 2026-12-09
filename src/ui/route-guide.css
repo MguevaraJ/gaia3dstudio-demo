@@ -114,6 +114,10 @@
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
+  transition: opacity 240ms ease;
+}
+.viewer-route-guide[data-closing="true"] {
+  opacity: 0;
 }
 .viewer-route-guide[hidden] {
   display: none;
@@ -151,15 +155,51 @@
   stroke-width: 2;
   filter: drop-shadow(0 0 8px #55f6e3);
 }
+.viewer-route-ring-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  will-change: transform;
+}
+.viewer-route-ring-anchor[hidden] {
+  display: none;
+}
+.viewer-route-ring-plane {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  will-change: transform;
+}
+.viewer-route-ring-svg,
+.viewer-route-hotspot-ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 9px #55f6e3cc);
+  animation: gaia-route-ring-spin 6s linear infinite;
+}
+.tour-hotspot-plane > .viewer-route-hotspot-ring {
+  position: absolute;
+  inset: -11px;
+  width: calc(100% + 22px);
+  height: calc(100% + 22px);
+}
+.tour-hotspot[data-placement="floor"] .tour-hotspot-plane > .viewer-route-hotspot-ring {
+  inset: -13px;
+  width: calc(100% + 26px);
+  height: calc(100% + 26px);
+}
 .viewer-route-ring {
-  fill: #55f6e317;
+  fill: #55f6e314;
   stroke: var(--aqua);
   stroke-width: 2.5;
-  stroke-dasharray: 8 6;
-  filter: drop-shadow(0 0 10px #55f6e3cc);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gaia-route-ring-spin 6s linear infinite;
+  stroke-linecap: round;
+  stroke-dasharray: 8 7;
 }
 
 .viewer-route-badge {
@@ -200,6 +240,12 @@
   font-size: .8rem;
   font-weight: 650;
   max-width: calc(100dvw - 32px);
+  transition: opacity 240ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.viewer-route-hud[data-closing="true"] {
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+  pointer-events: none;
 }
 .viewer-route-hud[hidden] {
   display: none;
@@ -234,9 +280,9 @@
   color: var(--aqua);
 }
 
-.tour-hotspot[data-guided="true"] {
+.tour-hotspot[data-guided="true"] .tour-hotspot-disc {
   border-color: var(--aqua);
-  box-shadow: 0 12px 24px #0d1a1699, 0 0 0 6px #55f6e366, 0 0 22px #55f6e3cc, inset 0 0 14px #96f2e899;
+  box-shadow: 0 12px 24px #0d1a1699, 0 0 0 3px #55f6e359, 0 0 18px #55f6e3b3, inset 0 0 14px #96f2e899;
 }
 
 @keyframes gaia-route-dash {

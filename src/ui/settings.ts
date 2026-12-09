@@ -19,11 +19,11 @@ export interface SettingsControllerOptions {
   getVisitorName: () => string;
   onVisitorNameChange: (name: string) => void;
   onSettingChange: (key: OverlaySettingKey, enabled: boolean, state: OverlaySettingsState) => void;
-  onCenterCamera: () => void;
-  onResetGaiaPosition: () => void;
 }
 
 const STORAGE_KEY = 'gaia-overlay-settings-v1';
+
+const GAIA_ONLY_KEYS = new Set<OverlaySettingKey>(['products', 'kiosk']);
 
 const OVERLAY_KEYS: OverlaySettingKey[] = [
   'products',
@@ -53,8 +53,8 @@ const OVERLAY_ITEMS: Array<{ key: OverlaySettingKey; label: string; desc: string
   },
   {
     key: 'points',
-    label: 'Puntos de interés',
-    desc: 'Marcadores interactivos sobre lugares destacados.',
+    label: 'Puntos de interés y ¿Sabías que?',
+    desc: 'Marcadores interactivos y tarjetas de datos curiosos en 360°.',
   },
   {
     key: 'arrows',
@@ -93,7 +93,7 @@ function loadSavedSettings(): OverlaySettingsState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = JSON.parse(raw) as Partial<OverlaySettingsState>;
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    return { ...DEFAULT_SETTINGS, ...parsed, tabletMode: false };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
@@ -114,12 +114,12 @@ export function createSettingsController(options: SettingsControllerOptions) {
     getVisitorName,
     onVisitorNameChange,
     onSettingChange,
-    onCenterCamera,
-    onResetGaiaPosition,
   } = options;
 
   let state = loadSavedSettings();
+  let visibleOverlayKeys: OverlaySettingKey[] = [...OVERLAY_KEYS];
   const switches = new Map<OverlaySettingKey, HTMLInputElement>();
+  const overlayRows = new Map<OverlaySettingKey, HTMLLabelElement>();
 
   container.innerHTML = `
     <div class="gaia-product-header">
@@ -143,30 +143,21 @@ export function createSettingsController(options: SettingsControllerOptions) {
         </div>
         <label class="gaia-settings-item">
           <span class="gaia-settings-text">
-            <span class="gaia-settings-label">Modo Tablet en mano 3D (Prototipo)</span>
-            <span class="gaia-settings-desc">Reemplaza el menú flotante de Gaia por una tablet 3D integrada abajo en mano.</span>
-          </span>
-          <input type="checkbox" class="gaia-switch" data-setting-key="tabletMode">
-        </label>
-        <label class="gaia-settings-item">
-          <span class="gaia-settings-text">
             <span class="gaia-settings-label">Transiciones y efectos suaves</span>
-            <span class="gaia-settings-desc">Animaciones de cámara, caminata 3D y flotación de Gaia.</span>
+            <span id="gaia-settings-motion-desc" class="gaia-settings-desc">Animaciones de cámara, caminata 3D y flotación de Gaia.</span>
           </span>
           <input type="checkbox" class="gaia-switch" data-setting-key="smoothMotion">
         </label>
         <div class="gaia-settings-item">
           <label for="gaia-settings-visitor" class="gaia-settings-text">
             <span class="gaia-settings-label">Nombre de visitante</span>
-            <span class="gaia-settings-desc">Usado por Gaia en el chat y en el recibo de Autopago.</span>
+            <span id="gaia-settings-visitor-desc" class="gaia-settings-desc">Usado por Gaia en el chat y en el recibo de Autopago.</span>
           </label>
         </div>
         <div class="gaia-settings-field">
           <input id="gaia-settings-visitor" class="gaia-settings-input" type="text" maxlength="40" placeholder="Tu nombre…">
         </div>
         <div class="gaia-settings-actions">
-          <button type="button" id="gaia-settings-center" class="gaia-settings-btn">Centrar cámara 360°</button>
-          <button type="button" id="gaia-settings-pos" class="gaia-settings-btn">Reubicar botón Gaia</button>
           <button type="button" id="gaia-settings-reset" class="gaia-settings-btn gaia-settings-btn-wide">Restablecer valores por defecto</button>
         </div>
       </section>
@@ -177,6 +168,8 @@ export function createSettingsController(options: SettingsControllerOptions) {
   const toggleAllBtn = container.querySelector<HTMLButtonElement>('#gaia-settings-toggle-all')!;
   const countBadge = container.querySelector<HTMLElement>('#gaia-settings-count')!;
   const visitorInput = container.querySelector<HTMLInputElement>('#gaia-settings-visitor')!;
+  const motionDesc = container.querySelector<HTMLElement>('#gaia-settings-motion-desc')!;
+  const visitorDesc = container.querySelector<HTMLElement>('#gaia-settings-visitor-desc')!;
 
   for (const item of OVERLAY_ITEMS) {
     const label = document.createElement('label');
@@ -188,6 +181,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
       </span>
       <input type="checkbox" class="gaia-switch" data-setting-key="${item.key}">
     `;
+    overlayRows.set(item.key, label);
     overlayList.append(label);
   }
 
@@ -205,9 +199,9 @@ export function createSettingsController(options: SettingsControllerOptions) {
       if (!state[key]) tourRoot.dataset[attr] = 'true';
       else delete tourRoot.dataset[attr];
     }
-    const activeCount = OVERLAY_KEYS.filter((k) => state[k]).length;
-    countBadge.textContent = `${activeCount}/${OVERLAY_KEYS.length} capas`;
-    toggleAllBtn.textContent = activeCount === OVERLAY_KEYS.length ? 'Vista limpia (ocultar)' : 'Mostrar todas';
+    const activeCount = visibleOverlayKeys.filter((k) => state[k]).length;
+    countBadge.textContent = `${activeCount}/${visibleOverlayKeys.length} capas`;
+    toggleAllBtn.textContent = activeCount === visibleOverlayKeys.length ? 'Vista limpia (ocultar)' : 'Mostrar todas';
     for (const [key, input] of switches) {
       input.checked = state[key];
     }
@@ -221,14 +215,14 @@ export function createSettingsController(options: SettingsControllerOptions) {
   }
 
   toggleAllBtn.addEventListener('click', () => {
-    const allEnabled = OVERLAY_KEYS.every((k) => state[k]);
+    const allEnabled = visibleOverlayKeys.every((k) => state[k]);
     const nextValue = !allEnabled;
-    for (const key of OVERLAY_KEYS) {
+    for (const key of visibleOverlayKeys) {
       state[key] = nextValue;
     }
     saveSettings(state);
     applyDomAttributes();
-    for (const key of OVERLAY_KEYS) {
+    for (const key of visibleOverlayKeys) {
       onSettingChange(key, nextValue, state);
     }
   });
@@ -237,8 +231,6 @@ export function createSettingsController(options: SettingsControllerOptions) {
     onVisitorNameChange(visitorInput.value);
   });
 
-  container.querySelector('#gaia-settings-center')?.addEventListener('click', onCenterCamera);
-  container.querySelector('#gaia-settings-pos')?.addEventListener('click', onResetGaiaPosition);
   container.querySelector('#gaia-settings-reset')?.addEventListener('click', () => {
     state = { ...DEFAULT_SETTINGS };
     saveSettings(state);
@@ -252,6 +244,18 @@ export function createSettingsController(options: SettingsControllerOptions) {
 
   return {
     getState: () => ({ ...state }),
+    setExperience(config: { agentName: string; enableGaiaExtras: boolean }) {
+      const { agentName, enableGaiaExtras } = config;
+      visibleOverlayKeys = OVERLAY_KEYS.filter((key) => enableGaiaExtras || !GAIA_ONLY_KEYS.has(key));
+      for (const [key, row] of overlayRows) {
+        row.hidden = !enableGaiaExtras && GAIA_ONLY_KEYS.has(key);
+      }
+      motionDesc.textContent = `Animaciones de cámara, desplazamiento 3D y flotación de ${agentName}.`;
+      visitorDesc.textContent = enableGaiaExtras
+        ? `Usado por ${agentName} en el chat y en el recibo de Autopago.`
+        : `Usado por ${agentName} para saludarte y guiarte durante el recorrido.`;
+      applyDomAttributes();
+    },
     syncVisitorName() {
       if (document.activeElement !== visitorInput) {
         visitorInput.value = getVisitorName();

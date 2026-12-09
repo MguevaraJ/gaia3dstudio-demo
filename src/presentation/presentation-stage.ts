@@ -4,6 +4,7 @@ import {
 } from 'three';
 import type { KioskPanoramaPort } from '../checkout/kiosk-stage';
 import { PRESENTATION_PEDESTAL, type SceneId } from '../tour/manifest';
+import { applyWalkClearance } from '../viewer/spatial-overlays';
 import { createPresentationModel } from './presentation-model';
 
 export interface PresentationStageOptions {
@@ -166,6 +167,14 @@ export function createPresentationStage(options: PresentationStageOptions) {
     camPosition.y += stepBob;
     camPosition.addScaledVector(forwardDir, strideEnvelope * 0.08);
 
+    const sceneWalk = panorama.getWalkState?.();
+    if (sceneWalk?.active && sceneWalk.progress > 0) {
+      const wPos = applyWalkClearance(sceneWalk, walkOrigin.x, walkOrigin.z, 0.82);
+      camPosition.x += wPos.x;
+      camPosition.y += wPos.y;
+      camPosition.z += wPos.z;
+    }
+
     applyBackgroundParallax(approachProgress, stepBob, stepSway);
 
     camera.fov = vFovDeg;
@@ -294,21 +303,16 @@ export function createPresentationStage(options: PresentationStageOptions) {
     },
     setTransitioning(transitioning: boolean) {
       if (transitioning) {
-        if (activeScene === PRESENTATION_PEDESTAL.sceneId) {
-          screenElement.dataset.power = 'off';
-        }
-        window.cancelAnimationFrame(approachFrame);
-        approachProgress = 0;
-        approachRaw = 0;
-        if (activeScene === PRESENTATION_PEDESTAL.sceneId) applyBackgroundParallax(0, 0, 0);
         if (focused) {
           focused = false;
           delete tourRoot.dataset.kioskFocused;
           onFocusChange(false);
+          animateApproach(0);
         }
         renderFrame();
       } else {
         delete screenElement.dataset.power;
+        renderFrame();
       }
     },
     enterFocus,

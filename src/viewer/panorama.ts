@@ -3,14 +3,23 @@ import { EquirectangularTilesAdapter } from '@photo-sphere-viewer/equirectangula
 import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
 import '@photo-sphere-viewer/core/index.css';
 import '@photo-sphere-viewer/virtual-tour-plugin/index.css';
-import { homeView, scenes, type SceneId, type ScenePoint, type SceneProduct } from '../tour/manifest';
+import { gaiaExperience, type ExperienceConfig, type Scene, type SceneId, type ScenePoint, type SceneProduct } from '../tour/manifest';
+import { computeFloorHotspotHomography, resolveHotspotPlacement } from './hotspot-perspective';
 import {
   getAdaptiveTileLevels,
   preloadImage,
   scheduleAdjacentPreload,
-  shouldAutoPreload,
   warmSceneOnIntent,
 } from './network-loader';
+import {
+  createOutgoingOverlayDissolver,
+  createSphericalAnchor,
+  projectAnchor,
+  type OverlayMargins,
+  type PanoramaWalkState,
+  type WorldPoint3D,
+} from './spatial-overlays';
+import { createTourHotspotsController } from './tour-hotspots';
 
 export interface PanoramaCameraState {
   yaw: number;
@@ -20,8 +29,14 @@ export interface PanoramaCameraState {
   height: number;
 }
 
+export interface PanoramaTransitionLoader {
+  schedule(label?: string, delayMs?: number): number;
+  complete(token: number): void;
+}
+
 export function panoramaPath(id: SceneId) {
-  return `${import.meta.env.BASE_URL}panoramas/${id}`;
+  const base = (import.meta.env.VITE_PANORAMA_BASE_URL || `${import.meta.env.BASE_URL}panoramas`).replace(/\/+$/, '');
+  return `${base}/${id}`;
 }
 
 export function createPanorama(
@@ -31,28 +46,112 @@ export function createPanorama(
   onViewChange: (yawDelta: number, pitchDelta: number) => void,
   onProductHotspot?: (product: SceneProduct) => void,
   onPointHotspot?: (point: ScenePoint) => void,
+  experience: Pick<ExperienceConfig, 'scenes' | 'tileLevels' | 'homeView'> = gaiaExperience,
+  transitionLoader?: PanoramaTransitionLoader,
 ) {
+  const { scenes: activeScenes, tileLevels: activeTileLevels, homeView: activeHomeView } = experience;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const activeLevels = getAdaptiveTileLevels();
-  const nodes = new Map(scenes.map((scene) => {
+  const isReducedMotion = () =>
+    motion.matches || container.closest<HTMLElement>('#tour')?.dataset.reducedMotion === 'true';
+  interface ActiveTileTracker {
+    sceneId: SceneId;
+    collecting: boolean;
+    settled: boolean;
+    requestedCount: number;
+    inFlightCount: number;
+    trackedUrls: Set<string>;
+    loaderSawTile: boolean;
+    fallbackPreloads: Promise<void>[];
+    listeners: Set<() => void>;
+  }
+
+  const activeLevels = getAdaptiveTileLevels(activeTileLevels);
+  const initialSceneId = activeScenes[0].id;
+  let initialTilesSettled = false;
+  let activeTileTracker: ActiveTileTracker | undefined;
+
+  function startTileTracking(sceneId: SceneId): ActiveTileTracker {
+    if (activeTileTracker && !activeTileTracker.settled) {
+      activeTileTracker.settled = true;
+      activeTileTracker.collecting = false;
+      for (const listener of activeTileTracker.listeners) listener();
+      activeTileTracker.listeners.clear();
+    }
+    const tracker: ActiveTileTracker = {
+      sceneId,
+      collecting: true,
+      settled: false,
+      requestedCount: 0,
+      inFlightCount: 0,
+      trackedUrls: new Set(),
+      loaderSawTile: false,
+      fallbackPreloads: [],
+      listeners: new Set(),
+    };
+    activeTileTracker = tracker;
+    return tracker;
+  }
+
+  const sceneById = new Map<SceneId, Scene>(activeScenes.map((scene) => [scene.id, scene]));
+  const nodes = new Map(activeScenes.map((scene) => {
     const path = panoramaPath(scene.id);
     return [scene.id, {
       ...scene,
+      links: [],
       panorama: {
         baseUrl: `${path}/preview.jpg`,
         levels: activeLevels,
-        tileUrl: (col: number, row: number, level: number) =>
-          `${path}/${activeLevels[level].width}/${col}-${row}.jpg`,
+        tileUrl: (col: number, row: number, level: number) => {
+          const url = `${path}/${activeLevels[level].width}/${col}-${row}.jpg`;
+          const tracker = activeTileTracker;
+          if (tracker && !tracker.settled && tracker.collecting && tracker.sceneId === scene.id) {
+            tracker.requestedCount++;
+            tracker.trackedUrls.add(url);
+            for (const listener of tracker.listeners) listener();
+            queueMicrotask(() => {
+              if (!tracker.settled && !tracker.loaderSawTile) {
+                tracker.fallbackPreloads.push(preloadImage(url, 'high'));
+              }
+            });
+          }
+          return url;
+        },
       },
     }];
   }));
 
+  let viewerRef: Viewer | undefined;
+  let walkAnimFrame = 0;
+  const walkState: PanoramaWalkState = { x: 0, y: 0, z: 0, progress: 0, active: false };
+
+  function resetWalkState() {
+    if (walkAnimFrame) {
+      window.cancelAnimationFrame(walkAnimFrame);
+      walkAnimFrame = 0;
+    }
+    walkState.x = 0;
+    walkState.y = 0;
+    walkState.z = 0;
+    walkState.progress = 0;
+    walkState.active = false;
+  }
+
+  function readCameraState(): PanoramaCameraState {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!viewerRef) {
+      return { yaw: activeHomeView.yaw, pitch: activeHomeView.pitch, vFovDeg: 65, width, height };
+    }
+    const { yaw, pitch } = viewerRef.getPosition();
+    return { yaw, pitch, vFovDeg: viewerRef.state.vFov, width, height };
+  }
+
   const viewer = new Viewer({
     container,
     adapter: EquirectangularTilesAdapter.withConfig({ baseBlur: false, showErrorTile: false }),
-    defaultYaw: homeView.yaw,
-    defaultPitch: homeView.pitch,
-    defaultZoomLvl: homeView.zoom,
+    defaultYaw: activeHomeView.yaw,
+    defaultPitch: activeHomeView.pitch,
+    defaultZoomLvl: activeHomeView.zoom,
     moveInertia: !motion.matches,
     navbar: false,
     keyboard: false,
@@ -69,53 +168,57 @@ export function createPanorama(
         return node;
       },
       renderMode: '2d',
-      preload: (node, link) => shouldAutoPreload() && Boolean(node.links?.some((l) => l.nodeId === link.nodeId)),
+      preload: false,
       showLinkTooltip: false,
-      arrowStyle: {
-        className: 'tour-hotspot',
-        size: { width: 58, height: 58 },
-        element(link) {
-          const id = link.nodeId as SceneId;
-          const arrow = document.createElement('button');
-          arrow.type = 'button';
-          arrow.dataset.targetNode = id;
-          const label = `Ir a ${nodes.get(id)?.name ?? id}`;
-          arrow.title = label;
-          arrow.setAttribute('aria-label', label);
-          arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg>';
-          const arrivalYaw = (link as typeof link & { arrivalYaw?: number }).arrivalYaw;
-          const warmTarget = () => warmSceneOnIntent(id, panoramaPath(id), arrivalYaw);
-          arrow.addEventListener('pointerenter', warmTarget, { passive: true });
-          arrow.addEventListener('focus', warmTarget, { passive: true });
-          arrow.addEventListener('touchstart', (event) => {
-            warmTarget();
-            event.stopPropagation();
-          }, { passive: true });
-          // Let the button handle pointer and keyboard activation through the same click.
-          arrow.addEventListener('mousedown', (event) => event.stopPropagation());
-          arrow.addEventListener('click', () => {
-            if (document.activeElement === arrow) container.focus({ preventScroll: true });
-            onHotspot(id);
-          });
-          return arrow;
-        },
-      },
       transitionOptions(toNode, fromNode) {
-        const link = nodes.get(fromNode?.id as SceneId)?.links.find(({ nodeId }) => nodeId === toNode.id);
+        const link = sceneById.get(fromNode?.id as SceneId)?.links.find(({ nodeId }) => nodeId === toNode.id);
         return {
           showLoader: false,
           effect: 'none',
           rotation: false,
           speed: 0,
-          rotateTo: { yaw: link?.arrivalYaw ?? homeView.yaw, pitch: homeView.pitch },
-          zoomTo: homeView.zoom,
+          rotateTo: { yaw: link?.arrivalYaw ?? activeHomeView.yaw, pitch: activeHomeView.pitch },
+          zoomTo: activeHomeView.zoom,
         };
       },
     })],
   });
 
+  viewerRef = viewer;
+  const textureLoader = viewer.textureLoader;
+  const origLoadImage = textureLoader.loadImage.bind(textureLoader);
+  textureLoader.loadImage = ((...args: Parameters<typeof textureLoader.loadImage>) => {
+    const [url] = args;
+    const tracker = activeTileTracker;
+    const isTrackedTile =
+      tracker !== undefined &&
+      !tracker.settled &&
+      typeof url === 'string' &&
+      tracker.trackedUrls.has(url);
+    if (!isTrackedTile || !tracker) {
+      return origLoadImage(...args);
+    }
+    tracker.loaderSawTile = true;
+    tracker.inFlightCount++;
+    return origLoadImage(...args).finally(() => {
+      tracker.trackedUrls.delete(url);
+      tracker.inFlightCount = Math.max(0, tracker.inFlightCount - 1);
+      for (const listener of tracker.listeners) listener();
+    });
+  }) as typeof textureLoader.loadImage;
+
   const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin);
   if (!tour) throw new Error('El navegador no permite mostrar la vista 360°.');
+
+  const tourHotspots = createTourHotspotsController({
+    container,
+    scenes: activeScenes,
+    tileLevels: activeTileLevels,
+    panoramaPath,
+    getCameraState: readCameraState,
+    getWalkState: () => walkState,
+    onHotspot,
+  });
 
   const crossfadeCanvas = document.createElement('canvas');
   crossfadeCanvas.className = 'scene-crossfade';
@@ -123,6 +226,7 @@ export function createPanorama(
   const crossfadeCtx = crossfadeCanvas.getContext('2d');
 
   container.append(crossfadeCanvas);
+  const overlayDissolver = createOutgoingOverlayDissolver(container);
   let crossfadeAnim: Animation | undefined;
   let capturingTransitionFrame = false;
   let hasCapturedFrame = false;
@@ -135,11 +239,13 @@ export function createPanorama(
       if (crossfadeCanvas.width !== glCanvas.width) crossfadeCanvas.width = glCanvas.width;
       if (crossfadeCanvas.height !== glCanvas.height) crossfadeCanvas.height = glCanvas.height;
       crossfadeCtx.drawImage(glCanvas, 0, 0);
-      const kioskStage = container.querySelector<HTMLElement>('.kiosk-stage');
-      const kioskGl = container.querySelector<HTMLCanvasElement>('.kiosk-webgl-layer');
-      if (kioskStage && !kioskStage.hidden && kioskGl && kioskGl.width && kioskGl.height) {
-        crossfadeCtx.drawImage(kioskGl, 0, 0, crossfadeCanvas.width, crossfadeCanvas.height);
-      }
+      const glStages = container.querySelectorAll<HTMLElement>('.kiosk-stage:not([hidden])');
+      glStages.forEach((stageEl) => {
+        const stageGl = stageEl.querySelector<HTMLCanvasElement>('.kiosk-webgl-layer');
+        if (stageGl && stageGl.width && stageGl.height) {
+          crossfadeCtx.drawImage(stageGl, 0, 0, crossfadeCanvas.width, crossfadeCanvas.height);
+        }
+      });
       hasCapturedFrame = true;
       return true;
     } catch {
@@ -162,13 +268,82 @@ export function createPanorama(
     });
   }
 
+  function nextAnimationFrame(): Promise<void> {
+    return new Promise((resolve) => {
+      window.requestAnimationFrame(() => resolve());
+    });
+  }
+
+  async function waitForTrackedTiles(
+    tracker: ActiveTileTracker,
+    maxWaitMs: number,
+    lockAfterFirstBatch: boolean,
+  ): Promise<void> {
+    if (tracker.settled) return;
+    const deadline = performance.now() + maxWaitMs;
+
+    await waitForNextRender(180);
+    await nextAnimationFrame();
+    if (!tracker.settled && tracker.requestedCount === 0 && performance.now() < deadline) {
+      await waitForNextRender(180);
+      await nextAnimationFrame();
+    }
+    if (lockAfterFirstBatch) {
+      tracker.collecting = false;
+    }
+
+    while (!tracker.settled && performance.now() < deadline) {
+      if (tracker.loaderSawTile) {
+        if (tracker.inFlightCount > 0) {
+          const remaining = Math.max(50, deadline - performance.now());
+          await new Promise<void>((resolve) => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              tracker.listeners.delete(check);
+              window.clearTimeout(timer);
+              resolve();
+            };
+            const check = () => {
+              if (tracker.settled || tracker.inFlightCount === 0) finish();
+            };
+            tracker.listeners.add(check);
+            const timer = window.setTimeout(finish, remaining);
+            check();
+          });
+        }
+        if (tracker.settled) break;
+        await nextAnimationFrame();
+        await waitForNextRender(160);
+        await nextAnimationFrame();
+        if (tracker.inFlightCount === 0) break;
+      } else if (tracker.fallbackPreloads.length > 0) {
+        const snapshot = [...tracker.fallbackPreloads];
+        await Promise.race([
+          Promise.all(snapshot),
+          new Promise<void>((resolve) => window.setTimeout(resolve, Math.max(50, deadline - performance.now()))),
+        ]);
+        await waitForNextRender(160);
+        if (tracker.fallbackPreloads.length === snapshot.length) break;
+      } else {
+        break;
+      }
+    }
+
+    tracker.settled = true;
+    tracker.collecting = false;
+    tracker.listeners.clear();
+  }
+
   // Only preload the initial scene preview at boot; adjacent scenes load in idle waterfall after ready.
-  void preloadImage(`${panoramaPath(scenes[0].id)}/preview.jpg`, 'high');
+  void preloadImage(`${panoramaPath(activeScenes[0].id)}/preview.jpg`, 'high');
 
   interface ProductHotspotEntry {
     product: SceneProduct;
     vector: ReturnType<typeof viewer.dataHelper.sphericalCoordsToVector3>;
     unitVector: ReturnType<typeof viewer.dataHelper.sphericalCoordsToVector3>;
+    anchor: WorldPoint3D;
     pin: HTMLButtonElement;
     halfWidth: number;
     halfHeight: number;
@@ -179,19 +354,26 @@ export function createPanorama(
 
   interface PointHotspotEntry {
     point: ScenePoint;
-    vector: ReturnType<typeof viewer.dataHelper.sphericalCoordsToVector3>;
+    anchor: WorldPoint3D;
     dot: HTMLButtonElement;
   }
 
+  const POINT_MARGINS: OverlayMargins = { x: 48, top: 56, bottom: 48 };
+  const MARKER_MARGINS: OverlayMargins = { x: 136, top: 68, bottom: 36 };
   const productPools = new Map<SceneId, ProductHotspotEntry[]>();
   const pointPools = new Map<SceneId, PointHotspotEntry[]>();
 
-  for (const scene of scenes) {
+  for (const scene of activeScenes) {
     if (onProductHotspot && scene.products.length) {
       const entries = scene.products.map((product) => {
         const position = viewer.dataHelper.cleanPosition(product.position);
         const vector = viewer.dataHelper.sphericalCoordsToVector3(position);
         const unitVector = vector.clone().normalize();
+        const anchor = createSphericalAnchor(
+          position.yaw,
+          position.pitch,
+          resolveHotspotPlacement(position.pitch) === 'floor',
+        );
         const pin = document.createElement('button');
         pin.type = 'button';
         pin.className = 'product-hotspot';
@@ -207,7 +389,7 @@ export function createPanorama(
         pin.addEventListener('touchstart', (event) => event.stopPropagation(), { passive: true });
         pin.addEventListener('click', () => onProductHotspot(product));
         container.append(pin);
-        return { product, vector, unitVector, pin, halfWidth: 84, halfHeight: 19, x: 0, y: 0, isEdge: false };
+        return { product, vector, unitVector, anchor, pin, halfWidth: 84, halfHeight: 19, x: 0, y: 0, isEdge: false };
       });
       productPools.set(scene.id, entries);
     }
@@ -215,14 +397,52 @@ export function createPanorama(
     if (onPointHotspot && scene.points.length) {
       const entries = scene.points.map((point) => {
         const position = viewer.dataHelper.cleanPosition(point.position);
-        const vector = viewer.dataHelper.sphericalCoordsToVector3(position);
+        const anchor = createSphericalAnchor(
+          position.yaw,
+          position.pitch,
+          resolveHotspotPlacement(position.pitch) === 'floor',
+        );
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = 'point-hotspot';
         dot.hidden = true;
-        const label = `Señalar: ${point.label}`;
-        dot.title = label;
-        dot.setAttribute('aria-label', label);
+        if (point.curiosity) {
+          dot.dataset.kind = 'curiosity';
+          const label = `¿Sabías que…?: ${point.label}`;
+          dot.title = label;
+          dot.setAttribute('aria-label', label);
+          dot.innerHTML = '<span class="point-hotspot-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.2" r="1.75" fill="currentColor"/><path d="M10.3 11.2h2.2v6.2h1.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+          const tip = document.createElement('span');
+          tip.className = 'point-hotspot-tip';
+          tip.setAttribute('aria-hidden', 'true');
+          tip.textContent = `¿Sabías que…? · ${point.label}`;
+          dot.append(tip);
+        } else if (point.trivia) {
+          dot.dataset.kind = 'trivia';
+          const label = `Trivia: ${point.label}`;
+          dot.title = label;
+          dot.setAttribute('aria-label', label);
+          dot.innerHTML = '<span class="point-hotspot-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9.3 9.1a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.8" r="1.5" fill="currentColor"/></svg></span>';
+          const tip = document.createElement('span');
+          tip.className = 'point-hotspot-tip';
+          tip.setAttribute('aria-hidden', 'true');
+          tip.textContent = `Trivia · ${point.label}`;
+          dot.append(tip);
+        } else if (point.posterLabel) {
+          dot.dataset.kind = 'poster';
+          const label = `${point.label} (Ver información y video)`;
+          dot.title = label;
+          dot.setAttribute('aria-label', label);
+          dot.innerHTML =
+            '<span class="point-hotspot-poster-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
+            '<span class="point-hotspot-poster-text"></span>';
+          const textEl = dot.querySelector('.point-hotspot-poster-text');
+          if (textEl) textEl.textContent = point.label;
+        } else {
+          const label = `Señalar: ${point.label}`;
+          dot.title = label;
+          dot.setAttribute('aria-label', label);
+        }
         dot.addEventListener('mousedown', (event) => event.stopPropagation());
         dot.addEventListener('touchstart', (event) => event.stopPropagation(), { passive: true });
         dot.addEventListener('click', () => {
@@ -230,22 +450,66 @@ export function createPanorama(
           onPointHotspot(point);
         });
         container.append(dot);
-        return { point, vector, dot };
+        return { point, anchor, dot };
       });
       pointPools.set(scene.id, entries);
     }
   }
 
   let currentSceneId: SceneId | undefined;
+  let activeTransitionLoaderToken: number | undefined;
   let activeProduct: SceneProduct | undefined;
   let activePoint: ScenePoint | undefined;
 
   function drawHotspots() {
     const entries = currentSceneId ? productPools.get(currentSceneId) : undefined;
     if (!entries?.length) return;
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    const cam = readCameraState();
+    const { width, height } = cam;
     if (!width || !height) return;
+
+    if (walkState.active && walkState.progress > 0) {
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      for (const entry of entries) {
+        const { product, anchor, pin, halfWidth, halfHeight } = entry;
+        if (product === activeProduct) pin.dataset.suppressed = 'true';
+        else delete pin.dataset.suppressed;
+
+        if (entry.isEdge) {
+          const outX = entry.x - cx;
+          const outY = entry.y - cy;
+          const len = Math.hypot(outX, outY) || 1;
+          const push = walkState.progress * 76;
+          const px = entry.x + (outX / len) * push;
+          const py = entry.y + (outY / len) * push;
+          if (px < -48 || px > width + 48 || py < -48 || py > height + 48) {
+            pin.hidden = true;
+            continue;
+          }
+          pin.hidden = false;
+          pin.dataset.edge = 'true';
+          pin.style.left = `${px.toFixed(2)}px`;
+          pin.style.top = `${py.toFixed(2)}px`;
+        } else {
+          const proj = projectAnchor(anchor, cam, walkState, {
+            x: halfWidth + 28,
+            top: halfHeight + 28,
+            bottom: halfHeight + 28,
+          });
+          if (!proj.visible) {
+            pin.hidden = true;
+            continue;
+          }
+          pin.hidden = false;
+          delete pin.dataset.edge;
+          pin.style.left = `${proj.x.toFixed(2)}px`;
+          pin.style.top = `${proj.y.toFixed(2)}px`;
+          pin.style.opacity = proj.opacity < 0.999 ? proj.opacity.toFixed(3) : '';
+        }
+      }
+      return;
+    }
 
     const edgeGap = 20;
     const edgeRadius = 19;
@@ -262,11 +526,10 @@ export function createPanorama(
 
     for (const entry of entries) {
       const { product, vector, unitVector, pin, halfWidth, halfHeight } = entry;
-      if (product === activeProduct) {
-        pin.hidden = true;
-        continue;
-      }
       pin.hidden = false;
+      pin.style.opacity = '';
+      if (product === activeProduct) pin.dataset.suppressed = 'true';
+      else delete pin.dataset.suppressed;
 
       const zCam = unitVector.dot(forward);
       const xCam = unitVector.dot(right);
@@ -326,33 +589,41 @@ export function createPanorama(
     }
   }
 
+  const STATIC_WALK_STATE: PanoramaWalkState = { active: false, progress: 0, x: 0, y: 0, z: 0 };
+
   function drawPointHotspots() {
     const entries = currentSceneId ? pointPools.get(currentSceneId) : undefined;
     if (!entries?.length) return;
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    if (!width || !height) return;
+    const cam = readCameraState();
+    if (!cam.width || !cam.height) return;
 
-    for (const { point, vector, dot } of entries) {
-      if (point === activePoint || !viewer.renderer.isObjectVisible(vector)) {
-        dot.hidden = true;
-        continue;
-      }
-      const { x, y } = viewer.dataHelper.vector3ToViewerCoords(vector);
-      if (x < 24 || x > width - 24 || y < 24 || y > height - 24) {
+    for (const { point, anchor, dot } of entries) {
+      const proj = projectAnchor(anchor, cam, point.posterLabel ? STATIC_WALK_STATE : walkState, POINT_MARGINS);
+      if (!proj.visible) {
         dot.hidden = true;
         continue;
       }
       dot.hidden = false;
-      dot.style.left = `${x}px`;
-      dot.style.top = `${y}px`;
+      if (point === activePoint) dot.dataset.suppressed = 'true';
+      else delete dot.dataset.suppressed;
+      dot.style.left = `${proj.x.toFixed(2)}px`;
+      dot.style.top = `${proj.y.toFixed(2)}px`;
+      dot.style.opacity = point !== activePoint && proj.opacity < 0.999 ? proj.opacity.toFixed(3) : '';
     }
   }
 
   function activateSceneHotspots(id: SceneId) {
     if (currentSceneId && currentSceneId !== id) {
-      productPools.get(currentSceneId)?.forEach(({ pin }) => { pin.hidden = true; });
-      pointPools.get(currentSceneId)?.forEach(({ dot }) => { dot.hidden = true; });
+      productPools.get(currentSceneId)?.forEach(({ pin }) => {
+        pin.hidden = true;
+        pin.style.opacity = '';
+        delete pin.dataset.suppressed;
+      });
+      pointPools.get(currentSceneId)?.forEach(({ dot }) => {
+        dot.hidden = true;
+        dot.style.opacity = '';
+        delete dot.dataset.suppressed;
+      });
     }
     currentSceneId = id;
     activeProduct = undefined;
@@ -362,10 +633,12 @@ export function createPanorama(
     if (prodEntries) {
       for (const entry of prodEntries) {
         entry.pin.hidden = false;
+        delete entry.pin.dataset.suppressed;
         entry.halfWidth = Math.ceil(entry.pin.offsetWidth / 2) || 84;
         entry.halfHeight = Math.ceil(entry.pin.offsetHeight / 2) || 19;
       }
     }
+    tourHotspots.activateScene(id);
     drawHotspots();
     drawPointHotspots();
     viewer.needsUpdate();
@@ -374,19 +647,26 @@ export function createPanorama(
   const postRenderListeners = new Set<() => void>();
 
   viewer.addEventListener('render', () => {
+    tourHotspots.sync();
     for (const listener of postRenderListeners) listener();
+    drawHotspots();
+    drawPointHotspots();
     if (capturingTransitionFrame) {
       copyGlToCrossfade();
     }
-    drawHotspots();
-    drawPointHotspots();
   });
 
   tour.addEventListener('node-changed', ({ node }) => {
     const id = node.id as SceneId;
+    if (activeTransitionLoaderToken !== undefined) {
+      transitionLoader?.complete(activeTransitionLoaderToken);
+      activeTransitionLoaderToken = undefined;
+    }
     activateSceneHotspots(id);
     onSceneChange(id);
-    scheduleAdjacentPreload(id, panoramaPath);
+    if (initialTilesSettled) {
+      scheduleAdjacentPreload(id, panoramaPath, activeScenes, activeTileLevels);
+    }
   });
 
   let previousPosition = viewer.getPosition();
@@ -414,16 +694,22 @@ export function createPanorama(
     event.preventDefault();
   });
 
-  let clearPoint: (() => void) | undefined;
+  let clearPoint: ((immediate?: boolean) => void) | undefined;
 
   async function pointAt(point: ScenePoint, zoom?: number, persistent = false, onClear?: () => void) {
-    clearPoint?.();
+    clearPoint?.(true);
     activePoint = point;
     drawPointHotspots();
     const position = viewer.dataHelper.cleanPosition(point.position);
-    const vector = viewer.dataHelper.sphericalCoordsToVector3(position);
+    const anchor = createSphericalAnchor(
+      position.yaw,
+      position.pitch,
+      resolveHotspotPlacement(position.pitch) === 'floor',
+    );
     const marker = document.createElement('div');
     marker.className = 'gaia-marker';
+    if (point.curiosity) marker.dataset.kind = 'curiosity';
+    else if (point.trivia) marker.dataset.kind = 'trivia';
     marker.hidden = true;
     marker.setAttribute('aria-hidden', 'true');
     const label = document.createElement('span');
@@ -432,23 +718,34 @@ export function createPanorama(
 
     let animation: utils.Animation | undefined;
     function draw() {
-      if (!viewer.renderer.isObjectVisible(vector)) {
+      const proj = projectAnchor(anchor, readCameraState(), walkState, MARKER_MARGINS);
+      if (!proj.visible) {
         marker.hidden = true;
         return;
       }
-      const { x, y } = viewer.dataHelper.vector3ToViewerCoords(vector);
-      marker.hidden = x < 72 || x > container.clientWidth - 72 || y < 56 || y > container.clientHeight - 16;
-      marker.style.left = `${x}px`;
-      marker.style.top = `${y}px`;
+      marker.hidden = false;
+      marker.style.left = `${proj.x.toFixed(2)}px`;
+      marker.style.top = `${proj.y.toFixed(2)}px`;
+      if (!marker.dataset.closing) {
+        marker.style.opacity = proj.opacity < 0.999 ? proj.opacity.toFixed(3) : '';
+      }
     }
-    function remove() {
+    function remove(immediate = false) {
       clearPoint = undefined;
       if (activePoint === point) activePoint = undefined;
       animation?.cancel();
-      viewer.removeEventListener('render', draw);
-      marker.remove();
       onClear?.();
       drawPointHotspots();
+      if (!immediate && !marker.hidden && !isReducedMotion()) {
+        marker.dataset.closing = 'true';
+        window.setTimeout(() => {
+          viewer.removeEventListener('render', draw);
+          marker.remove();
+        }, 220);
+      } else {
+        viewer.removeEventListener('render', draw);
+        marker.remove();
+      }
       viewer.needsUpdate();
     }
     clearPoint = remove;
@@ -476,68 +773,150 @@ export function createPanorama(
     return true;
   }
 
-  return {
-    async goTo(id: SceneId, retry: boolean) {
-      activeProduct = undefined;
-      clearPoint?.();
-      const targetPath = panoramaPath(id);
-      warmSceneOnIntent(id, targetPath);
+  function easeInOutCubic(t: number): number {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
 
-      const fromId = currentSceneId;
-      const shouldTransition = Boolean(fromId && fromId !== id);
+  function animateDirectionalWalk(targetYaw: number): Promise<void> {
+    if (walkAnimFrame) {
+      window.cancelAnimationFrame(walkAnimFrame);
+      walkAnimFrame = 0;
+    }
+    const startPos = viewer.getPosition();
+    const startZoom = viewer.getZoomLevel();
+    const targetZoom = Math.min(72, startZoom + 18);
+    const deltaYaw = Math.atan2(Math.sin(targetYaw - startPos.yaw), Math.cos(targetYaw - startPos.yaw));
+    const absDelta = Math.abs(deltaYaw);
+    const targetPitch = startPos.pitch * 0.45;
+    const durationMs = Math.round(490 + (absDelta / Math.PI) * 190);
+    const walkDistance = 3.15;
+    const dirX = Math.sin(targetYaw);
+    const dirZ = -Math.cos(targetYaw);
+    const strideLead = absDelta > Math.PI * 0.5 ? 0.42 : 0;
+    const startTime = performance.now();
 
-      if (shouldTransition) {
-        crossfadeAnim?.cancel();
-        crossfadeAnim = undefined;
-        hasCapturedFrame = false;
-        capturingTransitionFrame = true;
+    walkState.x = 0;
+    walkState.y = 0;
+    walkState.z = 0;
+    walkState.progress = 0;
+    walkState.active = true;
+
+    return new Promise<void>((resolve) => {
+      const tick = (now: number) => {
+        const rawT = Math.min(1, (now - startTime) / durationMs);
+        const camEased = easeInOutCubic(rawT);
+        const strideRaw = strideLead > 0 ? Math.max(0, (rawT - strideLead) / (1 - strideLead)) : rawT;
+        const strideEased = easeInOutCubic(strideRaw);
+
+        walkState.progress = strideEased;
+        walkState.x = dirX * walkDistance * strideEased;
+        walkState.z = dirZ * walkDistance * strideEased;
+
+        viewer.rotate({
+          yaw: startPos.yaw + deltaYaw * camEased,
+          pitch: startPos.pitch + (targetPitch - startPos.pitch) * camEased,
+        });
+        viewer.zoom(startZoom + (targetZoom - startZoom) * camEased);
         viewer.needsUpdate();
 
-        const previewReady = preloadImage(`${targetPath}/preview.jpg`, 'high');
-
-        if (!motion.matches && fromId) {
-          const link = nodes.get(fromId)?.links.find((l) => l.nodeId === id);
-          await viewer.stopAnimation();
-          const currentPos = viewer.getPosition();
-          const targetPos = link
-            ? viewer.dataHelper.cleanPosition(link.position)
-            : currentPos;
-          const walkZoom = Math.min(72, viewer.getZoomLevel() + 18);
-          await Promise.all([
-            previewReady,
-            viewer.animate({
-              yaw: targetPos.yaw,
-              pitch: currentPos.pitch * 0.5,
-              zoom: walkZoom,
-              speed: 220,
-            }),
-          ]);
+        if (rawT < 1) {
+          walkAnimFrame = window.requestAnimationFrame(tick);
         } else {
-          await previewReady;
+          walkAnimFrame = 0;
+          resolve();
         }
+      };
+      walkAnimFrame = window.requestAnimationFrame(tick);
+    });
+  }
 
-        if (!hasCapturedFrame) {
-          await waitForNextRender(90);
-        }
-        capturingTransitionFrame = false;
-        if (hasCapturedFrame) {
-          crossfadeCanvas.dataset.active = 'true';
-        }
+  const OUTGOING_DOM_OVERLAYS =
+    '.tour-hotspot:not([hidden]), .point-hotspot:not([hidden]), .product-hotspot:not([hidden]), .gaia-marker:not([hidden]), .kiosk-stage:not([hidden]) .kiosk-css3d-layer';
+
+  return {
+    async goTo(id: SceneId, retry: boolean) {
+      const targetPath = panoramaPath(id);
+      warmSceneOnIntent(id, targetPath, 0, activeTileLevels);
+
+      const fromId = currentSceneId;
+      if (fromId === id && !retry) {
+        return true;
       }
+      const shouldTransition = Boolean(fromId && fromId !== id);
+      const targetName = nodes.get(id)?.name;
+      const reduced = isReducedMotion();
 
       try {
-        return await tour.setCurrentNode(id, { forceUpdate: retry });
+        if (shouldTransition) {
+          container.dataset.sceneTransitioning = 'true';
+          crossfadeAnim?.cancel();
+          crossfadeAnim = undefined;
+          overlayDissolver.clear();
+          hasCapturedFrame = false;
+          capturingTransitionFrame = true;
+          viewer.needsUpdate();
+
+          const previewReady = preloadImage(`${targetPath}/preview.jpg`, 'high');
+          const link = fromId ? sceneById.get(fromId)?.links.find((l) => l.nodeId === id) : undefined;
+
+          if (!reduced && fromId && link) {
+            await viewer.stopAnimation();
+            const targetPos = viewer.dataHelper.cleanPosition(link.position);
+            await animateDirectionalWalk(targetPos.yaw);
+            if (currentSceneId !== id) {
+              activeTransitionLoaderToken = transitionLoader?.schedule(targetName, 260);
+            }
+            await previewReady;
+          } else {
+            await viewer.stopAnimation();
+            if (currentSceneId !== id) {
+              activeTransitionLoaderToken = transitionLoader?.schedule(targetName, 320);
+            }
+            await previewReady;
+          }
+
+          if (!hasCapturedFrame) {
+            await waitForNextRender(90);
+          } else {
+            copyGlToCrossfade();
+          }
+          capturingTransitionFrame = false;
+          overlayDissolver.capture(OUTGOING_DOM_OVERLAYS);
+          if (hasCapturedFrame) {
+            crossfadeCanvas.dataset.active = 'true';
+          }
+        }
+
+        resetWalkState();
+        clearPoint?.(true);
+
+        const isInitialBootLoad = !fromId && id === initialSceneId && !initialTilesSettled;
+        const tracker = isInitialBootLoad ? startTileTracking(id) : undefined;
+        const moved = await tour.setCurrentNode(id, { forceUpdate: retry });
+        if (moved && isInitialBootLoad && tracker) {
+          await waitForTrackedTiles(tracker, 20000, false);
+          initialTilesSettled = true;
+          scheduleAdjacentPreload(id, panoramaPath, activeScenes, activeTileLevels);
+        }
+        return moved;
       } finally {
+        resetWalkState();
+        if (activeTransitionLoaderToken !== undefined) {
+          transitionLoader?.complete(activeTransitionLoaderToken);
+          activeTransitionLoaderToken = undefined;
+        }
+        delete container.dataset.sceneTransitioning;
         capturingTransitionFrame = false;
         if (shouldTransition && crossfadeCanvas.dataset.active === 'true') {
           await waitForNextRender(120);
-          if (!motion.matches && typeof crossfadeCanvas.animate === 'function') {
+          overlayDissolver.dissolve(reduced, 640);
+          if (typeof crossfadeCanvas.animate === 'function') {
             const anim = crossfadeCanvas.animate(
               [
                 { opacity: 1, transform: 'scale(1)' },
-                { opacity: 0, transform: 'scale(1.1)' },
+                { opacity: 0, transform: reduced ? 'scale(1)' : 'scale(1.06)' },
               ],
-              { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+              { duration: reduced ? 280 : 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             );
             crossfadeAnim = anim;
             void anim.finished
@@ -550,62 +929,88 @@ export function createPanorama(
               });
           } else {
             delete crossfadeCanvas.dataset.active;
+            overlayDissolver.clear();
           }
+        } else {
+          overlayDissolver.clear();
         }
       }
     },
     warmScene(id: SceneId) {
-      warmSceneOnIntent(id, panoramaPath(id));
+      warmSceneOnIntent(id, panoramaPath(id), 0, activeTileLevels);
     },
     showOverview() {
       activeProduct = undefined;
       drawHotspots();
       clearPoint?.();
-      viewer.rotate(homeView);
-      viewer.zoom(homeView.zoom);
+      viewer.rotate(activeHomeView);
+      viewer.zoom(activeHomeView.zoom);
     },
     setActiveProduct(product?: SceneProduct) {
       activeProduct = product;
       drawHotspots();
       viewer.needsUpdate();
     },
-    clearPoint() {
-      clearPoint?.();
+    clearPoint(immediate = false) {
+      clearPoint?.(immediate);
     },
     pointAt,
     parsePosition(pos: { yaw: string; pitch: string }) {
       return viewer.dataHelper.cleanPosition(pos);
     },
     projectPosition(pos: { yaw: string; pitch: string }) {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+      const cam = readCameraState();
+      const { width, height } = cam;
       if (!width || !height) return null;
       const clean = viewer.dataHelper.cleanPosition(pos);
-      const vector = viewer.dataHelper.sphericalCoordsToVector3(clean);
-      const unitVector = vector.clone().normalize();
-      const camPos = viewer.getPosition();
-      const forward = viewer.dataHelper.sphericalCoordsToVector3(camPos).normalize();
-      const right = viewer.dataHelper.sphericalCoordsToVector3({ yaw: camPos.yaw + Math.PI / 2, pitch: 0 }).normalize();
-      const up = viewer.dataHelper.sphericalCoordsToVector3({ yaw: camPos.yaw, pitch: camPos.pitch + Math.PI / 2 }).normalize();
+      const isFloor = resolveHotspotPlacement(clean.pitch) === 'floor';
+      const anchor = createSphericalAnchor(clean.yaw, clean.pitch, isFloor);
+      const dx3 = anchor.x - (walkState.active ? walkState.x : 0);
+      const dy3 = anchor.y - (walkState.active ? walkState.y : 0);
+      const dz3 = anchor.z - (walkState.active ? walkState.z : 0);
+      const len = Math.hypot(dx3, dy3, dz3) || 1;
+      const ux = dx3 / len;
+      const uy = dy3 / len;
+      const uz = dz3 / len;
+
+      const cy0 = Math.cos(cam.yaw);
+      const sy0 = Math.sin(cam.yaw);
+      const cp0 = Math.cos(cam.pitch);
+      const sp0 = Math.sin(cam.pitch);
+      const x1 = ux * cy0 + uz * sy0;
+      const z1 = -ux * sy0 + uz * cy0;
+      const yCam = cp0 * uy + sp0 * z1;
+      const zCam = -(-sp0 * uy + cp0 * z1);
+      const xCam = x1;
 
       const edgeInset = 44;
       const cx = width / 2;
       const cy = height / 2;
       const maxDx = Math.max(1, cx - edgeInset);
       const maxDy = Math.max(1, cy - edgeInset);
-      const zCam = unitVector.dot(forward);
-      const xCam = unitVector.dot(right);
-      const yCam = unitVector.dot(up);
 
-      if (zCam > 0 && viewer.renderer.isObjectVisible(vector)) {
-        const coords = viewer.dataHelper.vector3ToViewerCoords(vector);
-        const dx = coords.x - cx;
-        const dy = coords.y - cy;
+      if (zCam > 0.05) {
+        const vFovRad = (Math.max(20, Math.min(120, cam.vFovDeg || 65)) * Math.PI) / 180;
+        const fovPx = (height * 0.5) / Math.tan(vFovRad * 0.5);
+        const px = cx + (xCam / zCam) * fovPx;
+        const py = cy - (yCam / zCam) * fovPx;
+        const dx = px - cx;
+        const dy = py - cy;
         const scale = Math.max(Math.abs(dx) / maxDx, Math.abs(dy) / maxDy);
         if (scale <= 1) {
-          return { targetX: coords.x, targetY: coords.y, isEdge: false, width, height };
+          let floorHomography = null;
+          if (isFloor) {
+            const horiz = Math.hypot(dx3, dz3);
+            const relYaw = Math.atan2(dx3, -dz3);
+            const relPitch = Math.atan2(dy3, Math.max(1e-4, horiz));
+            const distanceScale = walkState.active
+              ? Math.min(1.38, Math.max(0.86, anchor.initialDist / Math.max(0.65, len)))
+              : 1;
+            floorHomography = computeFloorHotspotHomography(relYaw, relPitch, cam, distanceScale);
+          }
+          return { targetX: px, targetY: py, isEdge: false, width, height, floorHomography };
         }
-        return { targetX: cx + dx / scale, targetY: cy + dy / scale, isEdge: true, width, height };
+        return { targetX: cx + dx / scale, targetY: cy + dy / scale, isEdge: true, width, height, floorHomography: null };
       }
 
       const dirX = (xCam >= 0 ? 1 : -1) * Math.hypot(xCam, Math.min(0, zCam));
@@ -617,6 +1022,7 @@ export function createPanorama(
         isEdge: true,
         width,
         height,
+        floorHomography: null,
       };
     },
     async panToward(pos: { yaw: string; pitch: string }) {
@@ -639,11 +1045,10 @@ export function createPanorama(
       viewer.needsUpdate();
     },
     getCameraState(): PanoramaCameraState {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      const { yaw, pitch } = viewer.getPosition();
-      const vFovDeg = viewer.state.vFov;
-      return { yaw, pitch, vFovDeg, width, height };
+      return readCameraState();
+    },
+    getWalkState(): PanoramaWalkState {
+      return walkState;
     },
     onRender(listener: () => void) {
       postRenderListeners.add(listener);
@@ -660,15 +1065,15 @@ export function createPanorama(
       }
       return viewer.animate({ ...target, zoom, speed: 820, easing: 'inOutCubic' });
     },
-    async stepBack(zoom = homeView.zoom) {
+    async stepBack(zoom = activeHomeView.zoom) {
       await viewer.stopAnimation();
       const { yaw } = viewer.getPosition();
       if (motion.matches) {
-        viewer.rotate({ yaw, pitch: homeView.pitch });
+        viewer.rotate({ yaw, pitch: activeHomeView.pitch });
         viewer.zoom(zoom);
         return;
       }
-      await viewer.animate({ yaw, pitch: homeView.pitch, zoom, speed: 560, easing: 'outCubic' });
+      await viewer.animate({ yaw, pitch: activeHomeView.pitch, zoom, speed: 560, easing: 'outCubic' });
     },
   };
 }

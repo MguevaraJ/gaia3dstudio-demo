@@ -1,0 +1,1232 @@
+[
+  {
+    "slug": "escena-1",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_1_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-2_2",
+        "yaw": -3.07,
+        "pitch": -8.25
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": 176.0,
+        "pitch": -8.0
+      }
+    ]
+  },
+  {
+    "slug": "escena-1_1",
+    "file": "RECEPCION/Universal_Idiomas_Escena_7_16K_texturas.png",
+    "links": [
+      {
+        "target": "escena-5_1",
+        "yaw": -177.51,
+        "pitch": -4.75
+      },
+      {
+        "target": "escena-1_1_2",
+        "yaw": 84.93,
+        "pitch": 0.9
+      },
+      {
+        "target": "escena-1_1_1",
+        "yaw": -111.06,
+        "pitch": 0.76
+      },
+      {
+        "target": "escena-1_3",
+        "yaw": -67.1,
+        "pitch": 0.5
+      },
+      {
+        "target": "escena-1",
+        "yaw": -27.39,
+        "pitch": -0.16
+      },
+      {
+        "target": "escena-1_1_3",
+        "yaw": 23.2,
+        "pitch": -0.89
+      },
+      {
+        "target": "escena-1_2",
+        "yaw": 47.29,
+        "pitch": 0.23
+      }
+    ]
+  },
+  {
+    "slug": "escena-1_1_1",
+    "file": "FRANCIA/Escena 1_2.png",
+    "links": [
+      {
+        "target": "escena-5_1_1",
+        "yaw": -62.95,
+        "pitch": -9.62
+      },
+      {
+        "target": "escena-2",
+        "yaw": 65.27,
+        "pitch": -8.39
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": -174.29,
+        "pitch": 0.92
+      }
+    ],
+    "popups": [
+      {
+        "label": "La Torre Eiffel",
+        "description": "¿Sabías que la Torre Eiffel fue construida en 1889 para la Exposición Universal de París y originalmente debía permanecer en pie solo 20 años? Aunque al principio fue criticada por su diseño, terminó convirtiéndose en uno de los monumentos más reconocidos del mundo y símbolo de Francia.",
+        "sourceFile": "Tarjeta 06- Torre eiffel.png",
+        "yaw": -19.22,
+        "pitch": -6.8
+      }
+    ]
+  },
+  {
+    "slug": "escena-1_1_2",
+    "file": "ESPAÑOL/Escena 1_1_2.png",
+    "links": [
+      {
+        "target": "escena-2_1_1",
+        "yaw": 1.95,
+        "pitch": -12.7
+      },
+      {
+        "target": "escena-3_1_1",
+        "yaw": 78.49,
+        "pitch": -11.78
+      },
+      {
+        "target": "escena-6_1",
+        "yaw": -75.72,
+        "pitch": -11.24
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": -168.67,
+        "pitch": -14.76
+      }
+    ],
+    "popups": [
+      {
+        "label": "Las chivas",
+        "description": "¿Sabías que las chivas o buses escalera son uno de los transportes más coloridos de Colombia? Sus carrocerías están decoradas con muchos colores y suelen llevar pasajeros, mercancías y equipaje. En varias regiones se convirtieron en un símbolo de la cultura popular y campesina.",
+        "sourceFile": "Tarjeta 01- Las chivas.png",
+        "yaw": 117.03,
+        "pitch": -8.81
+      }
+    ]
+  },
+  {
+    "slug": "escena-1_1_3",
+    "file": "INGLES/Escena 1_1_3.png",
+    "links": [
+      {
+        "target": "escena-6_1_1",
+        "yaw": -39.1,
+        "pitch": -9.75
+      },
+      {
+        "target": "escena-2_1_2",
+        "yaw": 3.53,
+        "pitch": -11.52
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": 137.84,
+        "pitch": -8.88
+      }
+    ]
+  },
+  {
+    "slug": "escena-1_2",
+    "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 1_3.png",
+    "links": [
+      {
+        "target": "escena-5_2",
+        "yaw": -16.02,
+        "pitch": -6.86
+      },
+      {
+        "target": "escena-2_3",
+        "yaw": 21.14,
+        "pitch": -7.24
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": 143.84,
+        "pitch": -0.61
+      }
+    ]
+  },
+  {
+    "slug": "escena-1_3",
+    "file": "PORTUGAL/Escena 1_4.png",
+    "links": [
+      {
+        "target": "escena-6_2",
+        "yaw": -26.16,
+        "pitch": -10.31
+      },
+      {
+        "target": "escena-2_3_1",
+        "yaw": 30.52,
+        "pitch": -10.23
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": 176.5,
+        "pitch": -8.0
+      }
+    ]
+  },
+  {
+    "slug": "escena-2",
+    "file": "FRANCIA/Escena 2_1.png",
+    "links": [
+      {
+        "target": "escena-1_1_1",
+        "yaw": 113.16,
+        "pitch": -12.01
+      },
+      {
+        "target": "escena-3",
+        "yaw": -126.31,
+        "pitch": -5.51
+      }
+    ],
+    "popups": [
+      {
+        "label": "Claude Monet",
+        "description": "¿Sabías que el impresionismo recibió su nombre gracias a una pintura de Claude Monet titulada Impresión, sol naciente? Este artista francés revolucionó la pintura al capturar la luz y los colores de la naturaleza. Sus famosos jardines y estanques inspiraron algunas de sus obras más reconocidas.",
+        "sourceFile": "Tarjeta 01- Monet.png",
+        "yaw": -20.46,
+        "pitch": -10.46
+      }
+    ]
+  },
+  {
+    "slug": "escena-2_1",
+    "file": "RECEPCION/Escena 2_2.png",
+    "links": [
+      {
+        "target": "escena-4_1",
+        "yaw": -53.6,
+        "pitch": -8.47
+      },
+      {
+        "target": "escena-3_1",
+        "yaw": 52.17,
+        "pitch": -10.19
+      },
+      {
+        "target": "escena-5_1",
+        "yaw": 0.0,
+        "pitch": -2.96
+      }
+    ]
+  },
+  {
+    "slug": "escena-2_1_1",
+    "file": "ESPAÑOL/Escena 2_1_1.png",
+    "links": [
+      {
+        "target": "escena-3_1_1",
+        "yaw": 116.06,
+        "pitch": -10.65
+      },
+      {
+        "target": "escena-8_1",
+        "yaw": 36.08,
+        "pitch": -9.46
+      },
+      {
+        "target": "escena-7_1",
+        "yaw": -32.8,
+        "pitch": -11.33
+      },
+      {
+        "target": "escena-6_1",
+        "yaw": -108.39,
+        "pitch": -9.33
+      },
+      {
+        "target": "escena-1_1_2",
+        "yaw": -177.32,
+        "pitch": -12.53
+      }
+    ]
+  },
+  {
+    "slug": "escena-2_1_2",
+    "file": "INGLES/Escena 2_1_2.png",
+    "links": [
+      {
+        "target": "escena-3_1_2",
+        "yaw": 45.62,
+        "pitch": -11.35
+      },
+      {
+        "target": "escena-1_1_3",
+        "yaw": -177.28,
+        "pitch": -15.25
+      },
+      {
+        "target": "escena-6_1_1",
+        "yaw": -55.58,
+        "pitch": -9.37
+      }
+    ]
+  },
+  {
+    "slug": "escena-2_2",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_2_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-4",
+        "yaw": 63.63,
+        "pitch": -10.98
+      },
+      {
+        "target": "escena-1",
+        "yaw": -175.45,
+        "pitch": -11.09
+      },
+      {
+        "target": "escena-8",
+        "yaw": -50.03,
+        "pitch": -9.55
+      }
+    ]
+  },
+  {
+    "slug": "escena-2_3",
+    "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena2_1.png",
+    "links": [
+      {
+        "target": "escena-3_3",
+        "yaw": -143.35,
+        "pitch": -8.43
+      },
+      {
+        "target": "escena-1_2",
+        "yaw": 54.18,
+        "pitch": -9.45
+      },
+      {
+        "target": "escena-5_2",
+        "yaw": 111.39,
+        "pitch": -11.72
+      }
+    ],
+    "popups": [
+      {
+        "label": "Idiomas con silbidos",
+        "description": "¿Sabías que existen idiomas que utilizan silbidos para comunicarse a grandes distancias? En algunos lugares del mundo, las personas pueden transmitir mensajes completos silbando. ¡Es como hablar sin pronunciar palabras de la forma habitual! ¿Te imaginas saludar a tus amigos con un silbido?",
+        "sourceFile": "Tarjeta 03- Existen idiomas con silbidos.png",
+        "yaw": -29.71,
+        "pitch": -9.54
+      }
+    ]
+  },
+  {
+    "slug": "escena-2_3_1",
+    "file": "PORTUGAL/Escena 2_4.png",
+    "links": [
+      {
+        "target": "escena-1_3",
+        "yaw": 57.47,
+        "pitch": -12.61
+      },
+      {
+        "target": "escena-6_2",
+        "yaw": 121.56,
+        "pitch": -13.56
+      },
+      {
+        "target": "escena-3_3_1",
+        "yaw": -106.07,
+        "pitch": -13.35
+      }
+    ],
+    "popups": [
+      {
+        "label": "Las carabelas portuguesas",
+        "description": "¿Sabías que durante los siglos XV y XVI, los navegantes portugueses utilizaron carabelas para explorar nuevas rutas marítimas? Estas embarcaciones eran rápidas y maniobrables para su época. Gracias a sus avances en navegación, Portugal se convirtió en una de las grandes potencias marítimas del mundo.",
+        "sourceFile": "Trajeta 01- Carabelas.png",
+        "yaw": -37.87,
+        "pitch": -15.45
+      },
+      {
+        "label": "Cristo Redentor",
+        "description": "¿Sabías que el Cristo Redentor, ubicado en la cima del cerro Corcovado, fue inaugurado en 1931? Esta impresionante estatua mide 30 metros de altura, sin contar su pedestal, y sus brazos abiertos simbolizan la paz y la bienvenida. Es uno de los monumentos más emblemáticos de Brasil.",
+        "sourceFile": "Trajeta 04- Cristo redentor.png",
+        "yaw": -166.4,
+        "pitch": -2.12
+      }
+    ]
+  },
+  {
+    "slug": "escena-3",
+    "file": "FRANCIA/Escena 3_1.png",
+    "links": [
+      {
+        "target": "escena-4_1_1",
+        "yaw": -139.51,
+        "pitch": -5.78
+      },
+      {
+        "target": "escena-2",
+        "yaw": 133.99,
+        "pitch": -5.85
+      }
+    ],
+    "popups": [
+      {
+        "label": "Palacio de Versalles",
+        "description": "¿Sabías que el Palacio de Versalles fue uno de los mayores símbolos del poder de la monarquía francesa? Su famosa Galería de los Espejos cuenta con 357 espejos y una impresionante decoración. Además, allí se firmó el histórico Tratado de Versalles en 1919.",
+        "sourceFile": "Tarjeta 05- Palacio de versalles.png",
+        "yaw": -32.54,
+        "pitch": -8.39
+      }
+    ]
+  },
+  {
+    "slug": "escena-3_1",
+    "file": "RECEPCION/Escena 3_2.png",
+    "links": [
+      {
+        "target": "escena-5_1",
+        "yaw": -82.12,
+        "pitch": -3.88
+      },
+      {
+        "target": "escena-4_1",
+        "yaw": -128.6,
+        "pitch": -3.29
+      },
+      {
+        "target": "escena-2_1",
+        "yaw": 161.14,
+        "pitch": -6.93
+      }
+    ]
+  },
+  {
+    "slug": "escena-3_1_1",
+    "file": "ESPAÑOL/Escena 3_1_1.png",
+    "links": [
+      {
+        "target": "escena-4_1_2",
+        "yaw": -108.87,
+        "pitch": -5.24
+      },
+      {
+        "target": "escena-1_1_2",
+        "yaw": 95.14,
+        "pitch": -12.44
+      },
+      {
+        "target": "escena-2_1_1",
+        "yaw": -167.55,
+        "pitch": -12.24
+      },
+      {
+        "target": "escena-8_1",
+        "yaw": -128.75,
+        "pitch": -14.32
+      }
+    ],
+    "popups": [
+      {
+        "label": "Biodiversidad de Colombia",
+        "description": "¿Sabías que Colombia es uno de los países con mayor biodiversidad del mundo? En su territorio habitan miles de especies de plantas, aves, mamíferos y anfibios. Gracias a sus montañas, selvas, llanuras y costas, posee una naturaleza tan variada como sorprendente.",
+        "sourceFile": "Tarjeta 04- Biodiversidad.png",
+        "yaw": 37.96,
+        "pitch": -5.03
+      }
+    ]
+  },
+  {
+    "slug": "escena-3_1_2",
+    "file": "INGLES/Escena 3_1_2.png",
+    "links": [
+      {
+        "target": "escena-2_1_2",
+        "yaw": 77.82,
+        "pitch": -16.91
+      },
+      {
+        "target": "escena-4_1_3",
+        "yaw": -105.73,
+        "pitch": -8.2
+      }
+    ],
+    "popups": [
+      {
+        "label": "Cabinas telefónicas rojas",
+        "description": "¿Sabías que las famosas cabinas telefónicas rojas de Londres fueron diseñadas para destacar fácilmente entre las calles de la ciudad? Aunque actualmente muchas han dejado de funcionar como teléfonos, algunas se han transformado en pequeñas bibliotecas, cafeterías y otros espacios, conservando su encanto histórico.",
+        "sourceFile": "Tarjeta 05- Cabinas telefónicas rojas.png",
+        "yaw": 9.97,
+        "pitch": -6.19
+      },
+      {
+        "label": "London Eye",
+        "description": "¿Sabías que el London Eye es una gigantesca rueda de observación situada junto al río Támesis? Fue inaugurada en el año 2000 y alcanza los 135 metros de altura. Desde sus cápsulas se pueden contemplar algunos de los monumentos más emblemáticos de la capital británica.",
+        "sourceFile": "Tarjeta 04- London Eye.png",
+        "yaw": 36.39,
+        "pitch": 2.28
+      },
+      {
+        "label": "Big Ben",
+        "description": "¿Sabías que el famoso Big Ben no es realmente el nombre de la torre, sino de su enorme campana? La torre se llama Elizabeth Tower y forma parte del Palacio de Westminster. Su impresionante reloj se ha convertido en uno de los símbolos más reconocidos de Londres.",
+        "sourceFile": "Tarjeta 06- Big ben.png",
+        "yaw": -157.7,
+        "pitch": 2.08
+      }
+    ]
+  },
+  {
+    "slug": "escena-3_2",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_3_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-5",
+        "yaw": -99.32,
+        "pitch": -12.08
+      },
+      {
+        "target": "escena-4",
+        "yaw": 98.78,
+        "pitch": -9.97
+      }
+    ],
+    "popups": [
+      {
+        "label": "Mercados navideños alemanes",
+        "description": "¿Sabías que los mercados navideños alemanes, conocidos como Weihnachtsmärkte, tienen una tradición de varios siglos? Durante el invierno, las plazas se llenan de puestos de madera, luces, artesanías y deliciosas especialidades. Son una de las celebraciones más esperadas del año y atraen a millones de visitantes.",
+        "sourceFile": "Tarjeta 05- Mercados alemanes.png",
+        "yaw": -10.95,
+        "pitch": -0.16
+      }
+    ]
+  },
+  {
+    "slug": "escena-3_3",
+    "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 3_1.png",
+    "links": [
+      {
+        "target": "escena-2_3",
+        "yaw": 154.01,
+        "pitch": -9.06
+      },
+      {
+        "target": "escena-4_2",
+        "yaw": -108.14,
+        "pitch": -10.53
+      }
+    ],
+    "popups": [
+      {
+        "label": "El arcoíris",
+        "description": "¿Sabías que el arcoíris aparece cuando la luz del Sol atraviesa pequeñas gotas de agua? La luz se separa en diferentes colores y crea ese hermoso arco en el cielo. ¡Lo más curioso es que cada persona observa su propio arcoíris desde un ángulo diferente!",
+        "sourceFile": "Tarjeta 04-  Arcoiris.png",
+        "yaw": -157.34,
+        "pitch": -8.28
+      },
+      {
+        "label": "Dragón de Komodo",
+        "description": "¿Sabías que aunque los dragones de los cuentos son imaginarios, existen animales que llevan ese nombre? El dragón de Komodo es el lagarto más grande del mundo y puede medir más de tres metros. ¡Parece una criatura salida de una historia de aventuras!",
+        "sourceFile": "Tarjeta 02- Dragon de komodo.png",
+        "yaw": 60.99,
+        "pitch": -5.25
+      }
+    ]
+  },
+  {
+    "slug": "escena-3_3_1",
+    "file": "PORTUGAL/Escena 3_4.png",
+    "links": [
+      {
+        "target": "escena-2_3_1",
+        "yaw": 141.36,
+        "pitch": -17.28
+      },
+      {
+        "target": "escena-4_3",
+        "yaw": -83.02,
+        "pitch": -12.28
+      }
+    ]
+  },
+  {
+    "slug": "escena-4",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_4_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-3_2",
+        "yaw": -159.78,
+        "pitch": -7.4
+      },
+      {
+        "target": "escena-2_2",
+        "yaw": 87.65,
+        "pitch": -11.15
+      }
+    ],
+    "popups": [
+      {
+        "label": "Castillo de Neuschwanstein",
+        "description": "¿Sabías que el castillo de Neuschwanstein, construido por orden del rey Luis II de Baviera, parece sacado de un cuento de hadas? Sus torres, paisajes montañosos y arquitectura romántica lo convirtieron en uno de los castillos más famosos de Alemania e inspiraron el diseño del castillo de Disneyland.",
+        "sourceFile": "Tarjeta 06- Castillo.png",
+        "yaw": -15.7,
+        "pitch": -0.52
+      }
+    ]
+  },
+  {
+    "slug": "escena-4_1",
+    "file": "RECEPCION/Escena 4_2.png",
+    "links": [
+      {
+        "target": "escena-2_1",
+        "yaw": 157.93,
+        "pitch": -6.37
+      },
+      {
+        "target": "escena-5_1",
+        "yaw": 70.12,
+        "pitch": -3.79
+      },
+      {
+        "target": "escena-3_1",
+        "yaw": 109.33,
+        "pitch": -2.47
+      }
+    ]
+  },
+  {
+    "slug": "escena-4_1_1",
+    "file": "FRANCIA/Escena 4_2.png",
+    "links": [
+      {
+        "target": "escena-3",
+        "yaw": 92.05,
+        "pitch": -4.58
+      },
+      {
+        "target": "escena-5_1_1",
+        "yaw": -162.61,
+        "pitch": -8.98
+      }
+    ],
+    "popups": [
+      {
+        "label": "La Mona Lisa",
+        "description": "¿Sabías que la Mona Lisa, también conocida como La Gioconda, fue pintada por Leonardo da Vinci hace más de 500 años? Su misteriosa sonrisa ha fascinado a millones de personas. Aunque fue creada por un artista italiano, actualmente se encuentra en el Museo del Louvre.",
+        "sourceFile": "Tarjeta 03- Mona lisa.png",
+        "yaw": 33.99,
+        "pitch": -0.54
+      },
+      {
+        "label": "Museo del Louvre",
+        "description": "¿Sabías que la famosa pirámide de cristal del Museo del Louvre fue inaugurada en 1989 y diseñada por el arquitecto I. M. Pei? Su construcción generó controversia por combinar una estructura moderna con un palacio histórico, pero actualmente es uno de los símbolos de París.",
+        "sourceFile": "Tarjeta 04- Museo de louvre.png",
+        "yaw": 3.15,
+        "pitch": -14.74
+      }
+    ]
+  },
+  {
+    "slug": "escena-4_1_2",
+    "file": "ESPAÑOL/Escena 4_1_2.png",
+    "links": [
+      {
+        "target": "escena-3_1_1",
+        "yaw": 103.19,
+        "pitch": -4.63
+      },
+      {
+        "target": "escena-5_1_2",
+        "yaw": -152.57,
+        "pitch": -7.65
+      },
+      {
+        "target": "escena-9",
+        "yaw": 148.87,
+        "pitch": -11.61
+      },
+      {
+        "target": "escena-7_1",
+        "yaw": 120.95,
+        "pitch": -13.32
+      }
+    ]
+  },
+  {
+    "slug": "escena-4_1_3",
+    "file": "INGLES/Escena 4_1_3.png",
+    "links": [
+      {
+        "target": "escena-3_1_2",
+        "yaw": 103.88,
+        "pitch": -12.96
+      },
+      {
+        "target": "escena-5_1_3",
+        "yaw": -162.48,
+        "pitch": -17.96
+      }
+    ],
+    "popups": [
+      {
+        "label": "Hollywood",
+        "description": "¿Sabías que Hollywood, ubicado en Los Ángeles, se convirtió en el corazón de la industria cinematográfica estadounidense durante el siglo XX? Sus estudios produjeron películas que conquistaron al mundo. Hoy es reconocido por sus estrellas del Paseo de la Fama, sus producciones y los famosos premios Óscar.",
+        "sourceFile": "Tarjeta 02- Hollywood.png",
+        "yaw": -39.3,
+        "pitch": -3.13
+      }
+    ]
+  },
+  {
+    "slug": "escena-4_2",
+    "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 4_2.png",
+    "links": [
+      {
+        "target": "escena-5_2",
+        "yaw": -122.54,
+        "pitch": -9.73
+      },
+      {
+        "target": "escena-3_3",
+        "yaw": 115.19,
+        "pitch": -12.88
+      }
+    ],
+    "popups": [
+      {
+        "label": "Las jirafas",
+        "description": "¿Sabías que las jirafas tienen lenguas que pueden medir alrededor de 45 centímetros? Las utilizan para alcanzar hojas entre las ramas de los árboles. Su lengua también es muy flexible y les permite agarrar alimentos con facilidad. ¡Imagina tener una lengua casi tan larga como tu brazo!",
+        "sourceFile": "Tarjeta 01- Jirafa.png",
+        "yaw": 17.32,
+        "pitch": -14.45
+      }
+    ]
+  },
+  {
+    "slug": "escena-4_3",
+    "file": "PORTUGAL/Escena 4_4.png",
+    "links": [
+      {
+        "target": "escena-3_3_1",
+        "yaw": 133.39,
+        "pitch": -13.25
+      },
+      {
+        "target": "escena-5_3",
+        "yaw": -110.36,
+        "pitch": -12.65
+      }
+    ],
+    "popups": [
+      {
+        "label": "Tranvía 28 de Lisboa",
+        "description": "¿Sabías que el famoso tranvía 28 de Lisboa recorre algunos de los barrios más históricos de la ciudad? Sus característicos vagones amarillos atraviesan calles estrechas, empinadas y rodeadas de edificios decorados con azulejos. Actualmente es uno de los transportes más emblemáticos de la capital portuguesa.",
+        "sourceFile": "Trajeta 03- Tranvia 28.png",
+        "yaw": -28.24,
+        "pitch": -12.33
+      },
+      {
+        "label": "Torre de Belém",
+        "description": "¿Sabías que la Torre de Belém fue construida durante el siglo XVI para proteger la entrada marítima de Lisboa? Este monumento, declarado Patrimonio de la Humanidad por la UNESCO, recuerda la época de los grandes viajes marítimos portugueses y se convirtió en un símbolo de Portugal.",
+        "sourceFile": "Trajeta 02- Torre belem.png",
+        "yaw": 29.76,
+        "pitch": -10.37
+      }
+    ]
+  },
+  {
+    "slug": "escena-5",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_5_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-3_2",
+        "yaw": 171.12,
+        "pitch": -6.96
+      },
+      {
+        "target": "escena-6",
+        "yaw": -95.36,
+        "pitch": -6.5
+      }
+    ],
+    "popups": [
+      {
+        "label": "Casas alemanas",
+        "description": "¿Sabías que las tradicionales casas alemanas con entramados de madera se llaman Fachwerkhäuser? Sus estructuras de madera, muchas veces visibles en las fachadas, tienen cientos de años de historia y originalmente permitían construir viviendas resistentes utilizando materiales locales. ¡Hoy son uno de los símbolos más pintorescos de los pueblos alemanes!",
+        "sourceFile": "Tarjeta 01- Casas alemanas.png",
+        "yaw": -38.87,
+        "pitch": -5.04
+      }
+    ]
+  },
+  {
+    "slug": "escena-5_1",
+    "file": "RECEPCION/Universal_Idiomas_Escena_6_16K_sin_marca.png",
+    "links": [
+      {
+        "target": "escena-2_1",
+        "yaw": 177.5,
+        "pitch": -6.2
+      },
+      {
+        "target": "escena-1_1",
+        "yaw": -2.85,
+        "pitch": -7.2
+      }
+    ]
+  },
+  {
+    "slug": "escena-5_1_1",
+    "file": "FRANCIA/Escena 5_2.png",
+    "links": [
+      {
+        "target": "escena-4_1_1",
+        "yaw": -104.9,
+        "pitch": -18.49
+      },
+      {
+        "target": "escena-1_1_1",
+        "yaw": -104.9,
+        "pitch": -18.49
+      },
+      {
+        "target": "escena-4_1_1",
+        "yaw": 108.04,
+        "pitch": -9.16
+      }
+    ],
+    "popups": [
+      {
+        "label": "Mont-Saint-Michel",
+        "description": "¿Sabías que el Mont-Saint-Michel es una pequeña isla rocosa de Francia que se transforma con las mareas? Sobre ella se levanta una impresionante abadía medieval rodeada de murallas. Durante las mareas altas, el agua puede rodear el monte, creando un paisaje que parece de fantasía.",
+        "sourceFile": "Tarjeta 02- Mont Saint Michel.png",
+        "yaw": -29.75,
+        "pitch": -15.66
+      }
+    ]
+  },
+  {
+    "slug": "escena-5_1_2",
+    "file": "ESPAÑOL/Escena 5_1_2.png",
+    "links": [
+      {
+        "target": "escena-4_1_2",
+        "yaw": 126.21,
+        "pitch": -5.47
+      },
+      {
+        "target": "escena-6_1",
+        "yaw": -131.61,
+        "pitch": -4.74
+      },
+      {
+        "target": "escena-8_1",
+        "yaw": -159.56,
+        "pitch": -9.59
+      },
+      {
+        "target": "escena-9",
+        "yaw": 165.38,
+        "pitch": -12.17
+      }
+    ],
+    "popups": [
+      {
+        "label": "El café colombiano",
+        "description": "¿Sabías que el café colombiano es uno de los más reconocidos del mundo? Su sabor y calidad se asocian con el trabajo de miles de familias cafeteras. En muchas regiones del país, el cultivo del café hace parte de la economía, el paisaje y la tradición.",
+        "sourceFile": "Tarjeta 05- Café.png",
+        "yaw": -31.61,
+        "pitch": -9.98
+      }
+    ]
+  },
+  {
+    "slug": "escena-5_1_3",
+    "file": "INGLES/Escena 5_1_3.png",
+    "links": [
+      {
+        "target": "escena-4_1_3",
+        "yaw": 135.62,
+        "pitch": -18.62
+      },
+      {
+        "target": "escena-6_1_1",
+        "yaw": -86.29,
+        "pitch": -11.25
+      }
+    ],
+    "popups": [
+      {
+        "label": "Empire State Building",
+        "description": "¿Sabías que el Empire State Building fue inaugurado en 1931 y llegó a ser el edificio más alto del mundo? Este famoso rascacielos de Nueva York tiene 102 pisos y fue construido en poco más de un año, convirtiéndose en un símbolo de la arquitectura estadounidense.",
+        "sourceFile": "Tarjeta 01- Empire state.png",
+        "yaw": 16.96,
+        "pitch": -0.32
+      }
+    ]
+  },
+  {
+    "slug": "escena-5_2",
+    "file": "NIÑOS/PANORAMAS ACTUALIZADOS/Escena 5_2.png",
+    "links": [
+      {
+        "target": "escena-4_2",
+        "yaw": 142.92,
+        "pitch": -10.61
+      },
+      {
+        "target": "escena-1_2",
+        "yaw": -48.54,
+        "pitch": -9.07
+      },
+      {
+        "target": "escena-2_3",
+        "yaw": -104.67,
+        "pitch": -9.93
+      }
+    ],
+    "popups": [
+      {
+        "label": "Neptuno y Urano",
+        "description": "¿Sabías que en planetas como Neptuno y Urano, los científicos creen que podrían formarse lluvias de diamantes en su interior? Las enormes presiones pueden transformar el carbono en cristales de diamante. ¡Imagina un planeta donde, en lugar de gotas de agua, se forman diamantes!",
+        "sourceFile": "Tarjeta 05- Neptuno y urano.png",
+        "yaw": -25.62,
+        "pitch": -9.89
+      },
+      {
+        "label": "Los pulpos",
+        "description": "¿Sabías que los pulpos tienen tres corazones y sangre azul? Dos corazones envían sangre a sus branquias y el tercero al resto del cuerpo. Además, son tan inteligentes que pueden resolver pequeños acertijos, abrir recipientes y cambiar de color para esconderse. ¡Increíble!",
+        "sourceFile": "Tarjeta 06- Los pulpos.png",
+        "yaw": 67.13,
+        "pitch": -8.42
+      }
+    ]
+  },
+  {
+    "slug": "escena-5_3",
+    "file": "PORTUGAL/Escena 5_4.png",
+    "links": [
+      {
+        "target": "escena-4_3",
+        "yaw": 145.42,
+        "pitch": -16.7
+      },
+      {
+        "target": "escena-6_2",
+        "yaw": -115.13,
+        "pitch": -9.17
+      }
+    ],
+    "popups": [
+      {
+        "label": "Carnaval de Brasil",
+        "description": "¿Sabías que el Carnaval de Brasil es una de las celebraciones más famosas del mundo? Durante varios días, ciudades como Río de Janeiro se llenan de música, samba, desfiles y disfraces coloridos. Las escuelas de samba preparan durante meses sus espectaculares presentaciones para esta gran fiesta.",
+        "sourceFile": "Trajeta 05- Carnaval de brasil.png",
+        "yaw": -27.24,
+        "pitch": -7.66
+      }
+    ]
+  },
+  {
+    "slug": "escena-6",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_6_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-5",
+        "yaw": 126.0,
+        "pitch": -5.89
+      },
+      {
+        "target": "escena-7",
+        "yaw": -160.79,
+        "pitch": -8.13
+      }
+    ],
+    "popups": [
+      {
+        "label": "Ludwig van Beethoven",
+        "description": "¿Sabías que Ludwig van Beethoven nació en Bonn, Alemania, y se convirtió en uno de los compositores más importantes de la historia? A pesar de perder progresivamente la audición, continuó creando obras extraordinarias, incluida su famosa Novena Sinfonía, que hoy simboliza la unión y la fraternidad.",
+        "sourceFile": "Tarjeta 04- Beethoven.png",
+        "yaw": 48.78,
+        "pitch": -0.83
+      }
+    ]
+  },
+  {
+    "slug": "escena-6_1",
+    "file": "ESPAÑOL/Escena 6_1.png",
+    "links": [
+      {
+        "target": "escena-5_1_2",
+        "yaw": 109.64,
+        "pitch": -3.15
+      },
+      {
+        "target": "escena-1_1_2",
+        "yaw": -102.86,
+        "pitch": -11.38
+      },
+      {
+        "target": "escena-2_1_1",
+        "yaw": 166.6,
+        "pitch": -10.59
+      },
+      {
+        "target": "escena-7_1",
+        "yaw": 128.39,
+        "pitch": -10.4
+      }
+    ]
+  },
+  {
+    "slug": "escena-6_1_1",
+    "file": "INGLES/Escena 6_1_1.png",
+    "links": [
+      {
+        "target": "escena-5_1_3",
+        "yaw": 109.38,
+        "pitch": -10.51
+      },
+      {
+        "target": "escena-1_1_3",
+        "yaw": -87.91,
+        "pitch": -13.97
+      },
+      {
+        "target": "escena-2_1_2",
+        "yaw": -147.72,
+        "pitch": -21.14
+      }
+    ],
+    "popups": [
+      {
+        "label": "Estatua de la Libertad",
+        "description": "¿Sabías que la Estatua de la Libertad fue un regalo de Francia a Estados Unidos y se inauguró en 1886? Ubicada en Nueva York, representa la libertad y la esperanza. Durante décadas fue uno de los primeros monumentos que contemplaban muchos inmigrantes al llegar al país.",
+        "sourceFile": "Tarjeta 03- Estatua de la libertad.png",
+        "yaw": -41.78,
+        "pitch": 0.66
+      }
+    ]
+  },
+  {
+    "slug": "escena-6_2",
+    "file": "PORTUGAL/Escena 6_3.png",
+    "links": [
+      {
+        "target": "escena-5_3",
+        "yaw": 141.19,
+        "pitch": -9.07
+      },
+      {
+        "target": "escena-1_3",
+        "yaw": -60.64,
+        "pitch": -11.11
+      },
+      {
+        "target": "escena-2_3_1",
+        "yaw": -121.94,
+        "pitch": -12.55
+      }
+    ],
+    "popups": [
+      {
+        "label": "El jaguar",
+        "description": "¿Sabías que el jaguar es el felino más grande de América y uno de los depredadores más poderosos de Brasil? A diferencia de muchos otros felinos, es un excelente nadador y puede cazar incluso caimanes. Habita principalmente en regiones como la Amazonía y el Pantanal.",
+        "sourceFile": "Trajeta 06- Jaguar.png",
+        "yaw": -30.61,
+        "pitch": -11.73
+      }
+    ]
+  },
+  {
+    "slug": "escena-7",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_7_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-8",
+        "yaw": -38.55,
+        "pitch": -8.86
+      },
+      {
+        "target": "escena-6",
+        "yaw": 133.88,
+        "pitch": -7.77
+      },
+      {
+        "target": "escena-6",
+        "yaw": -168.39,
+        "pitch": -3.74
+      }
+    ],
+    "popups": [
+      {
+        "label": "Oktoberfest",
+        "description": "¿Sabías que el Oktoberfest comenzó en Múnich en 1810 como una celebración por la boda del príncipe heredero Luis de Baviera? Con el tiempo se transformó en una de las fiestas populares más grandes del mundo, famosa por sus trajes tradicionales, música, gastronomía y ambiente festivo.",
+        "sourceFile": "Tarjeta 02- Ocktoberfest.png",
+        "yaw": 57.66,
+        "pitch": -2.67
+      }
+    ]
+  },
+  {
+    "slug": "escena-7_1",
+    "file": "ESPAÑOL/Escena 7_1.png",
+    "links": [
+      {
+        "target": "escena-2_1_1",
+        "yaw": 40.05,
+        "pitch": -11.66
+      },
+      {
+        "target": "escena-9",
+        "yaw": -27.76,
+        "pitch": -8.63
+      },
+      {
+        "target": "escena-5_1_2",
+        "yaw": -64.05,
+        "pitch": -5.88
+      },
+      {
+        "target": "escena-6_1",
+        "yaw": 150.27,
+        "pitch": -8.0
+      }
+    ],
+    "popups": [
+      {
+        "label": "Las palenqueras",
+        "description": "¿Sabías que las palenqueras son mujeres muy representativas de la región Caribe colombiana? Se reconocen por sus vestidos de colores vivos y por llevar frutas sobre la cabeza. Con el tiempo se convirtieron en un símbolo de alegría, tradición y cultura, especialmente en Cartagena.",
+        "sourceFile": "Tarjeta 03- Palenqueras.png",
+        "yaw": 0.07,
+        "pitch": -6.22
+      }
+    ]
+  },
+  {
+    "slug": "escena-7_1_1",
+    "file": "INGLES/Escena 7_1_1.png",
+    "links": [],
+    "popups": [
+      {
+        "label": "Big Ben",
+        "description": "¿Sabías que el famoso Big Ben no es realmente el nombre de la torre, sino de su enorme campana? La torre se llama Elizabeth Tower y forma parte del Palacio de Westminster. Su impresionante reloj se ha convertido en uno de los símbolos más reconocidos de Londres.",
+        "sourceFile": "Tarjeta 06- Big ben.png",
+        "yaw": 140.98,
+        "pitch": -2.46
+      }
+    ]
+  },
+  {
+    "slug": "escena-8",
+    "file": "ALEMAN/PANORAMAS ACTUALIZADOS/Escena_8_Nieve_360_16K.png",
+    "links": [
+      {
+        "target": "escena-2_2",
+        "yaw": -94.06,
+        "pitch": -9.86
+      },
+      {
+        "target": "escena-7",
+        "yaw": 162.85,
+        "pitch": -18.85
+      }
+    ],
+    "popups": [
+      {
+        "label": "Casas tradicionales alemanas",
+        "description": "¿Sabías que las tradicionales casas alemanas con entramados de madera se llaman Fachwerkhäuser? Sus estructuras de madera, muchas veces visibles en las fachadas, tienen cientos de años de historia y originalmente permitían construir viviendas resistentes utilizando materiales locales. ¡Hoy son uno de los símbolos más pintorescos de los pueblos alemanes!",
+        "sourceFile": "ALEMANIA PUEBLO CENTRAL-01.png",
+        "yaw": -150.08,
+        "pitch": -2.11
+      },
+      {
+        "label": "El pretzel",
+        "description": "¿Sabías que el pretzel, conocido en Alemania como Brezel, es uno de los panes más tradicionales del país? Su característica forma entrelazada tiene siglos de historia y es especialmente popular en Baviera. Se reconoce por su corteza dorada, su textura suave y los granos de sal que lo decoran.",
+        "sourceFile": "Tarjeta 03- Pretzel.png",
+        "yaw": 31.99,
+        "pitch": -8.39
+      }
+    ]
+  },
+  {
+    "slug": "escena-8_1",
+    "file": "ESPAÑOL/Escena 8_1.png",
+    "links": [
+      {
+        "target": "escena-3_1_1",
+        "yaw": 72.39,
+        "pitch": -6.67
+      },
+      {
+        "target": "escena-4_1_2",
+        "yaw": -62.25,
+        "pitch": -7.14
+      },
+      {
+        "target": "escena-1_1_2",
+        "yaw": 102.18,
+        "pitch": -5.73
+      }
+    ],
+    "popups": [
+      {
+        "label": "Balcones de madera",
+        "description": "¿Sabías que muchos pueblos colombianos conservan casas con balcones de madera y fachadas llenas de flores? Esta arquitectura tradicional hace parte del encanto de lugares históricos del país. Sus calles coloridas y sus construcciones coloniales reflejan parte de la identidad cultural colombiana.",
+        "sourceFile": "Tarjeta 02- Balcones de madera.png",
+        "yaw": -21.49,
+        "pitch": -4.36
+      }
+    ]
+  },
+  {
+    "slug": "escena-9",
+    "file": "ESPAÑOL/Escena 9.png",
+    "links": [
+      {
+        "target": "escena-7_1",
+        "yaw": 29.69,
+        "pitch": -9.26
+      },
+      {
+        "target": "escena-8_1",
+        "yaw": -31.64,
+        "pitch": -16.18
+      },
+      {
+        "target": "escena-5_1_2",
+        "yaw": 79.67,
+        "pitch": -5.43
+      },
+      {
+        "target": "escena-4_1_2",
+        "yaw": -164.24,
+        "pitch": -11.82
+      }
+    ],
+    "popups": [
+      {
+        "label": "La guacamaya",
+        "description": "¿Sabías que la guacamaya es una de las aves más llamativas de Colombia? Sus plumas rojas, azules y amarillas la hacen fácil de reconocer. Vive en zonas tropicales y selváticas, y es uno de los animales que mejor representa la riqueza natural del país.",
+        "sourceFile": "Tarjeta 06- La guacamaya.png",
+        "yaw": 1.53,
+        "pitch": -2.18
+      }
+    ]
+  }
+]

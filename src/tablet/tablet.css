@@ -147,7 +147,10 @@
   overflow-y: auto !important;
   scrollbar-width: thin;
   scrollbar-color: #62e5d64d transparent;
-  --gaia-details: 1 !important;
+}
+
+.tablet-content-slot > .gaia-panel:has(#tour-map:not([hidden])):has(#scene-nav[data-grouped="true"]) {
+  overflow: hidden !important;
 }
 
 .tablet-content-slot > .gaia-panel * {
@@ -189,7 +192,7 @@
 }
 
 /* En modo tablet se oculta el botón flotante de Gaia, pero la tarjeta del tour se muestra como HUD superior */
-#tour[data-interface-mode="tablet"] :is(#gaia-heart-button, #gaia-button) {
+#tour[data-interface-mode="tablet"] :is(#gaia-heart-button, #gaia-button, .gaia-caption-row) {
   display: none !important;
 }
 
@@ -205,8 +208,8 @@
 #tour[data-interface-mode="tablet"] .gaia-tour-card:not([hidden]) {
   position: static;
   translate: none;
-  width: min(21rem, calc(100dvw - 32px));
-  max-height: 46dvh;
+  width: min(21rem, calc(min(100vw, 100dvw) - var(--hud-left) - var(--hud-right)));
+  max-height: min(52dvh, calc(100dvh - max(68px, env(safe-area-inset-top)) - 92px - env(safe-area-inset-bottom)));
 }
 
 #tour[data-interface-mode="tablet"][data-tablet-focused="true"] .gaia-tour-card {

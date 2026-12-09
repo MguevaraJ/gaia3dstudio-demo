@@ -1,0 +1,201 @@
+{
+  "modelId": "eleven_multilingual_v2",
+  "updatedAt": "2026-12-09T16:40:00.523Z",
+  "items": {
+    "escena-1_1_1-curiosity-1": {
+      "fileName": "escena-1_1_1-curiosity-1.mp3",
+      "hash": "f42eaba0b3fbfcc5f81114b0334ebefe92ac46dd1868d619f915f3ff10b487ff",
+      "bytes": 328141
+    },
+    "escena-1_1_2-curiosity-1": {
+      "fileName": "escena-1_1_2-curiosity-1.mp3",
+      "hash": "b4235a64024f800cf39552b99bf723c02f832df8d87ec8a66a1e1228c8af5b2f",
+      "bytes": 295958
+    },
+    "escena-2-curiosity-1": {
+      "fileName": "escena-2-curiosity-1.mp3",
+      "hash": "fbf744ee1f314c982ea6510d296fdb5356f4c07fd8a3936af85b55f0d876308b",
+      "bytes": 315184
+    },
+    "escena-2_3-curiosity-1": {
+      "fileName": "escena-2_3-curiosity-1.mp3",
+      "hash": "61c434ddfbcc93e24b54533e901a03cecc9f6d9fbde875da2827896e47044ed7",
+      "bytes": 311840
+    },
+    "escena-2_3_1-curiosity-1": {
+      "fileName": "escena-2_3_1-curiosity-1.mp3",
+      "hash": "d5cda5c13d0d67c5721a4ba49029914fe2ccb082dcf604eccff3e41080607be8",
+      "bytes": 316856
+    },
+    "escena-2_3_1-curiosity-2": {
+      "fileName": "escena-2_3_1-curiosity-2.mp3",
+      "hash": "f35dc6fc1a0eff713892f17f8d78e30674a263682b6f7032291e8fd81528b2f3",
+      "bytes": 314766
+    },
+    "escena-3-curiosity-1": {
+      "fileName": "escena-3-curiosity-1.mp3",
+      "hash": "b9e260d7c2c3275ebd955b06198c4efba51a9c09f7380e20d4d352bca1b82cdb",
+      "bytes": 300555
+    },
+    "escena-3_1_1-curiosity-1": {
+      "fileName": "escena-3_1_1-curiosity-1.mp3",
+      "hash": "d203394b038cd4ad2d14703eff8006c18978572489a0173b0e771da006ca05cd",
+      "bytes": 288434
+    },
+    "escena-3_1_2-curiosity-1": {
+      "fileName": "escena-3_1_2-curiosity-1.mp3",
+      "hash": "aad65d48c20a4e54e80f6cfe02cc95358543e6260ba27cb28ed5661b0d0d1073",
+      "bytes": 319781
+    },
+    "escena-3_1_2-curiosity-2": {
+      "fileName": "escena-3_1_2-curiosity-2.mp3",
+      "hash": "4c09e39a5d8d4f2738ad5a622e34d88f67552f01271d20ad7065476403e9b657",
+      "bytes": 300555
+    },
+    "escena-3_1_2-curiosity-3": {
+      "fileName": "escena-3_1_2-curiosity-3.mp3",
+      "hash": "e3c6bb519c56980a57fc3198bd06ab5b5fd3a2440d04bc5bf7fde2b264e67203",
+      "bytes": 273806
+    },
+    "escena-3_2-curiosity-1": {
+      "fileName": "escena-3_2-curiosity-1.mp3",
+      "hash": "e7acbc6ab7864e61bf5f8d11cfa2f197a44b326486dffe8430f5b11dfa2a4e08",
+      "bytes": 305571
+    },
+    "escena-3_3-curiosity-1": {
+      "fileName": "escena-3_3-curiosity-1.mp3",
+      "hash": "6eb6feb9e27807eecc1c2db084e71c10176eace154f7ba1e53dae4a0147cd30c",
+      "bytes": 273806
+    },
+    "escena-3_3-curiosity-2": {
+      "fileName": "escena-3_3-curiosity-2.mp3",
+      "hash": "1fc5c479494bc90ff0fc4cf325d3043776ed6df54e39d129c7ec25e1d716d60f",
+      "bytes": 244131
+    },
+    "escena-4-curiosity-1": {
+      "fileName": "escena-4-curiosity-1.mp3",
+      "hash": "963c16698e18087fa2cc84a18e7208197db3022f7ec4b1e491b4f9b810a4e6a3",
+      "bytes": 331066
+    },
+    "escena-4_1_1-curiosity-1": {
+      "fileName": "escena-4_1_1-curiosity-1.mp3",
+      "hash": "2868bc77db472ea716f08c0f0f2d274957ab633d992eaecd8654ce6e3c3ac4ff",
+      "bytes": 293868
+    },
+    "escena-4_1_1-curiosity-2": {
+      "fileName": "escena-4_1_1-curiosity-2.mp3",
+      "hash": "a5526b7ad2f590c39b25e83d42112fd66b479ede6a603ba12db4e8e6ff825c6d",
+      "bytes": 305571
+    },
+    "escena-4_1_3-curiosity-1": {
+      "fileName": "escena-4_1_3-curiosity-1.mp3",
+      "hash": "a78e29fada2db408b3518024f1b8e69c671e9244de9aa7bd979e37347e932394",
+      "bytes": 308496
+    },
+    "escena-4_2-curiosity-1": {
+      "fileName": "escena-4_2-curiosity-1.mp3",
+      "hash": "81c49a55641ef2d119087e15ec36cd2124b4617e973ed4c44ca2f265e16edda0",
+      "bytes": 292196
+    },
+    "escena-4_3-curiosity-1": {
+      "fileName": "escena-4_3-curiosity-1.mp3",
+      "hash": "fffdbabda67854adc95a8aea48dfe042681277edc7ecf407a0eae55d941aaf9c",
+      "bytes": 338590
+    },
+    "escena-4_3-curiosity-2": {
+      "fileName": "escena-4_3-curiosity-2.mp3",
+      "hash": "f9c8636da2af1f5c9b645447f0bc4557f2adf64492d77b7640ddbe4b0f29bfac",
+      "bytes": 308078
+    },
+    "escena-5-curiosity-1": {
+      "fileName": "escena-5-curiosity-1.mp3",
+      "hash": "55c4d6dd56ad047e2305abddcfaefb1afadea8f8cdd7438103c49a357bbe2991",
+      "bytes": 390416
+    },
+    "escena-5_1_1-curiosity-1": {
+      "fileName": "escena-5_1_1-curiosity-1.mp3",
+      "hash": "3fbcf42e461d741713155e507e7542ccf45fc1c372910e3768e3c96a621bf593",
+      "bytes": 308496
+    },
+    "escena-5_1_2-curiosity-1": {
+      "fileName": "escena-5_1_2-curiosity-1.mp3",
+      "hash": "9a8f6c7f507371599fd107272b2f78158bc03fdd6348201b9990961dac08f10c",
+      "bytes": 258341
+    },
+    "escena-5_1_3-curiosity-1": {
+      "fileName": "escena-5_1_3-curiosity-1.mp3",
+      "hash": "4d52f5cf101e1ea7ed380b835e030a94b9cece893483cf39bf5b630bd0c99bf4",
+      "bytes": 285091
+    },
+    "escena-5_2-curiosity-1": {
+      "fileName": "escena-5_2-curiosity-1.mp3",
+      "hash": "fd138dd0dc05f05a118de6ef181bb60d0938d4f9e6f2a0536728b20aa87fc277",
+      "bytes": 281747
+    },
+    "escena-5_2-curiosity-2": {
+      "fileName": "escena-5_2-curiosity-2.mp3",
+      "hash": "bf9539763187c2d61a0c089cf90d73f71514bc21e7a1ddcf32837b8d40aa0257",
+      "bytes": 305571
+    },
+    "escena-5_3-curiosity-1": {
+      "fileName": "escena-5_3-curiosity-1.mp3",
+      "hash": "860b7dc8f92ddcdbceb68bbdf7cdd0f03d46cdcdc11d8abc6d02071f6333aad9",
+      "bytes": 306407
+    },
+    "escena-6-curiosity-1": {
+      "fileName": "escena-6-curiosity-1.mp3",
+      "hash": "ed03948ee85e4420bee9741fa307799f3a0aceeb5be8d8a1b49c408919126e13",
+      "bytes": 331066
+    },
+    "escena-6_1_1-curiosity-1": {
+      "fileName": "escena-6_1_1-curiosity-1.mp3",
+      "hash": "acdbfab06c2744dd054b1c1fcbcc5f45316172990197fbce20ea691b6c33655f",
+      "bytes": 290942
+    },
+    "escena-6_2-curiosity-1": {
+      "fileName": "escena-6_2-curiosity-1.mp3",
+      "hash": "de9a3069904b4316ed083089acd36a53a2748c76f2c3c35365cab9215acd1bcb",
+      "bytes": 271716
+    },
+    "escena-7-curiosity-1": {
+      "fileName": "escena-7-curiosity-1.mp3",
+      "hash": "7744403e2668e3b7dd88ed9529b9ae4543e5b1fb8235f5643a2cf3c1932f7c65",
+      "bytes": 315184
+    },
+    "escena-7_1_1-curiosity-1": {
+      "fileName": "escena-7_1_1-curiosity-1.mp3",
+      "hash": "e3c6bb519c56980a57fc3198bd06ab5b5fd3a2440d04bc5bf7fde2b264e67203",
+      "bytes": 273806
+    },
+    "escena-8-curiosity-1": {
+      "fileName": "escena-8-curiosity-1.mp3",
+      "hash": "55c4d6dd56ad047e2305abddcfaefb1afadea8f8cdd7438103c49a357bbe2991",
+      "bytes": 390416
+    },
+    "escena-7_1-curiosity-1": {
+      "fileName": "escena-7_1-curiosity-1.mp3",
+      "hash": "9bc312d85eff27fef77948ca3b356c8efc84e327391514b5957c132df0e62530",
+      "bytes": 288016
+    },
+    "escena-8-curiosity-2": {
+      "fileName": "escena-8-curiosity-2.mp3",
+      "hash": "6f6a5b82f5cfdb140876485b99d1c6e3bbebe2240e139a6a4db405a62b2db41a",
+      "bytes": 326469
+    },
+    "escena-8_1-curiosity-1": {
+      "fileName": "escena-8_1-curiosity-1.mp3",
+      "hash": "4b89d8f076da1b02e214274198951c1711a7e2487ebda45ea0aa9b006f865f14",
+      "bytes": 296794
+    },
+    "escena-9-curiosity-1": {
+      "fileName": "escena-9-curiosity-1.mp3",
+      "hash": "c5ba095c8c72fd86d9f381ef01dbf62bb54d5608e1c348677b03a06cfdac8eb6",
+      "bytes": 265447
+    },
+    "trivia-challenge": {
+      "fileName": "trivia-challenge.mp3",
+      "hash": "d460a2812f703c947550f54ea4b8f07ded8eb00a895b4f0a6360a2c634498d69",
+      "bytes": 42674
+    }
+  }
+}

@@ -286,13 +286,14 @@ export function createGalleryController({
     }
   }
 
+  let currentItems: GalleryItem[] = DEMO_ITEMS;
   let gridRendered = false;
 
   function renderGrid() {
     if (gridRendered) return;
     gridRendered = true;
     list.replaceChildren(
-      ...DEMO_ITEMS.map((item) => {
+      ...currentItems.map((item) => {
         const li = document.createElement('li');
         li.className = 'gaia-gallery-card';
 
@@ -364,6 +365,12 @@ export function createGalleryController({
   }
 
   return {
+    setItems(nextItems?: GalleryItem[]) {
+      closeViewer(false);
+      currentItems = nextItems ?? DEMO_ITEMS;
+      gridRendered = false;
+      list.replaceChildren();
+    },
     ensureRendered() {
       renderGrid();
     },

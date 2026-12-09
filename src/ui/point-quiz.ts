@@ -1,6 +1,9 @@
 import type { PointQuizQuestion, ScenePoint } from '../tour/manifest';
 
-export function createPointQuizController(form: HTMLFormElement) {
+export function createPointQuizController(
+  form: HTMLFormElement,
+  getVisitorName?: () => string,
+) {
   const answersByPoint = new Map<ScenePoint, number[]>();
   let currentPoint: ScenePoint | undefined;
 
@@ -39,11 +42,19 @@ export function createPointQuizController(form: HTMLFormElement) {
       });
     });
 
+    const name = getVisitorName?.().trim() ?? '';
     summary.dataset.score = correctCount === questions.length ? 'full' : correctCount > 0 ? 'partial' : 'none';
-    summary.textContent =
-      correctCount === questions.length
-        ? `Resultado: ${correctCount} / ${questions.length} correctas · ¡Excelente!`
+    if (correctCount === questions.length) {
+      summary.textContent = `Resultado: ${correctCount} / ${questions.length} correctas · ${name ? `¡Excelente, ${name}!` : '¡Excelente!'}`;
+    } else if (correctCount > 0) {
+      summary.textContent = name
+        ? `Resultado: ${correctCount} / ${questions.length} correctas · ¡Muy cerca, ${name}!`
         : `Resultado: ${correctCount} / ${questions.length} correctas`;
+    } else {
+      summary.textContent = name
+        ? `Resultado: 0 / ${questions.length} correctas · ¡Sigue explorando, ${name}!`
+        : `Resultado: 0 / ${questions.length} correctas`;
+    }
     summary.hidden = false;
   }
 
@@ -63,9 +74,10 @@ export function createPointQuizController(form: HTMLFormElement) {
     const optionRows: HTMLLabelElement[][] = [];
     const inputs: HTMLInputElement[] = [];
 
+    const name = getVisitorName?.().trim() ?? '';
     const heading = document.createElement('p');
     heading.className = 'gaia-quiz-overline';
-    heading.textContent = 'Desafío educativo';
+    heading.textContent = name ? `Desafío educativo · ${name}` : 'Desafío educativo';
 
     const fieldsets = questions.map((item, qIndex) => {
       const fieldset = document.createElement('fieldset');

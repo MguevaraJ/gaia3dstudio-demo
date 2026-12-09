@@ -1,4 +1,5 @@
-import { scenes, type SceneId } from '../tour/manifest';
+import { scenes as defaultScenes, type Scene, type SceneId } from '../tour/manifest';
+import type { FloorHotspotHomography } from '../viewer/hotspot-perspective';
 import './route-guide.css';
 
 export interface RouteGuideStep {
@@ -9,25 +10,53 @@ export interface RouteGuideStep {
   linkPosition: { yaw: string; pitch: string };
 }
 
-export function computeRoutePath(fromId: SceneId, targetId: SceneId): SceneId[] {
-  const fromIdx = scenes.findIndex((s) => s.id === fromId);
-  const toIdx = scenes.findIndex((s) => s.id === targetId);
-  if (fromIdx < 0 || toIdx < 0) return [];
-  const step = fromIdx <= toIdx ? 1 : -1;
-  const path: SceneId[] = [];
-  for (let i = fromIdx; ; i += step) {
-    path.push(scenes[i].id);
-    if (i === toIdx) break;
+export function computeRoutePath(
+  fromId: SceneId,
+  targetId: SceneId,
+  sceneList: readonly Scene[] = defaultScenes,
+): SceneId[] {
+  if (fromId === targetId) return [fromId];
+  const byId = new Map(sceneList.map((s) => [s.id, s]));
+  if (!byId.has(fromId) || !byId.has(targetId)) return [];
+
+  const visited = new Set<SceneId>([fromId]);
+  const parent = new Map<SceneId, SceneId>();
+  const queue: SceneId[] = [fromId];
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const scene = byId.get(current);
+    if (!scene) continue;
+    for (const link of scene.links) {
+      if (visited.has(link.nodeId) || !byId.has(link.nodeId)) continue;
+      visited.add(link.nodeId);
+      parent.set(link.nodeId, current);
+      if (link.nodeId === targetId) {
+        const path: SceneId[] = [targetId];
+        let step = current;
+        while (step !== fromId) {
+          path.push(step);
+          step = parent.get(step)!;
+        }
+        path.push(fromId);
+        return path.reverse();
+      }
+      queue.push(link.nodeId);
+    }
   }
-  return path;
+  return [];
 }
 
-export function resolveRouteGuideStep(fromId: SceneId, targetId: SceneId): RouteGuideStep | null {
+export function resolveRouteGuideStep(
+  fromId: SceneId,
+  targetId: SceneId,
+  sceneList: readonly Scene[] = defaultScenes,
+): RouteGuideStep | null {
   if (fromId === targetId) return null;
-  const pathIds = computeRoutePath(fromId, targetId);
+  const pathIds = computeRoutePath(fromId, targetId, sceneList);
   if (pathIds.length < 2) return null;
   const nextStepId = pathIds[1];
-  const fromScene = scenes.find((s) => s.id === fromId);
+  const fromScene = sceneList.find((s) => s.id === fromId);
   const link = fromScene?.links.find((l) => l.nodeId === nextStepId);
   if (!link) return null;
   return {
@@ -45,12 +74,49 @@ export interface RouteGuideProjection {
   isEdge: boolean;
   width: number;
   height: number;
+  floorHomography?: FloorHotspotHomography | null;
+}
+
+const FLOOR_RING_LOCAL_RADIUS = 46;
+const FLOATING_RING_RADIUS = 35.5;
+const EDGE_RING_RADIUS = 18;
+
+function resolveFloorRingPerimeterOffset(
+  h: FloorHotspotHomography,
+  dirX: number,
+  dirY: number,
+): { rimX: number; rimY: number; topExtent: number } {
+  let bestDot = -Infinity;
+  let rimX = 0;
+  let rimY = 0;
+  let minY = 0;
+  const steps = 24;
+  for (let i = 0; i < steps; i++) {
+    const theta = (i / steps) * Math.PI * 2;
+    const lx = Math.cos(theta) * FLOOR_RING_LOCAL_RADIUS;
+    const ly = Math.sin(theta) * FLOOR_RING_LOCAL_RADIUS;
+    const w = 1 + h.m14 * lx + h.m24 * ly;
+    if (w <= 0.08) continue;
+    const sx = (h.m11 * lx + h.m21 * ly) / w;
+    const sy = (h.m12 * lx + h.m22 * ly) / w;
+    if (sy < minY) minY = sy;
+    const len = Math.hypot(sx, sy) || 1;
+    const dot = (sx / len) * dirX + (sy / len) * dirY;
+    if (dot > bestDot) {
+      bestDot = dot;
+      rimX = sx;
+      rimY = sy;
+    }
+  }
+  return { rimX, rimY, topExtent: Math.max(20, -minY) };
 }
 
 export interface RouteGuideOverlayOptions {
   viewerContainer: HTMLElement;
   mapNav: HTMLElement;
   sceneButtons: HTMLButtonElement[];
+  scenes?: readonly Scene[];
+  getVisitorName?: () => string;
   onCancelGuide: () => void;
 }
 
@@ -60,6 +126,8 @@ export function createRouteGuideController({
   viewerContainer,
   mapNav,
   sceneButtons,
+  scenes = defaultScenes,
+  getVisitorName,
   onCancelGuide,
 }: RouteGuideOverlayOptions) {
   let activeStep: RouteGuideStep | null = null;
@@ -122,15 +190,15 @@ export function createRouteGuideController({
 
   const stop1 = document.createElementNS(SVG_NS, 'stop');
   stop1.setAttribute('offset', '0%');
-  stop1.setAttribute('stop-color', '#55f6e3');
+  stop1.style.stopColor = 'var(--route-grad-start, #55f6e3)';
   stop1.setAttribute('stop-opacity', '0.15');
   const stop2 = document.createElementNS(SVG_NS, 'stop');
   stop2.setAttribute('offset', '45%');
-  stop2.setAttribute('stop-color', '#55f6e3');
+  stop2.style.stopColor = 'var(--route-grad-start, #55f6e3)';
   stop2.setAttribute('stop-opacity', '0.9');
   const stop3 = document.createElementNS(SVG_NS, 'stop');
   stop3.setAttribute('offset', '100%');
-  stop3.setAttribute('stop-color', '#ffd48a');
+  stop3.style.stopColor = 'var(--route-grad-end, #ffd48a)';
   stop3.setAttribute('stop-opacity', '1');
   grad.append(stop1, stop2, stop3);
   defs.append(grad);
@@ -141,14 +209,43 @@ export function createRouteGuideController({
   basePath.classList.add('viewer-route-base');
   const pulsePath = document.createElementNS(SVG_NS, 'path');
   pulsePath.classList.add('viewer-route-pulse');
-  const targetRing = document.createElementNS(SVG_NS, 'circle');
-  targetRing.classList.add('viewer-route-ring');
-  targetRing.setAttribute('r', '28');
   const originDot = document.createElementNS(SVG_NS, 'circle');
   originDot.classList.add('viewer-route-origin');
   originDot.setAttribute('r', '5');
 
-  viewerSvg.append(defs, glowPath, basePath, pulsePath, originDot, targetRing);
+  viewerSvg.append(defs, glowPath, basePath, pulsePath, originDot);
+
+  const ringAnchor = document.createElement('div');
+  ringAnchor.className = 'viewer-route-ring-anchor';
+  ringAnchor.dataset.mode = 'edge';
+  const ringPlane = document.createElement('div');
+  ringPlane.className = 'viewer-route-ring-plane';
+  const ringSvg = document.createElementNS(SVG_NS, 'svg');
+  ringSvg.classList.add('viewer-route-ring-svg');
+  ringSvg.setAttribute('viewBox', '-46 -46 92 92');
+  const targetRing = document.createElementNS(SVG_NS, 'circle');
+  targetRing.classList.add('viewer-route-ring');
+  targetRing.setAttribute('cx', '0');
+  targetRing.setAttribute('cy', '0');
+  targetRing.setAttribute('r', '43');
+  targetRing.setAttribute('vector-effect', 'non-scaling-stroke');
+  ringSvg.append(targetRing);
+  ringPlane.append(ringSvg);
+  ringAnchor.append(ringPlane);
+
+  // Dedicated ring mounted directly inside the guided `.tour-hotspot-plane`
+  // so it shares the exact box center and matrix3d floor homography of `.tour-hotspot-disc`.
+  const hotspotRingSvg = document.createElementNS(SVG_NS, 'svg');
+  hotspotRingSvg.classList.add('viewer-route-hotspot-ring');
+  hotspotRingSvg.setAttribute('viewBox', '-50 -50 100 100');
+  hotspotRingSvg.setAttribute('aria-hidden', 'true');
+  const hotspotRingCircle = document.createElementNS(SVG_NS, 'circle');
+  hotspotRingCircle.classList.add('viewer-route-ring');
+  hotspotRingCircle.setAttribute('cx', '0');
+  hotspotRingCircle.setAttribute('cy', '0');
+  hotspotRingCircle.setAttribute('r', '46.8');
+  hotspotRingCircle.setAttribute('vector-effect', 'non-scaling-stroke');
+  hotspotRingSvg.append(hotspotRingCircle);
 
   const targetBadge = document.createElement('div');
   targetBadge.className = 'viewer-route-badge';
@@ -172,7 +269,7 @@ export function createRouteGuideController({
   });
   hudChip.append(hudText, hudCancel);
 
-  viewerOverlay.append(viewerSvg, targetBadge);
+  viewerOverlay.append(viewerSvg, ringAnchor, targetBadge);
   viewerContainer.append(viewerOverlay, hudChip);
 
   function updateMapLineGeometry() {
@@ -238,24 +335,64 @@ export function createRouteGuideController({
 
     const targetName = scenes[toIdx]?.name ?? targetId;
     const nextName = scenes.find((s) => s.id === nextStepId)?.name ?? nextStepId;
+    const visitor = getVisitorName?.().trim() ?? '';
+    const prefix = visitor ? `${visitor}, ruta` : 'Ruta';
     mapBannerText.textContent = nextStepId === targetId
-      ? `Ruta activa hacia ${targetName}: sigue la línea en el visor 360°`
-      : `Ruta hacia ${targetName}: avanza primero a ${nextName}`;
+      ? `${prefix} activa hacia ${targetName}: sigue la línea en el visor 360°`
+      : `${prefix} hacia ${targetName}: avanza primero a ${nextName}`;
 
     mapSvg.removeAttribute('hidden');
     mapBanner.hidden = false;
     updateMapLineGeometry();
   }
 
-  function updateHotspotHighlight(nextStepId?: SceneId) {
+  let closeTimer = 0;
+
+  function hideGuideSmoothly() {
+    if (viewerOverlay.hidden && hudChip.hidden) return;
+    if (closeTimer) return;
+    viewerOverlay.dataset.closing = 'true';
+    hudChip.dataset.closing = 'true';
+    closeTimer = window.setTimeout(() => {
+      closeTimer = 0;
+      if (!activeStep) {
+        viewerOverlay.hidden = true;
+        hudChip.hidden = true;
+        delete viewerOverlay.dataset.closing;
+        delete hudChip.dataset.closing;
+      }
+    }, 240);
+  }
+
+  function cancelHideGuide() {
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = 0;
+    }
+    delete viewerOverlay.dataset.closing;
+    delete hudChip.dataset.closing;
+  }
+
+  function updateHotspotHighlight(nextStepId?: SceneId): HTMLButtonElement | null {
+    let guidedBtn: HTMLButtonElement | null = null;
     const hotspots = viewerContainer.querySelectorAll<HTMLButtonElement>('.tour-hotspot');
     hotspots.forEach((btn) => {
-      if (nextStepId && btn.dataset.targetNode === nextStepId) {
+      if (nextStepId && !btn.hidden && btn.dataset.targetNode === nextStepId) {
         btn.dataset.guided = 'true';
+        guidedBtn = btn;
       } else {
         delete btn.dataset.guided;
       }
     });
+    const plane = (guidedBtn as HTMLButtonElement | null)?.querySelector<HTMLElement>('.tour-hotspot-plane') ?? null;
+    if (plane) {
+      if (hotspotRingSvg.parentElement !== plane) {
+        plane.prepend(hotspotRingSvg);
+      }
+    } else if (hotspotRingSvg.parentElement) {
+      hotspotRingSvg.remove();
+    }
+    return guidedBtn;
   }
 
   return {
@@ -265,17 +402,15 @@ export function createRouteGuideController({
     setGuide(fromId: SceneId, targetId: SceneId | null): RouteGuideStep | null {
       if (!targetId || fromId === targetId) {
         activeStep = null;
-        viewerOverlay.hidden = true;
-        hudChip.hidden = true;
+        hideGuideSmoothly();
         updateHotspotHighlight(undefined);
         syncMapVisuals();
         return null;
       }
 
-      activeStep = resolveRouteGuideStep(fromId, targetId);
+      activeStep = resolveRouteGuideStep(fromId, targetId, scenes);
       if (!activeStep) {
-        viewerOverlay.hidden = true;
-        hudChip.hidden = true;
+        hideGuideSmoothly();
         updateHotspotHighlight(undefined);
         syncMapVisuals();
         return null;
@@ -284,14 +419,16 @@ export function createRouteGuideController({
       const targetName = scenes.find((s) => s.id === activeStep!.targetId)?.name ?? activeStep.targetId;
       const nextName = scenes.find((s) => s.id === activeStep!.nextStepId)?.name ?? activeStep.nextStepId;
       const multiHop = activeStep.nextStepId !== activeStep.targetId;
+      const visitor = getVisitorName?.().trim() ?? '';
 
       targetBadge.textContent = multiHop
         ? `Paso 1: ${nextName} → ${targetName}`
         : `Sigue hacia ${targetName}`;
       hudText.textContent = multiHop
-        ? `Guía activa a ${targetName} (vía ${nextName})`
-        : `Guía activa hacia ${targetName}`;
+        ? `${visitor ? `${visitor} · ` : ''}Guía activa a ${targetName} (vía ${nextName})`
+        : `${visitor ? `${visitor} · ` : ''}Guía activa hacia ${targetName}`;
 
+      cancelHideGuide();
       viewerOverlay.hidden = false;
       hudChip.hidden = false;
       updateHotspotHighlight(activeStep.nextStepId);
@@ -300,26 +437,63 @@ export function createRouteGuideController({
     },
     renderProjection(proj: RouteGuideProjection | null) {
       if (!activeStep || !proj) {
-        viewerOverlay.hidden = true;
+        if (!closeTimer) viewerOverlay.hidden = true;
         return;
       }
+      cancelHideGuide();
       viewerOverlay.hidden = false;
-      updateHotspotHighlight(activeStep.nextStepId);
+      const guidedBtn = updateHotspotHighlight(activeStep.nextStepId);
 
-      const { width, height, targetX, targetY, isEdge } = proj;
+      const { width, height, targetX, targetY, isEdge, floorHomography } = proj;
       viewerSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
       const startX = width * 0.5;
       const startY = height - Math.min(54, height * 0.11);
-      const dx = targetX - startX;
-      const dy = targetY - startY;
+      const rawDx = targetX - startX;
+      const rawDy = targetY - startY;
 
+      const approachGuessX = startX + rawDx * 0.72 - targetX;
+      const approachGuessY = startY + rawDy * 0.88 - targetY;
+      const approachLen = Math.hypot(approachGuessX, approachGuessY) || 1;
+      const approachDirX = approachGuessX / approachLen;
+      const approachDirY = approachGuessY / approachLen;
+
+      let endX = targetX;
+      let endY = targetY;
+      let badgeOffset = isEdge ? 26 : 48;
+
+      if (isEdge || !guidedBtn) {
+        ringAnchor.hidden = false;
+        ringAnchor.dataset.mode = 'edge';
+        ringAnchor.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+        ringPlane.style.transform = '';
+        const rad = isEdge ? EDGE_RING_RADIUS : FLOATING_RING_RADIUS;
+        endX = targetX + approachDirX * rad;
+        endY = targetY + approachDirY * rad;
+      } else if (floorHomography) {
+        ringAnchor.hidden = true;
+        const { rimX, rimY, topExtent } = resolveFloorRingPerimeterOffset(
+          floorHomography,
+          approachDirX,
+          approachDirY,
+        );
+        endX = targetX + rimX;
+        endY = targetY + rimY;
+        badgeOffset = topExtent + 22;
+      } else {
+        ringAnchor.hidden = true;
+        endX = targetX + approachDirX * FLOATING_RING_RADIUS;
+        endY = targetY + approachDirY * FLOATING_RING_RADIUS;
+      }
+
+      const dx = endX - startX;
+      const dy = endY - startY;
       const cp1X = startX + dx * 0.18;
       const cp1Y = startY + dy * 0.45;
       const cp2X = startX + dx * 0.72;
       const cp2Y = startY + dy * 0.88;
 
-      const pathD = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${cp1X.toFixed(1)} ${cp1Y.toFixed(1)}, ${cp2X.toFixed(1)} ${cp2Y.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
+      const pathD = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${cp1X.toFixed(1)} ${cp1Y.toFixed(1)}, ${cp2X.toFixed(1)} ${cp2Y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
       glowPath.setAttribute('d', pathD);
       basePath.setAttribute('d', pathD);
       pulsePath.setAttribute('d', pathD);
@@ -327,12 +501,13 @@ export function createRouteGuideController({
       originDot.setAttribute('cx', startX.toFixed(1));
       originDot.setAttribute('cy', startY.toFixed(1));
 
-      targetRing.setAttribute('cx', targetX.toFixed(1));
-      targetRing.setAttribute('cy', targetY.toFixed(1));
-      targetRing.setAttribute('r', isEdge ? '18' : '32');
+      const guidedHasCategory = guidedBtn?.dataset.hasCategory === 'true';
+      if (!isEdge && guidedHasCategory) {
+        badgeOffset = Math.max(badgeOffset, 82);
+      }
 
       const badgeX = Math.min(width - 110, Math.max(110, targetX));
-      const badgeY = Math.min(height - 36, Math.max(44, targetY - (isEdge ? 26 : 44)));
+      const badgeY = Math.min(height - 36, Math.max(44, targetY - badgeOffset));
       targetBadge.style.left = `${badgeX.toFixed(1)}px`;
       targetBadge.style.top = `${badgeY.toFixed(1)}px`;
       if (isEdge) targetBadge.dataset.edge = 'true';

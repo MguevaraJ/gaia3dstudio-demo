@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && vite build --base=./",
+    "preview": "vite preview",
+    "panoramas:list": "python3 scripts/import-universal-panoramas.py --list",
+    "panoramas:sync": "python3 scripts/import-universal-panoramas.py",
+    "panoramas:update": "python3 scripts/import-universal-panoramas.py --set"
   },
   "dependencies": {
     "@photo-sphere-viewer/core": "5.15.1",
