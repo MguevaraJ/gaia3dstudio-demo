@@ -315,6 +315,45 @@ noscript { z-index: 2; }
   }
 }
 .gaia-tour-card h2 { flex-shrink: 0; margin: 0; font-size: .96rem; color: var(--aqua); overflow-wrap: break-word; }
+.gaia-tour-audio-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: #dff4ff;
+  background: rgba(14, 34, 74, 0.72);
+  border: 1px solid rgba(126, 224, 255, 0.34);
+}
+.gaia-tour-audio-status[hidden] { display: none; }
+.gaia-audio-indicator {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.gaia-tour-audio-status[data-state="loading"] .gaia-audio-indicator {
+  border: 2px solid rgba(126, 224, 255, 0.3);
+  border-top-color: #7ee0ff;
+  animation: gaia-audio-spin .75s linear infinite;
+}
+.gaia-tour-audio-status[data-state="playing"] .gaia-audio-indicator {
+  background: #5ff2c8;
+  box-shadow: 0 0 0 0 rgba(95, 242, 200, 0.55);
+  animation: gaia-audio-pulse 1.3s ease-out infinite;
+}
+@keyframes gaia-audio-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes gaia-audio-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(95, 242, 200, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(95, 242, 200, 0); }
+}
 .gaia-tour-card p { flex-shrink: 0; overflow-wrap: break-word; }
 .gaia-point-quiz {
   flex-shrink: 0;

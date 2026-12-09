@@ -1,8 +1,11 @@
+export type VoiceNarratorStatus = 'idle' | 'loading' | 'playing';
+
 export interface VoiceNarratorOptions {
   maxVolume?: number;
   initialVolume?: number;
   initialMuted?: boolean;
   onPlaybackChange?: (playing: boolean) => void;
+  onStatusChange?: (status: VoiceNarratorStatus) => void;
 }
 
 export interface VoiceNarratorController {
@@ -10,6 +13,7 @@ export interface VoiceNarratorController {
   stop(): void;
   setMasterVolume(volume: number, muted: boolean): void;
   isPlaying(): boolean;
+  getStatus(): VoiceNarratorStatus;
 }
 
 export function createVoiceNarrator({
@@ -17,16 +21,22 @@ export function createVoiceNarrator({
   initialVolume = 0.75,
   initialMuted = false,
   onPlaybackChange,
+  onStatusChange,
 }: VoiceNarratorOptions = {}): VoiceNarratorController {
   let currentAudio: HTMLAudioElement | null = null;
   let masterVolume = Math.max(0, Math.min(1, initialVolume));
   let muted = initialMuted;
-  let playing = false;
+  let status: VoiceNarratorStatus = 'idle';
 
-  function setPlaying(next: boolean) {
-    if (playing === next) return;
-    playing = next;
-    onPlaybackChange?.(playing);
+  function setStatus(next: VoiceNarratorStatus) {
+    if (status === next) return;
+    const wasPlaying = status === 'playing';
+    status = next;
+    onStatusChange?.(status);
+    const isNowPlaying = status === 'playing';
+    if (wasPlaying !== isNowPlaying) {
+      onPlaybackChange?.(isNowPlaying);
+    }
   }
 
   function isEffectivelyMuted(): boolean {
@@ -41,6 +51,8 @@ export function createVoiceNarrator({
     if (!currentAudio) return;
     const target = currentAudio;
     currentAudio = null;
+    target.onplaying = null;
+    target.onwaiting = null;
     target.onended = null;
     target.onerror = null;
     target.pause();
@@ -50,7 +62,7 @@ export function createVoiceNarrator({
 
   function stop() {
     disposeCurrent();
-    setPlaying(false);
+    setStatus('idle');
   }
 
   function play(src: string) {
@@ -69,13 +81,19 @@ export function createVoiceNarrator({
     const handleFinish = () => {
       if (currentAudio !== audio) return;
       disposeCurrent();
-      setPlaying(false);
+      setStatus('idle');
     };
 
+    audio.onplaying = () => {
+      if (currentAudio === audio) setStatus('playing');
+    };
+    audio.onwaiting = () => {
+      if (currentAudio === audio) setStatus('loading');
+    };
     audio.onended = handleFinish;
     audio.onerror = handleFinish;
 
-    setPlaying(true);
+    setStatus('loading');
     void audio.play().catch(() => {
       handleFinish();
     });
@@ -96,6 +114,7 @@ export function createVoiceNarrator({
     play,
     stop,
     setMasterVolume,
-    isPlaying: () => playing,
+    isPlaying: () => status === 'playing',
+    getStatus: () => status,
   };
 }

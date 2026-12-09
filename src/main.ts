@@ -8,7 +8,7 @@ import './ui/entrance-intro.css';
 import './ui/scene-loader.css';
 import './ui/universal-theme.css';
 import { createAmbientMusicController } from './audio/ambient-music';
-import { createVoiceNarrator } from './audio/voice-narrator';
+import { createVoiceNarrator, type VoiceNarratorStatus } from './audio/voice-narrator';
 import { createVolumeControl } from './audio/volume-control';
 import { createUniQaController } from './chat/uni-qa';
 import { createKioskStage } from './checkout/kiosk-stage';
@@ -116,6 +116,7 @@ const voiceNarrator = createVoiceNarrator({
     voicePlaying = playing;
     syncAmbientDucking();
   },
+  onStatusChange: updateVoiceAudioStatus,
 });
 const gaiaPanel = element('gaia-panel');
 const gaiaTabs = element('gaia-tabs');
@@ -133,7 +134,21 @@ const gaiaPointControl = element('gaia-point-control');
 const gaiaPointPlaceholder = gaiaPoint.options[0];
 const gaiaTourCard = element('gaia-tour-card');
 const gaiaTourTitle = element('gaia-tour-title');
+const gaiaTourAudioStatus = element('gaia-tour-audio-status');
+const gaiaTourAudioLabel = element('gaia-tour-audio-label');
 const gaiaTourDescription = element('gaia-tour-description');
+
+function updateVoiceAudioStatus(state: VoiceNarratorStatus) {
+  if (state === 'idle') {
+    gaiaTourAudioStatus.hidden = true;
+    delete gaiaTourAudioStatus.dataset.state;
+    gaiaTourAudioLabel.textContent = '';
+    return;
+  }
+  gaiaTourAudioStatus.dataset.state = state;
+  gaiaTourAudioLabel.textContent = state === 'loading' ? 'Descargando audio de voz…' : 'Reproduciendo audio de voz';
+  gaiaTourAudioStatus.hidden = false;
+}
 const gaiaPointQuiz = element<HTMLFormElement>('gaia-point-quiz');
 const gaiaRetry = element<HTMLButtonElement>('gaia-retry');
 const productCatalog = element('gaia-product-catalog');
