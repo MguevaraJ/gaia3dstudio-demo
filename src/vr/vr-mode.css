@@ -1,0 +1,383 @@
+/* Contenedor inferior izquierdo (Ubicación actual + Botón Modo VR) y adaptaciones para gafas VR */
+.tour-bottom-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-bottom: env(safe-area-inset-bottom);
+  max-width: calc(100% - 16px);
+  transition:
+    opacity 220ms ease,
+    transform 240ms cubic-bezier(.22, 1, .36, 1),
+    visibility 0s linear 0s;
+}
+
+#tour:is([data-screen-focused="true"], [data-kiosk-focused="true"]) .tour-bottom-left {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition:
+    opacity 180ms ease,
+    transform 200ms cubic-bezier(.22, 1, .36, 1),
+    visibility 0s linear 180ms;
+}
+
+#tour:is([data-screen-focused="true"], [data-kiosk-focused="true"]) :is(#tour-location, #vr-mode-button.vr-mode-btn) {
+  pointer-events: none !important;
+}
+
+/* Estilo base de ubicación para Gaia World (Universal sobreescribe en universal-theme.css) */
+.tour-location:not([hidden]) {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.tour-location-bar {
+  width: 3.5px;
+  border-radius: 999px;
+  background: var(--aqua);
+  flex-shrink: 0;
+}
+
+.tour-location-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+
+.tour-location-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(0.75rem, 0.92vw, 0.85rem);
+  font-weight: 500;
+  color: var(--ink);
+  opacity: 0.92;
+  line-height: 1.2;
+}
+
+.tour-location-pin {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.tour-location-name {
+  font-size: clamp(1.18rem, 1.85vw, 1.56rem);
+  font-weight: 740;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Botón HUD 2D de Modo VR fijo al plano de interfaz (sin sombras ni volumen 3D de escena) */
+#vr-mode-button.vr-mode-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+  align-self: center;
+  margin-left: 6px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 5px 15px 5px 7px;
+  border: 1px solid rgba(194, 242, 239, 0.42);
+  border-radius: 999px;
+  background: rgba(22, 42, 36, 0.76);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(0.8rem, 0.95vw, 0.88rem);
+  font-weight: 680;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: none;
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+#vr-mode-button.vr-mode-btn,
+#vr-mode-button.vr-mode-btn * {
+  cursor: pointer;
+}
+
+.vr-mode-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(150, 242, 232, 0.14);
+  border: 1px solid rgba(194, 242, 239, 0.36);
+  color: var(--aqua);
+  flex-shrink: 0;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.vr-mode-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.vr-mode-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(194, 242, 239, 0.55);
+  box-shadow: none;
+  flex-shrink: 0;
+  transition: background-color 180ms ease;
+}
+
+#vr-mode-button.vr-mode-btn[data-vr-support="webxr"] .vr-mode-led {
+  background: #5ff2c8;
+}
+
+#vr-mode-button.vr-mode-btn[data-active="true"] .vr-mode-led {
+  background: #ff6b5e;
+}
+
+#vr-mode-button.vr-mode-btn:is(:hover, :focus-visible) {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(38, 72, 63, 0.88);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+#vr-mode-button.vr-mode-btn:is(:hover, :focus-visible) .vr-mode-icon {
+  background: var(--aqua);
+  border-color: transparent;
+  color: #0e241f;
+}
+
+#vr-mode-button.vr-mode-btn:active {
+  background: rgba(30, 58, 50, 0.94);
+}
+
+/* Tema Universal: plano HUD 2D limpio sin halos ni sombras espaciales */
+#tour[data-experience="universal"] .tour-location:not([hidden]) {
+  padding-bottom: 0;
+}
+
+#tour[data-experience="universal"] #vr-mode-button.vr-mode-btn {
+  border: 1px solid rgba(136, 226, 255, 0.44);
+  background: rgba(10, 24, 62, 0.76);
+  color: #f4f9ff;
+  box-shadow: none;
+}
+
+#tour[data-experience="universal"] #vr-mode-button.vr-mode-btn .vr-mode-icon {
+  background: rgba(90, 212, 255, 0.16);
+  border-color: rgba(154, 232, 255, 0.38);
+  color: #7ee3ff;
+}
+
+#tour[data-experience="universal"] #vr-mode-button.vr-mode-btn:is(:hover, :focus-visible) {
+  border-color: rgba(255, 255, 255, 0.88);
+  background: rgba(22, 56, 138, 0.88);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+#tour[data-experience="universal"] #vr-mode-button.vr-mode-btn:is(:hover, :focus-visible) .vr-mode-icon {
+  background: #67d8ff;
+  border-color: transparent;
+  color: #081744;
+}
+
+#tour[data-experience="universal"] #vr-mode-button.vr-mode-btn:active {
+  background: rgba(16, 42, 108, 0.94);
+}
+
+@media (max-width: 768px), (max-height: 540px) and (orientation: landscape) {
+  .tour-bottom-left {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  #tour .tour-location:not([hidden]) {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  #tour .tour-location-body {
+    min-width: 0;
+  }
+  #tour .tour-location-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #tour:has(.viewer-route-hud:not([hidden])) .tour-bottom-left {
+    margin-bottom: 42px;
+  }
+  #vr-mode-button.vr-mode-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 4px 12px 4px 6px;
+  }
+}
+
+#tour[data-clean-view="true"] #vr-mode-button.vr-mode-btn {
+  opacity: 0.82;
+}
+#tour[data-clean-view="true"] #vr-mode-button.vr-mode-btn:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Escenario VR (WebXR / Simulador 3D interactivo) */
+.vr-stage-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #040a18;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.vr-webgl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.vr-sim-topbar {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 10px 7px 14px;
+  border: 1.5px solid rgba(126, 214, 255, 0.65);
+  border-radius: 999px;
+  background: rgba(8, 21, 56, 0.88);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(3, 8, 24, 0.65);
+  color: #f2f8ff;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.vr-sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.vr-sim-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5ff2c8;
+  box-shadow: 0 0 8px #5ff2c8;
+}
+
+.vr-sim-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vr-sim-btn {
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid rgba(140, 218, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(24, 58, 134, 0.65);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.vr-sim-btn[aria-pressed="true"],
+.vr-sim-btn:is(:hover, :focus-visible) {
+  border-color: #ffffff;
+  background: rgba(42, 106, 232, 0.92);
+}
+
+.vr-sim-btn--exit {
+  border-color: rgba(255, 148, 138, 0.72);
+  background: rgba(182, 38, 46, 0.86);
+}
+
+.vr-sim-btn--exit:is(:hover, :focus-visible) {
+  background: rgba(228, 56, 52, 0.96);
+}
+
+/* Adaptaciones ergonómicas 2D cuando la página se abre en el navegador de unas gafas VR (Quest / Pico / Vision) */
+#tour[data-vr-device="true"] :is(#vr-mode-button.vr-mode-btn, #gaia-tabs button, .arrows button) {
+  min-height: 48px;
+  padding-inline: 16px;
+}
+
+#tour[data-vr-device="true"] .gaia-caption-row > #gaia-button {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+}
+
+#tour[data-vr-device="true"] .gaia-caption-row .gaia-audio-btn {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+
+#tour[data-vr-device="true"] .point-hotspot:is([data-kind="curiosity"], [data-kind="trivia"]) {
+  width: 52px;
+  height: 52px;
+}
+
+#tour[data-vr-device="true"] .point-hotspot::after {
+  inset: -12px;
+}
+
+#tour[data-vr-device="true"] .tour-hotspot-plane {
+  width: 68px;
+  height: 68px;
+}
+
+#tour[data-vr-device="true"] .tour-hotspot[data-placement="floor"] .tour-hotspot-plane {
+  width: 86px;
+  height: 86px;
+}
+
+#tour[data-vr-device="true"] .point-hotspot-tip {
+  display: block;
+  font-size: 0.84rem;
+  padding: 6px 14px;
+}

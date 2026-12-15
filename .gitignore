@@ -6,6 +6,7 @@ dist/
 *.local
 .env
 .env.*
+!.env.deploy.example
 
 .vercel
 public/panoramas/escena-*

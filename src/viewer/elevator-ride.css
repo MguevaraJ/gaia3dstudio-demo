@@ -1,0 +1,391 @@
+/* Panel exterior diegético proyectado 1:1 sobre el pilar de bronce del ascensor en gaia-10 */
+.elevator-ext-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 164px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  transform-origin: 0 0;
+  z-index: 22;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.elevator-ext-panel:focus-visible {
+  outline: none;
+}
+
+/* Placa de bronce grabada sobre la placa física superior */
+.elevator-ext-plaque {
+  position: absolute;
+  left: 1.6%;
+  top: 1.2%;
+  width: 96.8%;
+  height: 41.2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(236, 194, 144, 0.22), rgba(164, 124, 78, 0.28));
+  border: 1px solid rgba(255, 232, 192, 0.32);
+  color: #362210;
+  text-shadow: 0 1px 0 rgba(255, 236, 206, 0.48);
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.elevator-ext-plaque-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.elevator-ext-plaque-level {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #164844;
+  line-height: 1;
+  transition: color 180ms ease;
+}
+
+/* Botón circular físico de llamada alineado 1:1 sobre el botón metálico inferior */
+.elevator-ext-btn {
+  position: absolute;
+  left: 52.5%;
+  top: 82%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 38% 30%, #465758 0%, #243031 58%, #151c1d 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    0 2px 6px rgba(18, 12, 6, 0.65);
+  color: #aefcf0;
+  transition: transform 180ms ease, color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.elevator-ext-btn-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(114, 245, 228, 0.9);
+  box-shadow:
+    0 0 10px rgba(76, 227, 207, 0.78),
+    inset 0 0 6px rgba(76, 227, 207, 0.4);
+  animation: elevator-ring-pulse 2.2s ease-in-out infinite;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.elevator-ext-btn svg {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 6px rgba(76, 227, 207, 0.85));
+}
+
+.elevator-ext-panel:hover .elevator-ext-plaque,
+.elevator-ext-panel:focus-visible .elevator-ext-plaque {
+  border-color: rgba(132, 248, 232, 0.78);
+  background: linear-gradient(180deg, rgba(18, 44, 48, 0.82), rgba(12, 32, 36, 0.88));
+  color: #eefcf9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 14px rgba(76, 227, 207, 0.34);
+}
+
+.elevator-ext-panel:hover .elevator-ext-plaque-level,
+.elevator-ext-panel:focus-visible .elevator-ext-plaque-level {
+  color: #8bf7e8;
+}
+
+.elevator-ext-panel:hover .elevator-ext-btn,
+.elevator-ext-panel:focus-visible .elevator-ext-btn {
+  transform: translate(-50%, -50%) scale(1.04);
+  background: radial-gradient(circle at 38% 30%, #2c6e72 0%, #16444a 62%, #0e282e 100%);
+  color: #ffffff;
+}
+
+.elevator-ext-panel:hover .elevator-ext-btn-ring,
+.elevator-ext-panel:focus-visible .elevator-ext-btn-ring {
+  border-color: #c8fff7;
+  box-shadow:
+    0 0 20px rgba(104, 248, 232, 0.96),
+    inset 0 0 12px rgba(104, 248, 232, 0.65);
+}
+
+/* Panel interior diegético proyectado 1:1 sobre la botonera oscura de la cabina */
+.elevator-int-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 346px;
+  transform-origin: 0 0;
+  z-index: 36;
+  pointer-events: none;
+  will-change: transform;
+  user-select: none;
+}
+
+/* Pantalla digital LED superior (cubre por completo el indicador del video en el mismo tono #2e3427) */
+.elevator-int-screen {
+  position: absolute;
+  left: 10%;
+  top: 6%;
+  width: 80%;
+  height: 25.5%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #272d22, #2e3427);
+  border: 1px solid rgba(154, 228, 220, 0.1);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.elevator-int-floor-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1;
+}
+
+.elevator-int-dir {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5ef0db;
+  text-shadow: 0 0 10px rgba(94, 240, 219, 0.85);
+}
+
+.elevator-int-panel[data-phase='descending'] .elevator-int-dir,
+.elevator-int-panel[data-phase='ascending'] .elevator-int-dir {
+  animation: elevator-led-blink 900ms ease-in-out infinite;
+}
+
+.elevator-int-floor {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #eefcf9;
+  text-shadow: 0 0 12px rgba(132, 245, 232, 0.55);
+}
+
+.elevator-int-depth {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(134, 238, 226, 0.86);
+  text-shadow: 0 0 8px rgba(76, 227, 207, 0.45);
+}
+
+/* Botones circulares físicos del panel interior (Nivel 0 arriba, Nivel -1 abajo) */
+.elevator-int-btn {
+  position: absolute;
+  left: 49%;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.elevator-int-btn:disabled {
+  cursor: default;
+}
+
+.elevator-int-btn:focus-visible {
+  outline: none;
+}
+
+.elevator-int-btn--up {
+  top: 43.45%;
+}
+
+.elevator-int-btn--down {
+  top: 65.05%;
+}
+
+.elevator-int-btn-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(176, 194, 182, 0.42);
+  background: radial-gradient(circle at 38% 30%, #3a4234 0%, #272d22 64%, #1f241c 100%);
+  box-shadow:
+    0 0 0 3px #2e3427,
+    inset 0 1px 2px rgba(255, 255, 255, 0.14);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease, transform 160ms ease;
+}
+
+.elevator-int-btn-glyph {
+  position: relative;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgba(214, 232, 224, 0.7);
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+
+/* Estado activo: botón -1 iluminado durante el descenso y en el acuario */
+.elevator-int-panel[data-phase='descending'] .elevator-int-btn--down .elevator-int-btn-ring,
+.elevator-int-panel[data-phase='aquarium'] .elevator-int-btn--down .elevator-int-btn-ring {
+  border-color: rgba(220, 252, 242, 0.96);
+  background: radial-gradient(circle at 38% 30%, #344a42 0%, #233029 66%, #1b241f 100%);
+  box-shadow:
+    0 0 0 3px #2e3427,
+    0 0 12px rgba(124, 244, 224, 0.65),
+    inset 0 0 8px rgba(124, 244, 224, 0.3);
+}
+
+.elevator-int-panel[data-phase='descending'] .elevator-int-btn--down .elevator-int-btn-glyph,
+.elevator-int-panel[data-phase='aquarium'] .elevator-int-btn--down .elevator-int-btn-glyph {
+  color: #eefffb;
+  text-shadow: 0 0 8px rgba(94, 240, 219, 0.85);
+}
+
+/* Cuando estamos en el Acuario, el botón superior (Nivel 0) pulsa suavemente para invitar a subir */
+.elevator-int-panel[data-phase='aquarium'] .elevator-int-btn--up .elevator-int-btn-ring {
+  border-color: rgba(114, 246, 228, 0.95);
+  background: radial-gradient(circle at 38% 30%, #2c5c5a 0%, #1c3b3a 64%, #152b2a 100%);
+  box-shadow:
+    0 0 0 3px #2e3427,
+    0 0 14px rgba(76, 227, 207, 0.82),
+    inset 0 0 10px rgba(76, 227, 207, 0.4);
+  animation: elevator-ring-pulse 2s ease-in-out infinite;
+}
+
+.elevator-int-panel[data-phase='aquarium'] .elevator-int-btn--up .elevator-int-btn-glyph {
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(114, 246, 228, 0.9);
+}
+
+.elevator-int-panel[data-phase='aquarium'] .elevator-int-btn--up:hover .elevator-int-btn-ring,
+.elevator-int-panel[data-phase='aquarium'] .elevator-int-btn--up:focus-visible .elevator-int-btn-ring {
+  transform: scale(1.06);
+  border-color: #d4fff8;
+  background: radial-gradient(circle at 38% 30%, #37837e 0%, #205858 64%, #163d3f 100%);
+  box-shadow:
+    0 0 0 3px #2e3427,
+    0 0 22px rgba(110, 250, 234, 0.98),
+    inset 0 0 12px rgba(110, 250, 234, 0.6);
+}
+
+/* Estado activo del botón 0 mientras asciende */
+.elevator-int-panel[data-phase='ascending'] .elevator-int-btn--up .elevator-int-btn-ring {
+  border-color: #ffffff;
+  background: radial-gradient(circle at 38% 30%, #347a74 0%, #1f4f4d 64%, #163736 100%);
+  box-shadow:
+    0 0 0 3px #2e3427,
+    0 0 18px rgba(102, 248, 232, 0.95),
+    inset 0 0 10px rgba(102, 248, 232, 0.5);
+}
+
+.elevator-int-panel[data-phase='ascending'] .elevator-int-btn--up .elevator-int-btn-glyph {
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(140, 255, 240, 0.95);
+}
+
+/* Botón inferior físico de abrir puertas / salir (◀|▶) cubriendo la barra inferior del video */
+.elevator-int-door {
+  position: absolute;
+  left: 49%;
+  top: 82%;
+  width: 72px;
+  height: 30px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 4px;
+  border: 1px solid rgba(176, 212, 198, 0.24);
+  background: #272d22;
+  box-shadow: 0 0 0 3px #2e3427;
+  color: rgba(210, 238, 230, 0.85);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.elevator-int-door svg {
+  width: 34px;
+  height: 15px;
+}
+
+.elevator-int-door:hover:not(:disabled),
+.elevator-int-door:focus-visible:not(:disabled) {
+  border-color: rgba(132, 248, 232, 0.85);
+  background: rgba(24, 72, 80, 0.84);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(76, 227, 207, 0.48);
+  outline: none;
+}
+
+.elevator-int-door:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Ocultar overlays de la escena exterior mientras estamos dentro del ascensor */
+#tour[data-elevator-active='true'] .tour-hotspot,
+#tour[data-elevator-active='true'] .scene-point-marker,
+#tour[data-elevator-active='true'] .scene-product-marker,
+#tour[data-elevator-active='true'] .route-guide-layer,
+#tour[data-elevator-active='true'] #tour-location {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 220ms ease;
+}
+
+@keyframes elevator-ring-pulse {
+  0%, 100% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes elevator-led-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elevator-ext-btn-ring,
+  .elevator-int-btn-ring,
+  .elevator-int-dir {
+    animation: none;
+  }
+}

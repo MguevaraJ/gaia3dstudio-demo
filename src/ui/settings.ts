@@ -1,4 +1,5 @@
 import './settings.css';
+import { PRESENTATION_PEDESTAL, SELF_CHECKOUT_KIOSK } from '../tour/manifest';
 
 export interface OverlaySettingsState {
   products: boolean;
@@ -19,6 +20,7 @@ export interface SettingsControllerOptions {
   getVisitorName: () => string;
   onVisitorNameChange: (name: string) => void;
   onSettingChange: (key: OverlaySettingKey, enabled: boolean, state: OverlaySettingsState) => void;
+  onToggleEditMode?: () => void;
 }
 
 const STORAGE_KEY = 'gaia-overlay-settings-v1';
@@ -114,6 +116,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
     getVisitorName,
     onVisitorNameChange,
     onSettingChange,
+    onToggleEditMode,
   } = options;
 
   let state = loadSavedSettings();
@@ -158,6 +161,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
           <input id="gaia-settings-visitor" class="gaia-settings-input" type="text" maxlength="40" placeholder="Tu nombre…">
         </div>
         <div class="gaia-settings-actions">
+          <button type="button" id="gaia-settings-edit-mode" class="gaia-settings-btn gaia-settings-btn-wide gaia-settings-btn-edit" aria-pressed="false">Modo edición</button>
           <button type="button" id="gaia-settings-reset" class="gaia-settings-btn gaia-settings-btn-wide">Restablecer valores por defecto</button>
         </div>
       </section>
@@ -214,7 +218,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
     onSettingChange(key, enabled, state);
   }
 
-  toggleAllBtn.addEventListener('click', () => {
+  function toggleCleanView() {
     const allEnabled = visibleOverlayKeys.every((k) => state[k]);
     const nextValue = !allEnabled;
     for (const key of visibleOverlayKeys) {
@@ -225,33 +229,57 @@ export function createSettingsController(options: SettingsControllerOptions) {
     for (const key of visibleOverlayKeys) {
       onSettingChange(key, nextValue, state);
     }
-  });
+  }
 
-  visitorInput.addEventListener('input', () => {
-    onVisitorNameChange(visitorInput.value);
-  });
-
-  container.querySelector('#gaia-settings-reset')?.addEventListener('click', () => {
+  function resetDefaults() {
     state = { ...DEFAULT_SETTINGS };
     saveSettings(state);
     applyDomAttributes();
     (Object.keys(DEFAULT_SETTINGS) as OverlaySettingKey[]).forEach((key) => {
       onSettingChange(key, state[key], state);
     });
+  }
+
+  toggleAllBtn.addEventListener('click', toggleCleanView);
+
+  visitorInput.addEventListener('input', () => {
+    onVisitorNameChange(visitorInput.value);
   });
+
+  const editModeBtn = container.querySelector<HTMLButtonElement>('#gaia-settings-edit-mode')!;
+  editModeBtn.addEventListener('click', () => {
+    onToggleEditMode?.();
+  });
+
+  container.querySelector('#gaia-settings-reset')?.addEventListener('click', resetDefaults);
 
   applyDomAttributes();
 
   return {
     getState: () => ({ ...state }),
+    setSetting(key: OverlaySettingKey, enabled: boolean) {
+      updateKey(key, enabled);
+    },
+    setEditModeActive(active: boolean) {
+      editModeBtn.setAttribute('aria-pressed', String(active));
+      editModeBtn.textContent = active ? 'Salir de Modo edición' : 'Modo edición';
+    },
+    toggleCleanView,
+    resetDefaults,
     setExperience(config: { agentName: string; enableGaiaExtras: boolean }) {
       const { agentName, enableGaiaExtras } = config;
-      visibleOverlayKeys = OVERLAY_KEYS.filter((key) => enableGaiaExtras || !GAIA_ONLY_KEYS.has(key));
+      const showKioskSetting = enableGaiaExtras && (SELF_CHECKOUT_KIOSK.enabled || PRESENTATION_PEDESTAL.enabled);
+      visibleOverlayKeys = OVERLAY_KEYS.filter((key) => {
+        if (key === 'kiosk') return showKioskSetting;
+        return enableGaiaExtras || !GAIA_ONLY_KEYS.has(key);
+      });
       for (const [key, row] of overlayRows) {
-        row.hidden = !enableGaiaExtras && GAIA_ONLY_KEYS.has(key);
+        row.hidden = key === 'kiosk'
+          ? !showKioskSetting
+          : !enableGaiaExtras && GAIA_ONLY_KEYS.has(key);
       }
       motionDesc.textContent = `Animaciones de cámara, desplazamiento 3D y flotación de ${agentName}.`;
-      visitorDesc.textContent = enableGaiaExtras
+      visitorDesc.textContent = enableGaiaExtras && SELF_CHECKOUT_KIOSK.enabled
         ? `Usado por ${agentName} en el chat y en el recibo de Autopago.`
         : `Usado por ${agentName} para saludarte y guiarte durante el recorrido.`;
       applyDomAttributes();

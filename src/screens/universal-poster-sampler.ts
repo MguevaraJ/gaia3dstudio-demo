@@ -132,14 +132,9 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
     canvas.width = OUT_WIDTH;
     canvas.height = OUT_HEIGHT;
     const ctx = canvas.getContext('2d')!;
-    const bg = ctx.createLinearGradient(0, 0, 0, OUT_HEIGHT);
-    bg.addColorStop(0, '#091b49');
-    bg.addColorStop(1, '#05102d');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, OUT_WIDTH, OUT_HEIGHT);
-    ctx.strokeStyle = `${topic.accentHex}33`;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, OUT_WIDTH - 20, OUT_HEIGHT - 20);
+    const fallback = createTopicPosterTexture(topic, 'idle');
+    ctx.drawImage(fallback.image as HTMLCanvasElement, 0, 0, OUT_WIDTH, OUT_HEIGHT);
+    fallback.dispose();
 
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
@@ -148,6 +143,15 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
     texture.generateMipmaps = true;
     texture.anisotropy = maxAnisotropy;
     return { canvas, texture };
+  }
+
+  function ensureEntry(topic: UniversalPosterTopic) {
+    let record = textures.get(topic.key);
+    if (!record) {
+      record = createInitialEntry(topic);
+      textures.set(topic.key, record);
+    }
+    return record;
   }
 
   async function loadPatchFromTiles(baseUrl: string, plane: ScreenWorldPlane): Promise<PanoramaCropPatch> {
@@ -259,10 +263,10 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
 
   async function hydrateTopic(key: UniversalPosterTopicKey): Promise<void> {
     if (disposed || started.has(key)) return;
-    started.add(key);
     const cfg = closestByTopic.get(key);
-    const record = textures.get(key);
-    if (!cfg || !record) return;
+    if (!cfg) return;
+    started.add(key);
+    const record = ensureEntry(cfg.topic);
 
     const { yaw, pitch } = parsePosition(cfg.position);
     const ox = Math.cos(pitch) * Math.sin(yaw) * cfg.distance;
@@ -284,7 +288,9 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
     try {
       const patch = await loadPatchFromTiles(baseUrl, plane).catch(() => loadPatchFromPreview(baseUrl, plane));
       if (disposed) return;
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      // Use setTimeout instead of window.requestAnimationFrame so WebXR immersive-vr
+      // sessions (which throttle/pause window rAF) never stall poster rectification.
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
       if (disposed) return;
       rectifyOntoCanvas(record.canvas, plane, patch);
     } catch {
@@ -316,12 +322,7 @@ export function createUniversalPosterTextureSampler(options: UniversalPosterSamp
 
   return {
     getTopicTexture(topic: UniversalPosterTopic): CanvasTexture {
-      let record = textures.get(topic.key);
-      if (!record) {
-        record = createInitialEntry(topic);
-        textures.set(topic.key, record);
-      }
-      return record.texture;
+      return ensureEntry(topic).texture;
     },
     prioritizeTopics(keys: readonly UniversalPosterTopicKey[]) {
       if (disposed) return;

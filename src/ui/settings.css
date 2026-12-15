@@ -222,6 +222,18 @@
   grid-column: 1 / -1;
 }
 
+.gaia-settings-btn-edit {
+  border-color: #96f2e866;
+  background: #1a3b35;
+  color: var(--aqua);
+}
+
+.gaia-settings-btn-edit[aria-pressed="true"] {
+  border-color: #ffd56b99;
+  background: #443417;
+  color: #ffe399;
+}
+
 /* Reglas de ocultación suave de capas superpuestas en el visor 360° */
 #tour[data-hide-products="true"] .product-hotspot,
 #tour[data-hide-points="true"] :is(.point-hotspot, .gaia-marker),

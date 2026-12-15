@@ -1,5 +1,5 @@
 .gaia-panel:has(#tour-map:not([hidden])):has(#scene-nav[data-grouped="true"]) .gaia-panel-header {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 #tour-map:has(#scene-nav[data-grouped="true"]) .scene-heading {
@@ -7,25 +7,25 @@
 }
 
 #tour-map:has(#scene-nav[data-grouped="true"]) .scene-heading h2 {
-  font-size: clamp(1.08rem, 2vw, 1.32rem);
-  line-height: 1.18;
+  font-size: clamp(1.04rem, 1.9vw, 1.26rem);
+  line-height: 1.16;
   margin-top: 2px;
 }
 
 #tour-map:has(#scene-nav[data-grouped="true"]) .arrows button {
-  width: 36px;
-  min-height: 36px;
-  font-size: 1.05rem;
+  width: 34px;
+  min-height: 34px;
+  font-size: 1.02rem;
 }
 
 #tour-map:has(#scene-nav[data-grouped="true"]) .gaia-actions {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 #tour-map:has(#scene-nav[data-grouped="true"]) .gaia-actions :is(button, select) {
-  min-height: 38px;
-  padding-block: 7px;
-  font-size: .84rem;
+  min-height: 36px;
+  padding-block: 6px;
+  font-size: .82rem;
 }
 
 #scene-nav[data-grouped="true"] {
@@ -34,38 +34,39 @@
   width: 100%;
   flex: 1;
   min-height: 0;
-  margin-top: 10px;
+  margin-top: 8px;
   overflow: hidden;
 }
 
 .scene-categories-view {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 8px;
   width: 100%;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 4px;
-  align-content: start;
-  scrollbar-width: thin;
-  scrollbar-color: #a89c83 transparent;
+  overflow: hidden;
+  padding: 2px;
 }
 
 .scene-category-card {
   position: relative;
   isolation: isolate;
+  width: 100%;
   min-width: 0;
-  height: 76px;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
   overflow: hidden;
   display: flex;
-  align-items: flex-end;
-  padding: 8px 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
   border: var(--control-border);
   border-radius: 10px;
   background: var(--control);
-  text-align: left;
+  text-align: center;
   transition: border-color 140ms ease, transform 140ms ease;
 }
 
@@ -83,7 +84,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(180deg, #101c1833 0%, #101c18d9 100%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(12, 24, 20, 0.58) 0%, rgba(12, 24, 20, 0.44) 60%, rgba(10, 20, 17, 0.78) 100%);
 }
 
 .scene-category-card:hover {
@@ -97,33 +98,42 @@
 .scene-category-card-content {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 2px;
   min-width: 0;
   width: 100%;
 }
 
 .scene-category-card-title {
-  font-size: .84rem;
-  font-weight: 660;
-  line-height: 1.2;
-  color: var(--ink);
-  text-shadow: 0 1px 4px #0b1411eb;
+  width: 100%;
+  font-size: clamp(.94rem, 4.1cqi, 1.08rem);
+  font-weight: 760;
+  line-height: 1.15;
+  color: #ffffff;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 8px rgba(4, 10, 28, 0.95), 0 1px 3px rgba(0, 0, 0, 0.9);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .scene-category-card-count {
-  font-size: .68rem;
-  font-weight: 600;
+  font-size: clamp(.7rem, 2.8cqi, .76rem);
+  font-weight: 650;
+  line-height: 1.1;
   color: var(--aqua);
   letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(4, 10, 28, 0.95);
 }
 
 .scene-locations-view {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   flex: 1;
   min-height: 0;
@@ -135,7 +145,7 @@
   justify-content: space-between;
   gap: 10px;
   flex-shrink: 0;
-  padding-bottom: 6px;
+  padding-bottom: 5px;
   border-bottom: 1px solid #ffe9c22e;
 }
 
@@ -143,8 +153,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 30px;
+  padding: 3px 10px;
   border: var(--control-border);
   border-radius: 8px;
   background: var(--control);
@@ -159,8 +169,8 @@
 }
 
 .scene-locations-title {
-  font-size: .84rem;
-  font-weight: 650;
+  font-size: .86rem;
+  font-weight: 700;
   color: var(--gold);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -170,33 +180,99 @@
 .scene-locations-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 7px;
+  width: 100%;
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 4px;
-  align-content: start;
-  scrollbar-width: thin;
-  scrollbar-color: #a89c83 transparent;
+  overflow: hidden;
+  padding: 2px;
 }
 
 #scene-nav[data-grouped="true"] .scene-button {
-  height: 70px;
-  padding: 7px 8px;
-  font-size: .76rem;
-  line-height: 1.22;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  aspect-ratio: auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5px 9px;
+  font-size: clamp(.85rem, 3.6cqi, .98rem);
+  font-weight: 740;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+#scene-nav[data-grouped="true"] .scene-button::before {
+  background: radial-gradient(ellipse at 50% 50%, rgba(12, 24, 20, 0.58) 0%, rgba(12, 24, 20, 0.44) 60%, rgba(10, 20, 17, 0.78) 100%);
 }
 
 #scene-nav[data-grouped="true"] .scene-button span {
+  width: 100%;
+  text-align: center;
+  text-wrap: balance;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: 0 1px 4px #0b1411eb;
+  text-shadow: 0 2px 8px rgba(4, 10, 28, 0.95), 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-@media (max-width: 400px) {
+@media (max-height: 580px) {
+  .gaia-panel:has(#tour-map:not([hidden])):has(#scene-nav[data-grouped="true"]) {
+    padding-block: 8px;
+  }
+  .gaia-panel:has(#tour-map:not([hidden])):has(#scene-nav[data-grouped="true"]) #gaia-tabs button {
+    min-height: 34px;
+  }
+  .gaia-panel:has(#tour-map:not([hidden])):has(#scene-nav[data-grouped="true"]) .gaia-panel-header {
+    margin-bottom: 4px;
+  }
+  #tour-map:has(#scene-nav[data-grouped="true"]) .scene-heading h2 {
+    font-size: .98rem;
+  }
+  #tour-map:has(#scene-nav[data-grouped="true"]) .arrows button {
+    width: 30px;
+    min-height: 30px;
+  }
+  #scene-nav[data-grouped="true"] {
+    margin-top: 5px;
+  }
+  .scene-categories-view,
+  .scene-locations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .scene-category-card-title {
+    font-size: clamp(.82rem, 3.1cqi, .94rem);
+  }
+  #scene-nav[data-grouped="true"] .scene-button {
+    font-size: clamp(.78rem, 2.9cqi, .88rem);
+    padding: 4px 6px;
+  }
+  .scene-locations-header {
+    padding-bottom: 3px;
+  }
+  .scene-locations-back {
+    min-height: 26px;
+    padding: 2px 8px;
+    font-size: .74rem;
+  }
+  #tour-map:has(#scene-nav[data-grouped="true"]) .gaia-actions {
+    margin-top: 4px;
+  }
+  #tour-map:has(#scene-nav[data-grouped="true"]) .gaia-actions :is(button, select) {
+    min-height: 31px;
+    padding-block: 3px;
+    font-size: .78rem;
+  }
+}
+
+@media (max-width: 280px) {
   .scene-categories-view,
   .scene-locations-grid {
     grid-template-columns: minmax(0, 1fr);

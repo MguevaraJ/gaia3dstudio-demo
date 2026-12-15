@@ -1,5 +1,5 @@
 import { formatUsd, type CartStore } from '../tour/cart-store';
-import type { SceneProduct } from '../tour/manifest';
+import { SELF_CHECKOUT_KIOSK, type SceneProduct } from '../tour/manifest';
 import { bindLazyImage, runWhenIdle } from '../viewer/network-loader';
 import {
   getProductPreview,
@@ -144,6 +144,7 @@ export function createProductsController(options: ProductsControllerOptions) {
       `;
     }
 
+    cartCheckoutButton.hidden = !SELF_CHECKOUT_KIOSK.enabled;
     cartCheckoutButton.textContent = hasItems
       ? `Ir al Autopago (${formatUsd(totals.total)}) →`
       : 'Ir al Autopago en Paseo central →';

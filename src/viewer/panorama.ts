@@ -16,11 +16,18 @@ import {
   createOutgoingOverlayDissolver,
   createSphericalAnchor,
   projectAnchor,
+  unprojectScreenToSpherical,
   type OverlayMargins,
   type PanoramaWalkState,
   type WorldPoint3D,
 } from './spatial-overlays';
-import { createTourHotspotsController } from './tour-hotspots';
+import { createPointHotspotsController, type PointHotspotEditCallbacks } from './point-hotspots';
+import { createTourHotspotsController, type TourHotspotEditCallbacks } from './tour-hotspots';
+import {
+  createPanoramaVideoOverlay,
+  type OverrideVideoLoopRange,
+  type OverrideVideoOptions,
+} from './panorama-video';
 
 export interface PanoramaCameraState {
   yaw: number;
@@ -149,6 +156,7 @@ export function createPanorama(
 
   const viewer = new Viewer({
     container,
+    rendererParameters: { alpha: false, antialias: true, preserveDrawingBuffer: true },
     adapter: EquirectangularTilesAdapter.withConfig({ baseBlur: false, showErrorTile: false }),
     defaultYaw: activeHomeView.yaw,
     defaultPitch: activeHomeView.pitch,
@@ -211,6 +219,8 @@ export function createPanorama(
   const tour = viewer.getPlugin<VirtualTourPlugin>(VirtualTourPlugin);
   if (!tour) throw new Error('El navegador no permite mostrar la vista 360°.');
 
+  const videoOverlay = createPanoramaVideoOverlay(viewer, container, panoramaPath);
+
   const tourHotspots = createTourHotspotsController({
     container,
     scenes: activeScenes,
@@ -221,6 +231,14 @@ export function createPanorama(
     onHotspot,
   });
 
+  const pointHotspots = createPointHotspotsController({
+    container,
+    scenes: activeScenes,
+    getCameraState: readCameraState,
+    getWalkState: () => walkState,
+    onPointHotspot,
+  });
+
   const crossfadeCanvas = document.createElement('canvas');
   crossfadeCanvas.className = 'scene-crossfade';
   crossfadeCanvas.setAttribute('aria-hidden', 'true');
@@ -229,8 +247,6 @@ export function createPanorama(
   container.append(crossfadeCanvas);
   const overlayDissolver = createOutgoingOverlayDissolver(container);
   let crossfadeAnim: Animation | undefined;
-  let capturingTransitionFrame = false;
-  let hasCapturedFrame = false;
 
   function copyGlToCrossfade(): boolean {
     if (!crossfadeCtx) return false;
@@ -239,6 +255,7 @@ export function createPanorama(
     try {
       if (crossfadeCanvas.width !== glCanvas.width) crossfadeCanvas.width = glCanvas.width;
       if (crossfadeCanvas.height !== glCanvas.height) crossfadeCanvas.height = glCanvas.height;
+      crossfadeCtx.clearRect(0, 0, crossfadeCanvas.width, crossfadeCanvas.height);
       crossfadeCtx.drawImage(glCanvas, 0, 0);
       const glStages = container.querySelectorAll<HTMLElement>('.kiosk-stage:not([hidden])');
       glStages.forEach((stageEl) => {
@@ -247,11 +264,36 @@ export function createPanorama(
           crossfadeCtx.drawImage(stageGl, 0, 0, crossfadeCanvas.width, crossfadeCanvas.height);
         }
       });
-      hasCapturedFrame = true;
       return true;
     } catch {
       return false;
     }
+  }
+
+  function captureOutgoingFrame(maxWaitMs = 140): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      let done = false;
+      const cleanup = () => {
+        viewer.removeEventListener('render', onRender);
+        window.clearTimeout(timer);
+      };
+      const onRender = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        queueMicrotask(() => {
+          resolve(copyGlToCrossfade());
+        });
+      };
+      const timer = window.setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(copyGlToCrossfade());
+      }, maxWaitMs);
+      viewer.addEventListener('render', onRender);
+      viewer.needsUpdate();
+    });
   }
 
   function waitForNextRender(maxWaitMs = 120): Promise<void> {
@@ -353,16 +395,8 @@ export function createPanorama(
     isEdge: boolean;
   }
 
-  interface PointHotspotEntry {
-    point: ScenePoint;
-    anchor: WorldPoint3D;
-    dot: HTMLButtonElement;
-  }
-
-  const POINT_MARGINS: OverlayMargins = { x: 48, top: 56, bottom: 48 };
   const MARKER_MARGINS: OverlayMargins = { x: 136, top: 68, bottom: 36 };
   const productPools = new Map<SceneId, ProductHotspotEntry[]>();
-  const pointPools = new Map<SceneId, PointHotspotEntry[]>();
 
   for (const scene of activeScenes) {
     if (onProductHotspot && scene.products.length) {
@@ -393,67 +427,6 @@ export function createPanorama(
         return { product, vector, unitVector, anchor, pin, halfWidth: 84, halfHeight: 19, x: 0, y: 0, isEdge: false };
       });
       productPools.set(scene.id, entries);
-    }
-
-    if (onPointHotspot && scene.points.length) {
-      const entries = scene.points.map((point) => {
-        const position = viewer.dataHelper.cleanPosition(point.position);
-        const anchor = createSphericalAnchor(
-          position.yaw,
-          position.pitch,
-          resolveHotspotPlacement(position.pitch) === 'floor',
-        );
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'point-hotspot';
-        dot.hidden = true;
-        if (point.curiosity) {
-          dot.dataset.kind = 'curiosity';
-          const label = `¿Sabías que…?: ${point.label}`;
-          dot.title = label;
-          dot.setAttribute('aria-label', label);
-          dot.innerHTML = '<span class="point-hotspot-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.2" r="1.75" fill="currentColor"/><path d="M10.3 11.2h2.2v6.2h1.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-          const tip = document.createElement('span');
-          tip.className = 'point-hotspot-tip';
-          tip.setAttribute('aria-hidden', 'true');
-          tip.textContent = `¿Sabías que…? · ${point.label}`;
-          dot.append(tip);
-        } else if (point.trivia) {
-          dot.dataset.kind = 'trivia';
-          const label = `Trivia: ${point.label}`;
-          dot.title = label;
-          dot.setAttribute('aria-label', label);
-          dot.innerHTML = '<span class="point-hotspot-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M9.3 9.1a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17.8" r="1.5" fill="currentColor"/></svg></span>';
-          const tip = document.createElement('span');
-          tip.className = 'point-hotspot-tip';
-          tip.setAttribute('aria-hidden', 'true');
-          tip.textContent = `Trivia · ${point.label}`;
-          dot.append(tip);
-        } else if (point.posterLabel) {
-          dot.dataset.kind = 'poster';
-          const label = `${point.label} (Ver información y video)`;
-          dot.title = label;
-          dot.setAttribute('aria-label', label);
-          dot.innerHTML =
-            '<span class="point-hotspot-poster-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>' +
-            '<span class="point-hotspot-poster-text"></span>';
-          const textEl = dot.querySelector('.point-hotspot-poster-text');
-          if (textEl) textEl.textContent = point.label;
-        } else {
-          const label = `Señalar: ${point.label}`;
-          dot.title = label;
-          dot.setAttribute('aria-label', label);
-        }
-        dot.addEventListener('mousedown', (event) => event.stopPropagation());
-        dot.addEventListener('touchstart', (event) => event.stopPropagation(), { passive: true });
-        dot.addEventListener('click', () => {
-          if (document.activeElement === dot) container.focus({ preventScroll: true });
-          onPointHotspot(point);
-        });
-        container.append(dot);
-        return { point, anchor, dot };
-      });
-      pointPools.set(scene.id, entries);
     }
   }
 
@@ -590,40 +563,12 @@ export function createPanorama(
     }
   }
 
-  const STATIC_WALK_STATE: PanoramaWalkState = { active: false, progress: 0, x: 0, y: 0, z: 0 };
-
-  function drawPointHotspots() {
-    const entries = currentSceneId ? pointPools.get(currentSceneId) : undefined;
-    if (!entries?.length) return;
-    const cam = readCameraState();
-    if (!cam.width || !cam.height) return;
-
-    for (const { point, anchor, dot } of entries) {
-      const proj = projectAnchor(anchor, cam, point.posterLabel ? STATIC_WALK_STATE : walkState, POINT_MARGINS);
-      if (!proj.visible) {
-        dot.hidden = true;
-        continue;
-      }
-      dot.hidden = false;
-      if (point === activePoint) dot.dataset.suppressed = 'true';
-      else delete dot.dataset.suppressed;
-      dot.style.left = `${proj.x.toFixed(2)}px`;
-      dot.style.top = `${proj.y.toFixed(2)}px`;
-      dot.style.opacity = point !== activePoint && proj.opacity < 0.999 ? proj.opacity.toFixed(3) : '';
-    }
-  }
-
   function activateSceneHotspots(id: SceneId) {
     if (currentSceneId && currentSceneId !== id) {
       productPools.get(currentSceneId)?.forEach(({ pin }) => {
         pin.hidden = true;
         pin.style.opacity = '';
         delete pin.dataset.suppressed;
-      });
-      pointPools.get(currentSceneId)?.forEach(({ dot }) => {
-        dot.hidden = true;
-        dot.style.opacity = '';
-        delete dot.dataset.suppressed;
       });
     }
     currentSceneId = id;
@@ -640,8 +585,8 @@ export function createPanorama(
       }
     }
     tourHotspots.activateScene(id);
+    pointHotspots.activateScene(id);
     drawHotspots();
-    drawPointHotspots();
     viewer.needsUpdate();
   }
 
@@ -649,12 +594,9 @@ export function createPanorama(
 
   viewer.addEventListener('render', () => {
     tourHotspots.sync();
+    pointHotspots.sync();
     for (const listener of postRenderListeners) listener();
     drawHotspots();
-    drawPointHotspots();
-    if (capturingTransitionFrame) {
-      copyGlToCrossfade();
-    }
   });
 
   tour.addEventListener('node-changed', ({ node }) => {
@@ -664,6 +606,7 @@ export function createPanorama(
       activeTransitionLoaderToken = undefined;
     }
     activateSceneHotspots(id);
+    videoOverlay.setScene(sceneById.get(id));
     onSceneChange(id);
     if (initialTilesSettled) {
       scheduleAdjacentPreload(id, panoramaPath, activeScenes, activeTileLevels);
@@ -700,7 +643,7 @@ export function createPanorama(
   async function pointAt(point: ScenePoint, zoom?: number, persistent = false, onClear?: () => void) {
     clearPoint?.(true);
     activePoint = point;
-    drawPointHotspots();
+    pointHotspots.setActivePoint(point);
     const position = viewer.dataHelper.cleanPosition(point.position);
     const anchor = createSphericalAnchor(
       position.yaw,
@@ -736,7 +679,7 @@ export function createPanorama(
       if (activePoint === point) activePoint = undefined;
       animation?.cancel();
       onClear?.();
-      drawPointHotspots();
+      pointHotspots.setActivePoint(activePoint);
       if (!immediate && !marker.hidden && !isReducedMotion()) {
         marker.dataset.closing = 'true';
         window.setTimeout(() => {
@@ -843,7 +786,7 @@ export function createPanorama(
       if (fromId === id && !retry) {
         return true;
       }
-      const shouldTransition = Boolean(fromId && fromId !== id);
+      const shouldTransition = Boolean(fromId && fromId !== id && container.dataset.vrActive !== 'true');
       const targetName = nodes.get(id)?.name;
       const reduced = isReducedMotion();
 
@@ -853,9 +796,6 @@ export function createPanorama(
           crossfadeAnim?.cancel();
           crossfadeAnim = undefined;
           overlayDissolver.clear();
-          hasCapturedFrame = false;
-          capturingTransitionFrame = true;
-          viewer.needsUpdate();
 
           const previewReady = preloadImage(`${targetPath}/preview.jpg`, 'high');
           const link = fromId ? sceneById.get(fromId)?.links.find((l) => l.nodeId === id) : undefined;
@@ -876,14 +816,9 @@ export function createPanorama(
             await previewReady;
           }
 
-          if (!hasCapturedFrame) {
-            await waitForNextRender(90);
-          } else {
-            copyGlToCrossfade();
-          }
-          capturingTransitionFrame = false;
+          const captured = await captureOutgoingFrame(120);
           overlayDissolver.capture(OUTGOING_DOM_OVERLAYS);
-          if (hasCapturedFrame) {
+          if (captured) {
             crossfadeCanvas.dataset.active = 'true';
           }
         }
@@ -907,7 +842,6 @@ export function createPanorama(
           activeTransitionLoaderToken = undefined;
         }
         delete container.dataset.sceneTransitioning;
-        capturingTransitionFrame = false;
         if (shouldTransition && crossfadeCanvas.dataset.active === 'true') {
           await waitForNextRender(120);
           overlayDissolver.dissolve(reduced, 640);
@@ -1075,6 +1009,51 @@ export function createPanorama(
         return;
       }
       await viewer.animate({ yaw, pitch: activeHomeView.pitch, zoom, speed: 560, easing: 'outCubic' });
+    },
+    setView(yaw: number, pitch: number) {
+      viewer.rotate({ yaw, pitch });
+    },
+    stopMotion() {
+      void viewer.stopAnimation();
+      (viewer as unknown as { dynamics?: { position?: { stop?: () => void } } }).dynamics?.position?.stop?.();
+      viewer.rotate(viewer.getPosition());
+      viewer.needsUpdate();
+    },
+    refreshHotspots(sceneId?: SceneId) {
+      tourHotspots.refreshScene(sceneId);
+      viewer.needsUpdate();
+    },
+    refreshPointHotspots(sceneId?: SceneId) {
+      pointHotspots.refreshScene(sceneId);
+      viewer.needsUpdate();
+    },
+    setHotspotEditMode(enabled: boolean, callbacks?: TourHotspotEditCallbacks) {
+      tourHotspots.setEditMode(enabled, callbacks);
+    },
+    setPointHotspotEditMode(enabled: boolean, callbacks?: PointHotspotEditCallbacks) {
+      pointHotspots.setEditMode(enabled, callbacks);
+    },
+    setSelectedEditHotspot(linkIndex: number | null) {
+      tourHotspots.setSelectedIndex(linkIndex);
+    },
+    setSelectedEditPoint(pointIndex: number | null) {
+      pointHotspots.setSelectedIndex(pointIndex);
+    },
+    unprojectClientPoint(clientX: number, clientY: number) {
+      const rect = container.getBoundingClientRect();
+      return unprojectScreenToSpherical(clientX - rect.left, clientY - rect.top, readCameraState());
+    },
+    startVideoOverride(src: string, options?: OverrideVideoOptions) {
+      videoOverlay.startOverride(src, options);
+    },
+    setVideoOverrideLoop(loopRange: OverrideVideoLoopRange | null) {
+      videoOverlay.setOverrideLoop(loopRange);
+    },
+    seekVideoOverride(seconds: number) {
+      videoOverlay.seekOverride(seconds);
+    },
+    stopVideoOverride(fadeOutMs?: number) {
+      return videoOverlay.stopOverride(fadeOutMs);
     },
   };
 }

@@ -11,6 +11,7 @@ import {
 import type { PresenterVideoConfig, SceneId } from '../tour/manifest';
 import type { PanoramaCameraState } from '../viewer/panorama';
 import { applyWalkClearance, type PanoramaWalkState } from '../viewer/spatial-overlays';
+import { getVrPointerSlopPx } from '../vr/vr-capabilities';
 import { computeChromaAlpha, createPresenterModel } from './presenter-shader';
 
 export interface PresenterPanoramaPort {
@@ -415,7 +416,7 @@ export function createPresenterStage(options: PresenterStageOptions) {
     if (performance.now() - lastTouchToggleAt < TOUCH_CLICK_GUARD_MS) return;
     if (!hitOnDown) return;
     hitOnDown = false;
-    if (Math.hypot(event.clientX - downX, event.clientY - downY) > MOUSE_CLICK_SLOP_PX) return;
+    if (Math.hypot(event.clientX - downX, event.clientY - downY) > getVrPointerSlopPx(MOUSE_CLICK_SLOP_PX)) return;
     const target = event.target as Element | null;
     if (target?.closest(UI_IGNORE_SELECTOR)) return;
     event.stopPropagation();

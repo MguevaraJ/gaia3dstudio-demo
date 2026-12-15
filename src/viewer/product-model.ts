@@ -1,8 +1,7 @@
 import {
-  Box3, BoxGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight,
+  Box3, BoxGeometry, Color, DirectionalLight,
   Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry, SRGBColorSpace,
-  TorusGeometry, Vector3, WebGLRenderer, type BufferGeometry,
+  PerspectiveCamera, Scene, Vector3, WebGLRenderer, type BufferGeometry,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { SceneProduct } from '../tour/manifest';
@@ -78,16 +77,10 @@ export const PRODUCT_COLOR_VARIANTS: readonly ProductColorVariant[] = [
   },
 ];
 
-// shortcut: hand-built approximations of the panorama objects, replace when product models are available.
-function buildModel(model: SceneProduct['model']) {
+function buildModel(_model: SceneProduct['model']) {
   const group = new Group();
   const metal = new MeshStandardMaterial({ color: 0xc78c46, metalness: .58, roughness: .29 });
-  const stone = new MeshStandardMaterial({ color: 0xc6aa84, roughness: .88 });
-  const light = new MeshStandardMaterial({ color: 0xffedc6, emissive: 0xffc570, emissiveIntensity: .5 });
-  const fabric = new MeshStandardMaterial({ color: 0xdfcba2, roughness: .94 });
-  const blooms = new MeshStandardMaterial({ color: 0xce4d83 });
-  const materials = new Set<MeshStandardMaterial | MeshBasicMaterial>([metal, stone, light, fabric, blooms]);
-  let updateSign: ((bg: string, fg: string) => void) | undefined;
+  const materials = new Set<MeshStandardMaterial | MeshBasicMaterial>([metal]);
 
   function add(geometry: BufferGeometry, material: MeshStandardMaterial | MeshBasicMaterial, x = 0, y = 0, z = 0) {
     const mesh = new Mesh(geometry, material);
@@ -97,87 +90,10 @@ function buildModel(model: SceneProduct['model']) {
     return mesh;
   }
 
-  switch (model) {
-    case 'lamp':
-      add(new CylinderGeometry(.16, .21, .16), metal);
-      add(new CylinderGeometry(.068, .092, 1.85), metal, 0, 1);
-      add(new CylinderGeometry(.108, .108, .6, 12), light, 0, 2.21);
-      add(new CylinderGeometry(.12, .12, .055), metal, 0, 2.53);
-      add(new CylinderGeometry(.12, .12, .055), metal, 0, 1.9);
-      for (let index = 0; index < 4; index++) {
-        const angle = index * Math.PI / 2;
-        add(new BoxGeometry(.021, .61, .021), metal, .108 * Math.sin(angle), 2.21, .108 * Math.cos(angle));
-      }
-      break;
-    case 'planter': {
-      add(new CylinderGeometry(1.02, .87, .42, 40), stone).scale.z = .7;
-      const rim = add(new TorusGeometry(.99, .052, 10, 48), stone, 0, .21);
-      rim.rotation.x = Math.PI / 2;
-      rim.scale.y = .7;
-      const leaves = new MeshStandardMaterial({ color: 0x527840 });
-      for (let index = 0; index < 14; index++) {
-        const angle = index * 2.4;
-        const radius = Math.sqrt(index / 14) * .78;
-        const x = Math.cos(angle) * radius;
-        const z = Math.sin(angle) * radius * .66;
-        add(new SphereGeometry(.24, 10, 8), leaves, x, .27, z).scale.y = 1.15 + (index % 3) * .2;
-        add(new SphereGeometry(.1, 10, 8), blooms, x, .54 + (index % 3) * .045, z);
-      }
-      break;
-    }
-    case 'pendant':
-      add(new CylinderGeometry(.11, .11, .09), metal, 0, 1.8);
-      add(new CylinderGeometry(.014, .014, .94), metal, 0, 1.31);
-      add(new CylinderGeometry(.105, .17, .15), metal, 0, .82);
-      add(new SphereGeometry(.46, 32, 20), light, 0, .39);
-      break;
-    case 'parasol':
-      add(new CylinderGeometry(.24, .28, .14), stone);
-      add(new CylinderGeometry(.042, .059, 2.02), metal, 0, 1.04);
-      add(new CylinderGeometry(.055, 1.26, .42, 8), fabric, 0, 2.03);
-      add(new CylinderGeometry(1.26, 1.26, .045, 8), fabric, 0, 1.81);
-      add(new SphereGeometry(.069, 16, 12), metal, 0, 2.25);
-      break;
-    case 'sculpture':
-      add(new CylinderGeometry(.74, .85, .17, 40), stone);
-      for (const [tilt, turn] of [[.43, .15], [-.54, 1.12], [.79, 2.18]]) {
-        const ring = add(new TorusGeometry(.69, .055, 12, 64), metal, 0, .88);
-        ring.scale.y = 1.16;
-        ring.rotation.set(tilt, turn, -.3);
-      }
-      break;
-    case 'sign': {
-      add(new BoxGeometry(2.35, .39, .24), metal);
-      const canvas = document.createElement('canvas');
-      canvas.width = 768;
-      canvas.height = 128;
-      const context = canvas.getContext('2d')!;
-      const map = new CanvasTexture(canvas);
-      map.colorSpace = SRGBColorSpace;
-      updateSign = (bg: string, fg: string) => {
-        context.fillStyle = bg;
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.fillStyle = fg;
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.font = '600 56px system-ui';
-        context.fillText('GAIA 5D STUDIO', canvas.width / 2, canvas.height / 2);
-        map.needsUpdate = true;
-      };
-      updateSign('#735032', '#ffe8b6');
-      add(new PlaneGeometry(2.32, .37), new MeshBasicMaterial({ map }), 0, 0, .121);
-      break;
-    }
-  }
+  add(new BoxGeometry(.8, .8, .8), metal);
 
   function applyVariant(variant: ProductColorVariant) {
     metal.color.setHex(variant.metal);
-    stone.color.setHex(variant.stone);
-    light.color.setHex(variant.light);
-    light.emissive.setHex(variant.emissive);
-    fabric.color.setHex(variant.fabric);
-    blooms.color.setHex(variant.blooms);
-    updateSign?.(variant.signBg, variant.signFg);
   }
 
   return { group, materials, applyVariant };

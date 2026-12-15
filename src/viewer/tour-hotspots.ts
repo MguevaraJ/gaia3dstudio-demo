@@ -10,10 +10,16 @@ import type { PanoramaCameraState } from './panorama';
 import {
   createSphericalAnchor,
   projectAnchor,
+  unprojectScreenToSpherical,
   type OverlayMargins,
   type PanoramaWalkState,
   type WorldPoint3D,
 } from './spatial-overlays';
+
+export interface TourHotspotEditCallbacks {
+  onSelect: (sceneId: SceneId, linkIndex: number) => void;
+  onMove: (sceneId: SceneId, linkIndex: number, yawDeg: number, pitchDeg: number) => void;
+}
 
 export interface TourHotspotsOptions {
   container: HTMLElement;
@@ -26,6 +32,7 @@ export interface TourHotspotsOptions {
 }
 
 interface TourHotspotEntry {
+  linkIndex: number;
   button: HTMLButtonElement;
   plane: HTMLElement;
   anchor: WorldPoint3D;
@@ -50,6 +57,22 @@ export function createTourHotspotsController(options: TourHotspotsOptions) {
   const sceneById = new Map<SceneId, Scene>(scenes.map((scene) => [scene.id, scene]));
   const pools = new Map<SceneId, TourHotspotEntry[]>();
   let currentSceneId: SceneId | undefined;
+  let editMode = false;
+  let editCallbacks: TourHotspotEditCallbacks | undefined;
+  let selectedLinkIndex: number | null = null;
+
+  function applySelectedHighlight() {
+    if (!currentSceneId) return;
+    const entries = pools.get(currentSceneId);
+    if (!entries) return;
+    for (const entry of entries) {
+      if (editMode && selectedLinkIndex === entry.linkIndex) {
+        entry.button.dataset.editSelected = 'true';
+      } else {
+        delete entry.button.dataset.editSelected;
+      }
+    }
+  }
 
   function ensurePool(sceneId: SceneId): TourHotspotEntry[] {
     const existing = pools.get(sceneId);
@@ -61,7 +84,7 @@ export function createTourHotspotsController(options: TourHotspotsOptions) {
       return [];
     }
 
-    const entries = scene.links.map<TourHotspotEntry>((link) => {
+    const entries = scene.links.map<TourHotspotEntry>((link, linkIndex) => {
       const targetId = link.nodeId;
       const yawRad = parseAngleRad(link.position.yaw);
       const pitchRad = parseAngleRad(link.position.pitch);
@@ -75,6 +98,7 @@ export function createTourHotspotsController(options: TourHotspotsOptions) {
       arrow.hidden = true;
       arrow.dataset.targetNode = targetId;
       arrow.dataset.placement = placement;
+      arrow.dataset.linkIndex = String(linkIndex);
 
       const targetName = sceneById.get(targetId)?.name ?? targetId;
       const label = categoryLabel ? `Ir a ${categoryLabel} (${targetName})` : `Ir a ${targetName}`;
@@ -89,34 +113,121 @@ export function createTourHotspotsController(options: TourHotspotsOptions) {
         arrow.append(badge);
       }
 
+      const zoomWrap = document.createElement('span');
+      zoomWrap.className = 'tour-hotspot-zoom';
+      zoomWrap.setAttribute('aria-hidden', 'true');
+
       const plane = document.createElement('span');
       plane.className = 'tour-hotspot-plane';
-      plane.setAttribute('aria-hidden', 'true');
       plane.innerHTML =
-        '<span class="tour-hotspot-disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7" vector-effect="non-scaling-stroke"/></svg></span>';
-      arrow.append(plane);
+        '<span class="tour-hotspot-disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 15 7-7 7 7"/></svg></span>';
+      zoomWrap.append(plane);
+      arrow.append(zoomWrap);
 
-      const warmTarget = () => warmSceneOnIntent(targetId, panoramaPath(targetId), link.arrivalYaw, tileLevels);
-      arrow.addEventListener('pointerenter', warmTarget, { passive: true });
-      arrow.addEventListener('focus', warmTarget, { passive: true });
-      arrow.addEventListener('touchstart', (event) => {
-        warmTarget();
-        event.stopPropagation();
-      }, { passive: true });
-      arrow.addEventListener('mousedown', (event) => event.stopPropagation());
-      arrow.addEventListener('click', () => {
-        if (document.activeElement === arrow) container.focus({ preventScroll: true });
-        onHotspot(targetId);
-      });
-
-      container.append(arrow);
-      return {
+      const entry: TourHotspotEntry = {
+        linkIndex,
         button: arrow,
         plane,
         anchor,
         placement,
         margins: categoryLabel ? CATEGORY_MARGINS : DEFAULT_MARGINS,
       };
+
+      const warmTarget = () => {
+        if (!editMode) warmSceneOnIntent(targetId, panoramaPath(targetId), link.arrivalYaw, tileLevels);
+      };
+      arrow.addEventListener('pointerenter', warmTarget, { passive: true });
+      arrow.addEventListener('focus', warmTarget, { passive: true });
+
+      let dragPointerId: number | null = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let didDrag = false;
+      let suppressClick = false;
+      let lastYawDeg = (yawRad * 180) / Math.PI;
+      let lastPitchDeg = (pitchRad * 180) / Math.PI;
+
+      arrow.addEventListener('pointerdown', (event) => {
+        warmTarget();
+        event.stopPropagation();
+        if (!editMode) return;
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        event.preventDefault();
+        dragPointerId = event.pointerId;
+        dragStartX = event.clientX;
+        dragStartY = event.clientY;
+        didDrag = false;
+        arrow.setPointerCapture?.(event.pointerId);
+      });
+      arrow.addEventListener('pointermove', (event) => {
+        if (!editMode || dragPointerId !== event.pointerId) return;
+        const dx = event.clientX - dragStartX;
+        const dy = event.clientY - dragStartY;
+        if (!didDrag && Math.hypot(dx, dy) < 5) return;
+        if (!didDrag) {
+          didDrag = true;
+          arrow.dataset.editDragging = 'true';
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const rect = container.getBoundingClientRect();
+        const spherical = unprojectScreenToSpherical(
+          event.clientX - rect.left,
+          event.clientY - rect.top,
+          getCameraState(),
+        );
+        lastYawDeg = spherical.yawDeg;
+        lastPitchDeg = spherical.pitchDeg;
+        const nextYawRad = (spherical.yawDeg * Math.PI) / 180;
+        const nextPitchRad = (spherical.pitchDeg * Math.PI) / 180;
+        const nextPlacement = resolveHotspotPlacement(nextPitchRad);
+        entry.placement = nextPlacement;
+        entry.anchor = createSphericalAnchor(nextYawRad, nextPitchRad, nextPlacement === 'floor');
+        arrow.dataset.placement = nextPlacement;
+        if (nextPlacement !== 'floor') {
+          entry.plane.style.transform = '';
+        }
+        sync();
+      });
+      const finishDrag = (event: PointerEvent) => {
+        if (dragPointerId !== event.pointerId) return;
+        dragPointerId = null;
+        delete arrow.dataset.editDragging;
+        if (arrow.hasPointerCapture?.(event.pointerId)) {
+          arrow.releasePointerCapture(event.pointerId);
+        }
+        if (didDrag) {
+          didDrag = false;
+          suppressClick = true;
+          editCallbacks?.onMove(sceneId, entry.linkIndex, lastYawDeg, lastPitchDeg);
+        }
+      };
+      arrow.addEventListener('pointerup', finishDrag);
+      arrow.addEventListener('pointercancel', finishDrag);
+      arrow.addEventListener('touchstart', (event) => {
+        warmTarget();
+        event.stopPropagation();
+      }, { passive: true });
+      arrow.addEventListener('mousedown', (event) => event.stopPropagation());
+      arrow.addEventListener('click', (event) => {
+        if (suppressClick) {
+          suppressClick = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (editMode) {
+          event.preventDefault();
+          event.stopPropagation();
+          editCallbacks?.onSelect(sceneId, entry.linkIndex);
+          return;
+        }
+        if (document.activeElement === arrow) container.focus({ preventScroll: true });
+        onHotspot(targetId);
+      });
+
+      container.append(arrow);
+      return entry;
     });
 
     pools.set(sceneId, entries);
@@ -151,17 +262,48 @@ export function createTourHotspotsController(options: TourHotspotsOptions) {
     }
   }
 
+  function destroyPool(sceneId: SceneId) {
+    const existing = pools.get(sceneId);
+    if (!existing) return;
+    for (const entry of existing) {
+      entry.button.remove();
+    }
+    pools.delete(sceneId);
+  }
+
   return {
     activateScene(id: SceneId) {
       if (currentSceneId && currentSceneId !== id) {
         pools.get(currentSceneId)?.forEach(({ button }) => {
           button.hidden = true;
           button.style.opacity = '';
+          delete button.dataset.editSelected;
         });
       }
       currentSceneId = id;
       ensurePool(id);
+      applySelectedHighlight();
       sync();
+    },
+    refreshScene(id?: SceneId) {
+      const targetId = id ?? currentSceneId;
+      if (!targetId) return;
+      destroyPool(targetId);
+      if (targetId === currentSceneId) {
+        ensurePool(targetId);
+        applySelectedHighlight();
+        sync();
+      }
+    },
+    setEditMode(enabled: boolean, callbacks?: TourHotspotEditCallbacks) {
+      editMode = enabled;
+      editCallbacks = enabled ? callbacks : undefined;
+      if (!enabled) selectedLinkIndex = null;
+      applySelectedHighlight();
+    },
+    setSelectedIndex(index: number | null) {
+      selectedLinkIndex = index;
+      applySelectedHighlight();
     },
     sync,
   };

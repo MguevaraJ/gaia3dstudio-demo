@@ -1,0 +1,253 @@
+/* Transición óptica inmersiva (Portal Binocular + Giroscopio Espacial) al entrar y salir de Modo VR */
+
+.vr-portal-transition {
+  --vr-p-bg: rgba(7, 22, 19, 0.96);
+  --vr-p-vignette: #030d0b;
+  --vr-p-primary: #96f2e8;
+  --vr-p-secondary: #e5b869;
+  --vr-p-glow: rgba(150, 242, 232, 0.44);
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.vr-portal-transition[hidden] {
+  display: none;
+}
+
+#tour[data-experience="universal"] .vr-portal-transition {
+  --vr-p-bg: rgba(4, 12, 36, 0.97);
+  --vr-p-vignette: #020617;
+  --vr-p-primary: #67d8ff;
+  --vr-p-secondary: #ff5c4e;
+  --vr-p-glow: rgba(90, 212, 255, 0.5);
+}
+
+/* Repliegue limpio del HUD durante el cruce óptico sin deformar ni escalar #viewer */
+#tour[data-vr-transition="entering"] :is(.frame, .gaia-float),
+#tour[data-vr-transition="exiting"] :is(.frame, .gaia-float) {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 420ms ease,
+    transform 480ms cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+#tour[data-vr-transition="exiting-settle"] :is(.frame, .gaia-float) {
+  animation: vr-hud-return 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Atmósfera de fondo y destello prismático central */
+.vr-portal-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, var(--vr-p-glow) 0%, transparent 46%),
+    radial-gradient(circle at 50% 50%, var(--vr-p-bg) 28%, var(--vr-p-vignette) 100%);
+}
+
+/* Silueta binocular de visor VR vista desde el interior de las lentes */
+.vr-portal-visor {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.vr-portal-visor-mask {
+  fill: var(--vr-p-vignette);
+  fill-opacity: 0.94;
+}
+
+.vr-portal-visor-rim {
+  fill: none;
+  stroke: var(--vr-p-primary);
+  stroke-width: 2.4;
+  stroke-opacity: 0.58;
+}
+
+.vr-portal-visor-accent {
+  fill: none;
+  stroke: var(--vr-p-secondary);
+  stroke-width: 1.5;
+  stroke-opacity: 0.42;
+  stroke-dasharray: 22 14;
+}
+
+/* Núcleo central: anillos de calibración giroscópica + emblema VR */
+.vr-portal-core {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.vr-portal-emblem {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+}
+
+.vr-portal-halo {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--vr-p-glow) 0%, transparent 72%);
+  filter: blur(6px);
+}
+
+.vr-portal-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.vr-portal-ring--outer {
+  inset: 2px;
+  border-top-color: var(--vr-p-primary);
+  border-right-color: color-mix(in srgb, var(--vr-p-primary) 34%, transparent);
+  box-shadow: 0 0 22px var(--vr-p-glow);
+  animation: vr-portal-spin 1.35s linear infinite;
+}
+
+.vr-portal-ring--inner {
+  inset: 14px;
+  border-bottom-color: var(--vr-p-secondary);
+  border-left-color: color-mix(in srgb, var(--vr-p-secondary) 34%, transparent);
+  animation: vr-portal-spin-rev 1.7s linear infinite;
+}
+
+.vr-portal-goggles {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 14px var(--vr-p-primary));
+}
+
+.vr-portal-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.vr-portal-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 760;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vr-p-primary);
+}
+
+.vr-portal-title {
+  font-size: clamp(1.12rem, 2.1vw, 1.46rem);
+  font-weight: 780;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+}
+
+/* Fases de animación de Entrada y Salida */
+.vr-portal-transition[data-phase="enter-in"] {
+  animation: vr-portal-fade-in 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="enter-in"] .vr-portal-visor {
+  animation: vr-visor-don 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="enter-in"] .vr-portal-core {
+  animation: vr-core-pop-in 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vr-portal-transition[data-phase="enter-hold"] {
+  opacity: 1;
+}
+.vr-portal-transition[data-phase="enter-hold"] .vr-portal-visor {
+  transform: scale(1.03);
+  opacity: 1;
+  animation: vr-visor-breathe 560ms ease-in-out infinite alternate;
+}
+.vr-portal-transition[data-phase="enter-hold"] .vr-portal-core {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.vr-portal-transition[data-phase="enter-out"] {
+  animation: vr-portal-fade-out 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="enter-out"] .vr-portal-visor {
+  animation: vr-visor-dive-through 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="enter-out"] .vr-portal-core {
+  animation: vr-core-dive-out 560ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+}
+
+.vr-portal-transition[data-phase="exit-in"] {
+  animation: vr-portal-fade-in 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="exit-in"] .vr-portal-visor {
+  animation: vr-visor-retract-in 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="exit-in"] .vr-portal-core {
+  animation: vr-core-pop-in 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vr-portal-transition[data-phase="exit-hold"] {
+  opacity: 1;
+}
+.vr-portal-transition[data-phase="exit-hold"] .vr-portal-visor {
+  transform: scale(1.02);
+  opacity: 1;
+}
+.vr-portal-transition[data-phase="exit-hold"] .vr-portal-core {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.vr-portal-transition[data-phase="exit-out"] {
+  animation: vr-portal-fade-out 660ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="exit-out"] .vr-portal-visor {
+  animation: vr-visor-doff 660ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.vr-portal-transition[data-phase="exit-out"] .vr-portal-core {
+  animation: vr-core-settle-out 520ms ease forwards;
+}
+
+@keyframes vr-portal-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vr-portal-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes vr-visor-don { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1.03); opacity: 1; } }
+@keyframes vr-visor-breathe { from { transform: scale(1.03); } to { transform: scale(1.06); } }
+@keyframes vr-visor-dive-through { from { transform: scale(1.05); opacity: 1; } to { transform: scale(1.68); opacity: 0; } }
+@keyframes vr-visor-retract-in { from { transform: scale(1.52); opacity: 0; } to { transform: scale(1.02); opacity: 1; } }
+@keyframes vr-visor-doff { from { transform: scale(1.02); opacity: 1; } to { transform: scale(0.86); opacity: 0; } }
+@keyframes vr-core-pop-in { from { transform: scale(0.84); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes vr-core-dive-out { from { transform: scale(1); opacity: 1; } to { transform: scale(1.26); opacity: 0; } }
+@keyframes vr-core-settle-out { from { transform: scale(1); opacity: 1; } to { transform: scale(0.9); opacity: 0; } }
+@keyframes vr-hud-return { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes vr-portal-spin { to { transform: rotate(360deg); } }
+@keyframes vr-portal-spin-rev { to { transform: rotate(-360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vr-portal-visor,
+  .vr-portal-core,
+  .vr-portal-ring {
+    animation: none !important;
+    transform: none !important;
+  }
+}

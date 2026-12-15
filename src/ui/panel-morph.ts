@@ -5,6 +5,8 @@ export interface PanelMorphOptions {
   dockElement: HTMLElement;
   isMotionReduced: () => boolean;
   onMoveFloat?: (centerX: number, centerY: number) => void;
+  maxPanelWidth?: number;
+  idealPanelHeight?: number;
 }
 
 export interface PanelOpenRequest {
@@ -44,6 +46,8 @@ export function createPanelMorphController({
   dockElement,
   isMotionReduced,
   onMoveFloat,
+  maxPanelWidth = MAX_PANEL_W,
+  idealPanelHeight = IDEAL_PANEL_H,
 }: PanelMorphOptions): PanelMorphController {
   let activeAnim: Animation | undefined;
   let lastTrigger: HTMLElement = orbitTrigger;
@@ -70,12 +74,12 @@ export function createPanelMorphController({
     const dockLeftOff = dockRect.left - curFloatX;
     const dockW = dockRect.width || orbitW;
 
-    const panelW = Math.min(MAX_PANEL_W, vw - hudX * 2);
+    const panelW = Math.min(maxPanelWidth, vw - hudX * 2);
     const maxStackedH = vh - topPad - bottomPad - orbitH - gap;
     const canSideBySide = vw >= panelW + orbitW + gap + hudX * 2;
 
     if (maxStackedH < MIN_STACKED_FULL_H && canSideBySide) {
-      const availH = Math.max(220, Math.min(IDEAL_PANEL_H, vh - topPad - bottomPad));
+      const availH = Math.max(220, Math.min(idealPanelHeight, vh - topPad - bottomPad));
       const originY = Math.max(topPad, Math.round((vh - availH) * 0.5));
       const floatOnRight = curFloatX >= vw * 0.5;
       const targetOrbitLeft = floatOnRight
@@ -103,7 +107,7 @@ export function createPanelMorphController({
       };
     }
 
-    const fullH = Math.max(220, Math.min(IDEAL_PANEL_H, maxStackedH));
+    const fullH = Math.max(220, Math.min(idealPanelHeight, maxStackedH));
     const minBelow = topPad;
     const maxBelow = Math.max(minBelow, vh - bottomPad - fullH - gap - orbitH);
     const candBelow = Math.min(maxBelow, Math.max(minBelow, orbitRect.top));

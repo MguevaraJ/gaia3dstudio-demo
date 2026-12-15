@@ -20,18 +20,32 @@
   pointer-events: none;
 }
 
-.experience-menu[data-portal^="universal"] {
+.experience-menu[data-portal^="universal"],
+.experience-menu[data-portal^="gaia"] {
   overflow: hidden;
   pointer-events: none;
+}
+
+.experience-menu[data-portal^="universal"] {
   background:
     radial-gradient(circle at 50% 46%, rgba(45, 118, 255, 0.34), rgba(10, 25, 68, 0.94) 54%, #050d26 100%);
+}
+
+.experience-menu[data-portal^="gaia"] {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(123, 236, 224, 0.28), rgba(10, 27, 23, 0.94) 54%, #06100d 100%);
 }
 
 .experience-menu[data-portal^="universal"] .exp-menu-backdrop {
   background: radial-gradient(circle at 50% 50%, rgba(86, 208, 255, 0.14), rgba(4, 10, 28, 0.92) 70%);
 }
 
-.experience-menu[data-portal^="universal"] .exp-menu-content {
+.experience-menu[data-portal^="gaia"] .exp-menu-backdrop {
+  background: radial-gradient(circle at 50% 50%, rgba(123, 236, 224, 0.14), rgba(6, 16, 13, 0.92) 70%);
+}
+
+.experience-menu[data-portal^="universal"] .exp-menu-content,
+.experience-menu[data-portal^="gaia"] .exp-menu-content {
   opacity: 0;
   transform: scale(0.92) translateY(10px);
   filter: blur(6px);
@@ -41,7 +55,8 @@
     filter 0.36s ease;
 }
 
-.experience-menu[data-portal="universal-reveal"] {
+.experience-menu[data-portal="universal-reveal"],
+.experience-menu[data-portal="gaia-reveal"] {
   opacity: 0;
   transition: opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -223,6 +238,7 @@
   transform: translateX(3px);
 }
 
+.exp-gaia-portal:not([hidden]),
 .exp-uni-portal:not([hidden]) {
   position: fixed;
   inset: 0;
@@ -236,6 +252,7 @@
   animation: exp-uni-portal-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.experience-menu[data-portal="gaia-reveal"] .exp-gaia-portal,
 .experience-menu[data-portal="universal-reveal"] .exp-uni-portal {
   transform: scale(1.42);
   filter: brightness(1.35) blur(3px);
@@ -246,12 +263,100 @@
     opacity 0.5s ease;
 }
 
+.exp-gaia-portal-stage,
 .exp-uni-portal-stage {
   position: relative;
   display: grid;
   place-items: center;
   width: 148px;
   height: 148px;
+}
+
+.exp-gaia-glow {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(123, 236, 224, 0.4) 0%, rgba(226, 184, 116, 0.2) 52%, transparent 74%);
+  filter: blur(8px);
+  animation: exp-uni-pulse 1.6s ease-in-out infinite alternate;
+}
+
+.exp-gaia-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.exp-gaia-ring--aqua {
+  border-top-color: #7bece0;
+  border-right-color: rgba(123, 236, 224, 0.34);
+  box-shadow: 0 0 22px rgba(123, 236, 224, 0.36);
+  animation: exp-uni-spin 1.45s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.exp-gaia-ring--gold {
+  inset: 15px;
+  border-bottom-color: #e2b874;
+  border-left-color: rgba(226, 184, 116, 0.34);
+  box-shadow: 0 0 18px rgba(226, 184, 116, 0.28);
+  animation: exp-uni-spin-rev 1.85s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.exp-gaia-emblem {
+  position: relative;
+  z-index: 1;
+  width: 74px;
+  height: 74px;
+  filter: drop-shadow(0 6px 18px rgba(6, 18, 15, 0.72)) drop-shadow(0 0 20px rgba(123, 236, 224, 0.54));
+  animation: exp-gaia-heart-in 0.62s cubic-bezier(0.22, 1.2, 0.36, 1) 0.08s both;
+}
+
+.exp-gaia-portal-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  animation: exp-uni-copy-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.exp-gaia-portal-brand {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fffdfa;
+  text-shadow: 0 0 24px rgba(123, 236, 224, 0.48);
+}
+
+.exp-gaia-portal-sub {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #e2b874;
+}
+
+.exp-gaia-portal-bar {
+  position: relative;
+  width: 148px;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: rgba(123, 236, 224, 0.18);
+  overflow: hidden;
+}
+
+.exp-gaia-portal-bar > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7bece0, #fffdfa, #e2b874);
+  animation: exp-uni-bar-sweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes exp-gaia-heart-in {
+  from { opacity: 0; transform: scale(0.76); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .exp-uni-glow {

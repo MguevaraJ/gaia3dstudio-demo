@@ -37,7 +37,7 @@ export function syncExperienceAgentDom(experience: ExperienceConfig, dom: AgentD
     ? `<img class="uni-brand-logo" src="${universalLogoUrl}" alt="${experience.name} Centro de Idiomas">`
     : `<span class="brand-icon" aria-hidden="true">${experience.brandText.charAt(0)}</span> ${experience.brandText} <small>${experience.brandSubtext}</small>`;
   dom.brandEl.setAttribute('aria-label', experience.name);
-  dom.locationHud.hidden = !isUni;
+  dom.locationHud.hidden = false;
 
   dom.avatarHeart.toggleAttribute('hidden', isUni);
   dom.avatarUni.toggleAttribute('hidden', !isUni);

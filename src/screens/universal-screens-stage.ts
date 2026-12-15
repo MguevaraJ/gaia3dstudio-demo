@@ -14,6 +14,7 @@ import {
   type Object3D,
 } from 'three';
 import type { KioskPanoramaPort } from '../checkout/kiosk-stage';
+import type { PanoramaCameraState } from '../viewer/panorama';
 import type { SceneId } from '../tour/manifest';
 import {
   UNIVERSAL_SCREENS_BY_SCENE,
@@ -22,6 +23,7 @@ import {
 import {
   createUniversalPosterTextureSampler,
 } from './universal-poster-sampler';
+import { getVrPointerSlopPx } from '../vr/vr-capabilities';
 import {
   createUniversalScreenInstance,
   loadUniversalScreenPrototype,
@@ -32,7 +34,7 @@ import {
 export interface UniversalScreensStageOptions {
   viewerContainer: HTMLElement;
   tourRoot: HTMLElement;
-  panorama: KioskPanoramaPort;
+  panorama: KioskPanoramaPort & { requestRender?: () => void };
   onFocusChange?: (focused: boolean, screen: UniversalScreenConfig | null) => void;
   onNavigateToClosestScene?: (screen: UniversalScreenConfig) => void;
   onPlaybackChange?: (playing: boolean) => void;
@@ -204,6 +206,9 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
   let activeEntries: ScreenEntry[] = [];
   let focusedEntry: ScreenEntry | null = null;
   let hoveredEntry: ScreenEntry | null = null;
+  let isTransitioning = false;
+  let awaitingSceneFirstRender = false;
+  let syncedCamState: PanoramaCameraState | null = null;
   let approachFrame = 0;
   let lastW = 0;
   let lastH = 0;
@@ -341,9 +346,15 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
 
   const focusedModelPos = new Vector3();
 
-  function renderFrame() {
-    if (!activeEntries.length || stage.hidden || tourRoot.dataset.hideKiosk === 'true') return;
-    const { yaw, pitch, vFovDeg, width, height } = panorama.getCameraState();
+  function renderFrame(fromPanoramaRender = false) {
+    if (fromPanoramaRender) {
+      syncedCamState = { ...panorama.getCameraState() };
+      awaitingSceneFirstRender = false;
+    }
+    if (!activeEntries.length || stage.hidden || tourRoot.dataset.hideKiosk === 'true' || awaitingSceneFirstRender) {
+      return;
+    }
+    const { yaw, pitch, vFovDeg, width, height } = syncedCamState ?? panorama.getCameraState();
     if (!width || !height) return;
 
     if (width !== lastW || height !== lastH) {
@@ -360,7 +371,7 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
 
     for (const entry of activeEntries) {
       if (!entry.model) continue;
-      if (entry.progress > 0.0005) {
+      if (!isTransitioning && entry.progress > 0.0005) {
         focusedModelPos.copy(entry.unitRay).multiplyScalar(targetDist);
 
         entry.model.group.position.lerpVectors(entry.origin, focusedModelPos, entry.progress);
@@ -535,7 +546,7 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
   }
 
   viewerContainer.addEventListener('pointerdown', (event) => {
-    if (!activeEntries.length || stage.hidden || tourRoot.dataset.hideKiosk === 'true') return;
+    if (isTransitioning || !activeEntries.length || stage.hidden || tourRoot.dataset.hideKiosk === 'true') return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const target = event.target as Element | null;
     if (target?.closest(UI_IGNORE_SELECTOR)) return;
@@ -573,7 +584,10 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
   viewerContainer.addEventListener('pointerup', (event) => {
     if (downId === null || event.pointerId !== downId) return;
     const entry = downEntry;
-    const slop = event.pointerType === 'touch' ? TOUCH_SLOP_PX : MOUSE_SLOP_PX;
+    const slop = getVrPointerSlopPx(
+      event.pointerType === 'touch' ? TOUCH_SLOP_PX : MOUSE_SLOP_PX,
+      tourRoot,
+    );
     const moved = Math.hypot(event.clientX - downX, event.clientY - downY);
     downId = null;
     downEntry = null;
@@ -595,6 +609,7 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
   viewerContainer.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     if (
+      isTransitioning ||
       event.buttons !== 0 ||
       !activeEntries.length ||
       stage.hidden ||
@@ -648,10 +663,11 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
     }
   }, { signal });
 
-  const offRender = panorama.onRender(renderFrame);
+  const offRender = panorama.onRender(() => renderFrame(true));
 
   return {
     setScene(id: SceneId) {
+      const changed = activeScene !== id;
       activeScene = id;
       activeEntries = entriesByScene.get(id) ?? [];
       for (const entry of entriesById.values()) {
@@ -668,17 +684,28 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
         void exitFocus(false);
       }
       if (!visible) {
+        awaitingSceneFirstRender = false;
         window.cancelAnimationFrame(approachFrame);
         approachFrame = 0;
         hoveredEntry = null;
         setHoverCursor(false);
         for (const entry of activeEntries) resetEntryPose(entry);
+        glRenderer.clear();
       } else {
         posterSampler.prioritizeTopics(activeEntries.map((entry) => entry.config.topic.key));
-        renderFrame();
+        if (changed && isTransitioning) {
+          // Wait for PSV's first render of the incoming node so screens draw with the exact arrival camera
+          awaitingSceneFirstRender = true;
+          glRenderer.clear();
+          panorama.requestRender?.();
+        } else {
+          awaitingSceneFirstRender = false;
+          renderFrame();
+        }
       }
     },
     setTransitioning(transitioning: boolean) {
+      isTransitioning = transitioning;
       if (transitioning) {
         window.cancelAnimationFrame(approachFrame);
         approachFrame = 0;
@@ -697,8 +724,11 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
           hud.hidden = true;
           onFocusChange?.(false, null);
         }
+        panorama.requestRender?.();
+      } else {
+        awaitingSceneFirstRender = false;
+        renderFrame();
       }
-      renderFrame();
     },
     setMasterVolume(volume: number, muted: boolean) {
       masterVolume = Math.max(0, Math.min(1, volume));
@@ -710,6 +740,7 @@ export function createUniversalScreensStage(options: UniversalScreensStageOption
     isFocused: () => focusedEntry !== null,
     dispose() {
       disposed = true;
+      delete tourRoot.dataset.screenFocused;
       setHoverCursor(false);
       listenerAbort.abort();
       window.cancelAnimationFrame(approachFrame);

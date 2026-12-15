@@ -9,12 +9,18 @@
     "preview": "vite preview",
     "panoramas:list": "python3 scripts/import-universal-panoramas.py --list",
     "panoramas:sync": "python3 scripts/import-universal-panoramas.py",
-    "panoramas:update": "python3 scripts/import-universal-panoramas.py --set"
+    "panoramas:update": "python3 scripts/import-universal-panoramas.py --set",
+    "panoramas:gaia": "python3 scripts/import-gaia-panoramas.py",
+    "voices:coffee": "node scripts/generate-coffee-voices.mjs",
+    "deploy": "bash scripts/deploy-hostinger.sh",
+    "deploy:code": "bash scripts/deploy-hostinger.sh --code-only",
+    "deploy:dry": "bash scripts/deploy-hostinger.sh --dry-run"
   },
   "dependencies": {
     "@photo-sphere-viewer/core": "5.15.1",
     "@photo-sphere-viewer/equirectangular-tiles-adapter": "5.15.1",
     "@photo-sphere-viewer/virtual-tour-plugin": "5.15.1",
+    "lowdb": "^7.0.1",
     "three": "0.185.1"
   },
   "devDependencies": {

@@ -112,6 +112,39 @@ export function projectAnchor(
   return { visible: true, x, y, depth, relYaw, relPitch, distanceScale, opacity };
 }
 
+export function unprojectScreenToSpherical(
+  screenX: number,
+  screenY: number,
+  cam: PanoramaCameraState,
+): { yawDeg: number; pitchDeg: number } {
+  const width = Math.max(1, cam.width);
+  const height = Math.max(1, cam.height);
+  const vFovRad = (Math.max(20, Math.min(120, cam.vFovDeg || 65)) * Math.PI) / 180;
+  const fovPx = (height * 0.5) / Math.tan(vFovRad * 0.5);
+
+  const x1 = (screenX - width * 0.5) / fovPx;
+  const yCam = (height * 0.5 - screenY) / fovPx;
+  const zCam = -1;
+
+  const cp = Math.cos(cam.pitch);
+  const sp = Math.sin(cam.pitch);
+  const dy = cp * yCam - sp * zCam;
+  const z1 = sp * yCam + cp * zCam;
+
+  const cy = Math.cos(cam.yaw);
+  const sy = Math.sin(cam.yaw);
+  const dx = x1 * cy - z1 * sy;
+  const dz = x1 * sy + z1 * cy;
+
+  const yawRad = Math.atan2(dx, -dz);
+  const pitchRad = Math.atan2(dy, Math.max(1e-5, Math.hypot(dx, dz)));
+  const radToDeg = 180 / Math.PI;
+  return {
+    yawDeg: Math.round(yawRad * radToDeg * 100) / 100,
+    pitchDeg: Math.round(Math.max(-85, Math.min(85, pitchRad * radToDeg)) * 100) / 100,
+  };
+}
+
 export function applyWalkClearance(
   walk: PanoramaWalkState,
   anchorX: number,

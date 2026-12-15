@@ -11,7 +11,7 @@
   z-index: 14;
 }
 
-#tour[data-screen-focused="true"] :is(.product-hotspot, .point-hotspot, .tour-hotspot, .presenter-stage) {
+#tour[data-screen-focused="true"] :is(.product-hotspot, .point-hotspot, .tour-hotspot, .presenter-stage, .viewer-route-guide, .viewer-route-hud) {
   opacity: 0;
   pointer-events: none;
   transition: opacity 220ms ease;
@@ -107,9 +107,12 @@
 .universal-screen-hud-btn--close {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
-  padding: 4px 4px 4px 2px;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: #9ce6ff;
   cursor: pointer;

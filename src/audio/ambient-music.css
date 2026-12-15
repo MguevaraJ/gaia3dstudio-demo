@@ -25,13 +25,21 @@
   box-shadow: none;
 }
 
+.gaia-caption-row > #gaia-button {
+  min-height: 25px;
+  padding: 3.5px 10px;
+  gap: .36em;
+  border-radius: 999px;
+  font-size: .72rem;
+  line-height: 1.15;
+  transition: background-color 170ms ease, color 170ms ease;
+}
+
 .gaia-caption-row:has(.gaia-volume-control:not([hidden])) > #gaia-button {
   min-height: 23px;
   padding: 2.5px 7px 2.5px 8px;
   gap: .34em;
-  border-radius: 999px;
   font-size: .7rem;
-  transition: background-color 170ms ease, color 170ms ease;
 }
 
 .gaia-caption-row:has(.gaia-volume-control:not([hidden])) > #gaia-button:is(:hover, :focus-visible) {
@@ -54,6 +62,7 @@
   place-items: center;
   width: 23px;
   height: 23px;
+  min-height: 23px;
   padding: 0;
   border: 1px solid rgba(194, 242, 239, 0.3);
   border-radius: 50%;
@@ -69,12 +78,59 @@
     box-shadow 200ms ease;
 }
 
+.gaia-audio-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px -6px -6px -1px;
+}
+
+@media (max-width: 640px) {
+  .gaia-caption-row {
+    max-width: calc(100dvw - 24px);
+  }
+  .gaia-caption-row > #gaia-button {
+    min-height: 24px;
+    padding: 3px 9px;
+    font-size: .69rem;
+  }
+  .gaia-caption-row:has(.gaia-volume-control:not([hidden])) {
+    padding: 2px 2.5px;
+    gap: 2px;
+  }
+  .gaia-caption-row:has(.gaia-volume-control:not([hidden])) > #gaia-button {
+    min-height: 22px;
+    padding: 2.5px 6.5px 2.5px 7.5px;
+    gap: .3em;
+    font-size: .68rem;
+  }
+  .gaia-audio-btn {
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .gaia-caption-row > #gaia-button,
+  .gaia-caption-row:has(.gaia-volume-control:not([hidden])) > #gaia-button {
+    min-height: 21px;
+    padding: 2px 6.5px 2px 7.5px;
+    font-size: .66rem;
+  }
+  .gaia-audio-btn {
+    width: 21px;
+    height: 21px;
+    min-height: 21px;
+  }
+}
+
 .gaia-audio-btn svg {
   width: 12px;
   height: 12px;
 }
 
-.gaia-audio-mute-x {
+.gaia-audio-mute-x,
+.gaia-audio-stop-icon {
   display: none;
 }
 
@@ -93,6 +149,27 @@
 }
 
 [data-muted="true"] .gaia-audio-mute-x {
+  display: inline;
+}
+
+.gaia-audio-btn[data-stop="true"] {
+  color: #ffffff;
+  border-color: rgba(255, 118, 106, 0.85);
+  background: linear-gradient(145deg, #e53935, #c62828);
+  box-shadow: 0 0 12px rgba(229, 57, 53, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.gaia-audio-btn[data-stop="true"]:is(:hover, :focus-visible) {
+  border-color: #ffd0cc;
+  background: linear-gradient(145deg, #ff4b47, #d32f2f);
+  box-shadow: 0 0 16px rgba(255, 82, 82, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+[data-stop="true"] :is(.gaia-audio-speaker, .gaia-audio-waves, .gaia-audio-mute-x) {
+  display: none;
+}
+
+[data-stop="true"] .gaia-audio-stop-icon {
   display: inline;
 }
 

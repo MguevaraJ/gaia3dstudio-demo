@@ -1,0 +1,1039 @@
+/* Marcadores 360° interactivos de estación */
+.point-hotspot[data-kind="experience"] {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.point-hotspot[data-kind="experience"] .point-hotspot-exp-ring {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  background: linear-gradient(145deg, #253d34e6, #14241ef0);
+  border: 1.5px solid #ffe2b6d9;
+  box-shadow: 0 0 14px #c2f2ef55, 0 4px 14px #0b141180;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.point-hotspot[data-kind="experience"] .point-hotspot-exp-ring::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid #c2f2ef88;
+  animation: point-exp-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.point-hotspot[data-kind="experience"] .point-hotspot-exp-ring svg {
+  width: 17px;
+  height: 17px;
+}
+
+.point-hotspot[data-kind="experience"]:hover .point-hotspot-exp-ring,
+.point-hotspot[data-kind="experience"]:focus-visible .point-hotspot-exp-ring {
+  transform: scale(1.16);
+  border-color: var(--aqua);
+  box-shadow: 0 0 18px #c2f2ef99, 0 6px 18px #0b141199;
+}
+
+.point-hotspot[data-kind="experience"] .point-hotspot-tip {
+  bottom: calc(100% + 10px);
+  opacity: 1;
+  transform: translate(-50%, 0);
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(125deg, #1b2f28eb, #12211cf0);
+  border: 1px solid #ffe9c2a6;
+  color: var(--ink);
+  font-size: .78rem;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px #0c141170;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+#tour[data-point-experience-open="true"] .point-hotspot[data-kind="experience"] .point-hotspot-tip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes point-exp-pulse {
+  0% { transform: scale(1); opacity: .85; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* Panel emergente desde Gaia (popover anclado con panel-morph) */
+.point-exp-panel {
+  --gaia-right-edge: calc(100dvw - var(--hud-right, 24px));
+  --gaia-panel-left: clamp(var(--hud-left, 16px), var(--gaia-origin-x, 24px), calc(var(--gaia-right-edge) - 300px));
+  --gaia-panel-avail-h: calc(100dvh - var(--gaia-origin-y, 96px) - var(--panel-bottom, 16px));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  top: var(--gaia-origin-y, 96px);
+  left: var(--gaia-panel-left);
+  width: min(520px, calc(var(--gaia-right-edge) - var(--gaia-panel-left)));
+  height: min(720px, var(--gaia-panel-avail-h));
+  max-height: var(--gaia-panel-avail-h);
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: var(--border);
+  background: linear-gradient(140deg, #1d312af5, #0f1f1af2 78%, #182b24eb);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 42px #09110eb5;
+  color: var(--ink);
+  overflow: hidden;
+  transform-origin: top left;
+  backface-visibility: hidden;
+}
+
+.point-exp-panel:not(:popover-open) {
+  display: none;
+}
+
+.point-exp-panel[data-placement="above"] {
+  --gaia-panel-avail-h: calc(var(--gaia-origin-y, 500px) - max(14px, env(safe-area-inset-top)));
+  top: auto;
+  bottom: calc(100dvh - var(--gaia-origin-y, 500px));
+}
+
+/* Acciones de ventana arriba a la derecha (ampliar + cerrar) */
+.point-exp-window-actions {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.point-exp-icon-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: background .2s ease, color .2s ease;
+}
+
+.point-exp-icon-btn:hover {
+  background: #ffe2b61f;
+  color: var(--gold);
+}
+
+.point-exp-expand-btn svg,
+.point-exp-audio-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.point-exp-audio-btn[data-state="playing"],
+.point-exp-audio-btn[data-state="loading"] {
+  color: var(--aqua);
+  background: #c2f2ef1f;
+  animation: point-exp-audio-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes point-exp-audio-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #c2f2ef44; }
+  50% { box-shadow: 0 0 0 5px #c2f2ef00; }
+}
+
+.point-exp-close {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.point-exp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px 22px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.point-exp-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  padding-right: 126px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #ffe9c21f;
+  flex: none;
+}
+
+.point-exp-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid #ffe2b652;
+  color: var(--gold);
+}
+
+.point-exp-icon svg { width: 16px; height: 16px; }
+
+.point-exp-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.point-exp-visited {
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  color: #ffe2b6a8;
+  margin-left: auto;
+}
+
+.point-exp-title {
+  margin: 0 0 6px;
+  padding-right: 12px;
+  font-size: clamp(22px, 2.1vw, 30px);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  color: var(--ink);
+  flex: none;
+}
+
+.point-exp-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.point-exp-lab {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* LabFrame compartido (Etapas 2–7) */
+.point-exp-lab-grid {
+  flex: 1;
+  min-height: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Área visual SIN borde ni caja: se adapta al espacio restante sin desbordar */
+.point-exp-exhibit,
+.point-exp-specimen {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 140px;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 6px 0;
+  background: radial-gradient(closest-side, #c2f2ef24, transparent);
+}
+
+.point-exp-specimen {
+  margin: 4px 0;
+  background: radial-gradient(closest-side, #ffe2b629, transparent);
+}
+
+.point-exp-visual-slot,
+.point-exp-intro-wrap,
+.point-exp-evo-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Crossfade de láminas sin recorte y con plus-lighter */
+.point-exp-plates {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.point-exp-plate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+  transition: opacity .64s ease-in-out;
+  pointer-events: none;
+}
+
+.point-exp-lab-grid.is-preparacion .point-exp-plate {
+  transition-duration: .95s;
+}
+
+.point-exp-lab-grid.is-preparacion .point-exp-plate[data-step-id="filtro"] img {
+  width: auto;
+  height: auto;
+  transform: translateX(6.8%);
+}
+
+.point-exp-plate.is-shown {
+  opacity: 1;
+}
+
+.point-exp-plate img,
+.point-exp-plate svg,
+.point-exp-machine {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.point-exp-machine {
+  position: absolute;
+  inset: 0;
+  animation: point-exp-reveal .5s ease-out;
+}
+
+@keyframes point-exp-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Bloque de lectura e instrucciones */
+.point-exp-instructions {
+  flex: none;
+  min-width: 0;
+  text-align: center;
+}
+
+.point-exp-kicker {
+  display: block;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.point-exp-reading {
+  text-align: center;
+}
+
+.point-exp-step-title {
+  margin: 4px 0;
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.08;
+  color: var(--gold);
+}
+
+.point-exp-step-caption {
+  --caption-lh: 1.36;
+  margin: 0;
+  height: calc(var(--caption-lh) * 3em);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  text-wrap: balance;
+  font-size: 13.5px;
+  line-height: var(--caption-lh);
+  color: #fff5e2;
+}
+
+/* Etapas 1–4: Stepper de pasos discretos con flechas y línea de progreso */
+.point-exp-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 390px;
+  margin: 12px auto 2px;
+}
+
+.point-exp-stepper[hidden] {
+  display: none;
+}
+
+.point-exp-stepper-arrow {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffe2b64a;
+  background: transparent;
+  color: var(--gold);
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background .18s ease, border-color .18s ease, opacity .18s ease;
+}
+
+.point-exp-stepper-arrow:hover:not(:disabled) {
+  background: #ffe2b61f;
+  border-color: var(--gold);
+}
+
+.point-exp-stepper-arrow.is-finish {
+  border-color: transparent;
+  background: linear-gradient(110deg, #ffebb4, #deb96d);
+  color: #16261d;
+  font-weight: 700;
+  box-shadow: 0 4px 18px #030d0626, 0 0 0 3px #ffe2b62e;
+}
+
+.point-exp-stepper-arrow.is-finish:hover {
+  background: linear-gradient(110deg, #ffebb4, #deb96d);
+  border-color: transparent;
+  filter: brightness(1.08);
+  transform: scale(1.06);
+}
+
+.point-exp-stepper-arrow:disabled {
+  opacity: .3;
+  cursor: default;
+}
+
+.point-exp-stepper-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.point-exp-stepper-track::before,
+.point-exp-stepper-track::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.point-exp-stepper-track::before {
+  background: #ffffff30;
+}
+
+.point-exp-stepper-track::after {
+  background: linear-gradient(90deg, #9ad6d1, var(--gold));
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(var(--step-ratio, 0));
+  transition: transform .26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.point-exp-stepper.is-ripeness .point-exp-stepper-track::after {
+  background: linear-gradient(90deg, #789548, #a9d157, #f6ad36, #ce3832);
+}
+
+.point-exp-stepper-track li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+
+.point-exp-stepper-node {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff3b;
+  background: #142620;
+  color: #d9d8bb;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.point-exp-stepper-node:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.point-exp-stepper-node.is-done {
+  border-color: #9ad6d1;
+  background: #1c3830;
+  color: #c2f2ef;
+}
+
+.point-exp-stepper-node.is-active {
+  border-color: var(--gold);
+  background: linear-gradient(145deg, #ffebb4, #deb96d);
+  color: #16261d;
+  font-weight: 700;
+  box-shadow: 0 0 0 4px #ffe2b62e;
+  transform: scale(1.06);
+}
+
+/* CTA principal pill centrado (como .gold en la referencia) */
+.point-exp-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 32px;
+  background: linear-gradient(110deg, #ffebb4, #deb96d);
+  color: #16261d;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 4px 18px #030d0626;
+  transition: filter .18s ease, scale .18s ease;
+}
+
+.point-exp-cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  scale: 1.02;
+}
+
+.point-exp-cta:disabled {
+  opacity: .5;
+  cursor: default;
+  scale: none;
+}
+
+/* Botón outline SIN fondo (.return) */
+.point-exp-ghost-text {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid #ffe2b666;
+  border-radius: 32px;
+  height: 39px;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 0 20px;
+  transition: background .2s ease;
+}
+
+.point-exp-ghost-text:hover {
+  background: #ffe2b61a;
+}
+
+/* Etapa 3: Floración macro (aspect-ratio 153/133) */
+.point-exp-macro {
+  position: relative;
+  aspect-ratio: 153 / 133;
+  width: min(100cqw, 115.04cqh);
+  max-width: 100%;
+  max-height: 100%;
+  animation: point-exp-reveal .5s ease-out;
+}
+
+.point-exp-macro-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.point-exp-macro-img svg {
+  width: 100%;
+  height: 100%;
+}
+
+.point-exp-callout {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #131806);
+}
+
+.point-exp-callout polyline {
+  fill: none;
+  stroke: #e8b654;
+  stroke-width: .45px;
+}
+
+.point-exp-subpins {
+  position: absolute;
+  inset: 0;
+}
+
+.point-exp-subpin {
+  position: absolute;
+  width: clamp(23px, 7cqw, 44px);
+  height: clamp(23px, 7cqw, 44px);
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.point-exp-subpin i {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #234237;
+  border: 2px solid #fff6d9;
+  box-shadow: 0 2px 6px #162315ad;
+  transition: scale .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.point-exp-subpin.is-active i,
+.point-exp-subpin:hover i {
+  background: #edbc57;
+  scale: 1.14;
+  box-shadow: 0 0 0 5px #9b64185c, 0 0 0 8px #ebc37766;
+}
+
+/* Etapa 5: Cosecha selectiva (tablero 800x620 + canasta 27% + cerezas persistentes) */
+.point-exp-board {
+  position: relative;
+  aspect-ratio: 800 / 620;
+  width: min(100cqw, 129.03cqh);
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.point-exp-board-branch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.point-exp-board-basket {
+  position: absolute;
+  bottom: 0;
+  left: 36.5%;
+  width: 27%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.point-exp-berry {
+  position: absolute;
+  width: 6.35%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  filter: drop-shadow(0 3px 2px #160f07aa);
+  cursor: pointer;
+  transition: left .66s, top .66s cubic-bezier(.58, -.24, .73, .9), width .66s, scale .2s;
+}
+
+.point-exp-berry.has-img img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.point-exp-berry:hover:not(:disabled) {
+  z-index: 1;
+  scale: 1.13;
+}
+
+.point-exp-berry.is-stored {
+  z-index: 2;
+  width: 4.2%;
+  pointer-events: none;
+}
+
+.point-exp-berry:disabled {
+  cursor: default;
+}
+
+.point-exp-berry.is-shake {
+  animation: point-exp-shake .3s ease;
+}
+
+@keyframes point-exp-shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.point-exp-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 78%;
+  height: 4px;
+  border: 0;
+  margin: 8px auto 12px;
+  display: block;
+  background: #ffffff21;
+  accent-color: var(--gold);
+}
+
+.point-exp-progress::-webkit-progress-bar {
+  background: #ffffff21;
+}
+
+.point-exp-progress::-webkit-progress-value {
+  background: var(--gold);
+  transition: width .46s;
+}
+
+.point-exp-feedback[data-tone="good"] { color: var(--aqua); }
+.point-exp-feedback[data-tone="warn"] { color: #ffd08a; }
+
+/* Etapa 6 y 7: slot fijo de acción / barra de carga (sin saltos de maquetación) */
+.point-exp-action-slot {
+  height: 60px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.point-exp-action-slot .point-exp-cta {
+  margin-top: 0;
+}
+
+.point-exp-action-slot .point-exp-yield {
+  margin-top: 0;
+}
+
+.point-exp-processing {
+  width: 100%;
+  height: 100%;
+  color: var(--gold);
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.point-exp-processing[hidden],
+.point-exp-yield[hidden] {
+  display: none;
+}
+
+.point-exp-processing-track {
+  width: 100%;
+  height: 4px;
+  background: transparent;
+  overflow: hidden;
+}
+
+.point-exp-processing-fill {
+  display: block;
+  width: 100%;
+  height: 4px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #967647, #ffe8a1);
+  animation: point-exp-fillup linear both;
+}
+
+@keyframes point-exp-fillup {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+.point-exp-yield {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #dedfb7;
+}
+
+.point-exp-yield span {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.point-exp-yield strong {
+  font-weight: 400;
+}
+
+/* Etapa 7: Preparación V60 (gota 187/153 + finale) */
+.point-exp-drop-zone {
+  position: relative;
+  aspect-ratio: 187 / 153;
+  width: min(100cqw, 122.22cqh);
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.point-exp-drop-zone i {
+  position: absolute;
+  left: 40.6%;
+  top: 70%;
+  width: 5px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ce8140;
+  animation: point-exp-drip .63s ease-in infinite;
+}
+
+@keyframes point-exp-drip {
+  to { top: 85%; opacity: .2; }
+}
+
+.point-exp-finale {
+  animation: point-exp-reveal .5s ease-out;
+}
+
+.point-exp-finale-title {
+  margin: 6px 0;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.12;
+  text-wrap: balance;
+  color: var(--gold);
+}
+
+.point-exp-finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* Modal ampliado inmersivo a pantalla completa */
+.point-exp-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  background: radial-gradient(at 38% 45%, #1d362c52, #071410d4);
+  overflow: hidden;
+}
+
+.point-exp-dialog::backdrop {
+  background: #0815108c;
+  backdrop-filter: blur(6px);
+}
+
+.point-exp-dialog-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.point-exp-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 4% 16px;
+  flex: none;
+}
+
+.point-exp-dialog-header .point-exp-icon {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  color: var(--gold);
+}
+
+.point-exp-dialog-header .point-exp-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.point-exp-dialog-title {
+  margin: 0;
+  font-size: clamp(21px, 2.2vw, 27px);
+  font-weight: 700;
+  text-shadow: 0 2px 8px #000;
+  color: var(--ink);
+}
+
+.point-exp-dialog-close {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff66;
+  background: transparent;
+  color: #f6e9c7;
+  font-size: 1.4rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background .2s ease;
+}
+
+.point-exp-dialog-close:hover {
+  background: #ffe2b621;
+}
+
+.point-exp-dialog-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.point-exp-dialog-slot .point-exp-lab {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Modal Etapas 1–7 (.is-studio): 2 columnas (exhibit grande izquierda, tarjeta derecha) */
+.point-exp-dialog.is-studio .point-exp-lab-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(345px, 32%);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  column-gap: 3vw;
+  row-gap: 16px;
+  padding: 0 5vw 3vh;
+}
+
+.point-exp-dialog.is-studio .point-exp-exhibit {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: min(74dvh, 820px);
+  margin: 0;
+}
+
+.point-exp-dialog.is-studio .point-exp-instructions {
+  backdrop-filter: blur(15px);
+  background: linear-gradient(135deg, #1d322ada, #0c1c16ed);
+  border: 1px solid #eac37891;
+  border-radius: 28px;
+  padding: clamp(20px, 2.4vw, 40px);
+  box-shadow: 0 16px 60px #0004;
+}
+
+.point-exp-dialog.is-studio .point-exp-step-title {
+  margin: 12px 0;
+  font-size: clamp(30px, 2.8vw, 48px);
+}
+
+.point-exp-dialog.is-studio .point-exp-step-caption {
+  --caption-lh: 1.5;
+  font-size: 16px;
+}
+
+.point-exp-dialog.is-studio .point-exp-action-slot {
+  height: 84px;
+  margin-top: 16px;
+}
+
+.point-exp-dialog.is-studio .point-exp-action-slot .point-exp-cta {
+  margin-top: 0;
+}
+
+.point-exp-dialog.is-studio .point-exp-cta {
+  margin-top: 20px;
+}
+
+.point-exp-dialog.is-studio .point-exp-yield:not([hidden]) {
+  display: flex;
+}
+
+@media (max-width: 960px) {
+  .point-exp-dialog.is-studio .point-exp-lab-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4vw max(2vh, env(safe-area-inset-bottom));
+  }
+  .point-exp-dialog.is-studio .point-exp-exhibit {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 220px;
+  }
+  .point-exp-dialog.is-studio .point-exp-instructions {
+    width: min(100%, 590px);
+    padding: 16px;
+  }
+}
+
+@media (max-height: 580px) {
+  .point-exp-scroll,
+  .point-exp-dialog {
+    overflow-y: auto;
+  }
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  .point-exp-panel {
+    backdrop-filter: none;
+    background: linear-gradient(140deg, #1d312af7, #0f1f1afa);
+  }
+}

@@ -1,3 +1,6 @@
+import { gaiaCategories, gaiaExtraScenes } from './gaia-scenes';
+import type { PointExperience } from './point-experiences';
+
 export type SceneId = string;
 
 export type ExperienceId = 'gaia' | 'universal';
@@ -32,16 +35,18 @@ export type ScenePoint = {
   audioSrc?: string;
   videoSrc?: string;
   quiz?: [PointQuizQuestion, PointQuizQuestion];
+  experience?: PointExperience;
 };
 
 export type SceneProduct = ScenePoint & {
   material: string;
-  model: 'lamp' | 'planter' | 'pendant' | 'parasol' | 'sculpture' | 'sign';
+  model: string;
   zoom: number;
   price: number;
 };
 
 export const SELF_CHECKOUT_KIOSK = {
+  enabled: false as boolean,
   sceneId: 'punto-2' as SceneId,
   label: 'Autopago Gaia',
   position: { yaw: '-36deg', pitch: '-10deg' },
@@ -52,6 +57,7 @@ export const SELF_CHECKOUT_KIOSK = {
 } as const;
 
 export const PRESENTATION_PEDESTAL = {
+  enabled: false as boolean,
   sceneId: 'punto-3' as SceneId,
   label: 'Presentación Gaia',
   position: { yaw: '38deg', pitch: '-10deg' },
@@ -64,6 +70,7 @@ export type Scene = {
   id: SceneId;
   name: string;
   description: string;
+  videoPanorama?: boolean;
   points: ScenePoint[];
   products: SceneProduct[];
   links: SceneLink[];
@@ -108,26 +115,7 @@ export const scenes: [Scene, ...Scene[]] = [
     id: 'portico',
     name: 'Pórtico',
     description: 'El arco de entrada lleva el letrero de Gaia World y una línea turquesa. Al cruzarlo comienza el Paseo central.',
-    products: [
-      {
-        label: 'Farola del Pórtico',
-        description: 'Luminaria vertical de luz cálida y poste esbelto junto al arco de entrada.',
-        material: 'Metal con acabado bronce y difusor opalino',
-        position: { yaw: '64deg', pitch: '-9deg' },
-        model: 'lamp',
-        zoom: 68,
-        price: 185,
-      },
-      {
-        label: 'Jardinera de entrada',
-        description: 'Borde curvo de piedra con flores y vegetación ornamental en el acceso.',
-        material: 'Piedra clara y vegetación ornamental',
-        position: { yaw: '92deg', pitch: '-16deg' },
-        model: 'planter',
-        zoom: 56,
-        price: 140,
-      },
-    ],
+    products: [],
     points: [
       {
         label: 'Arco de entrada',
@@ -185,32 +173,13 @@ export const scenes: [Scene, ...Scene[]] = [
         position: { yaw: '-83deg', pitch: '7deg' },
       },
     ],
-    links: [{ nodeId: 'punto-2', position: { yaw: '0deg', pitch: '-32deg' }, arrivalYaw: 0 }],
+    links: [{ nodeId: 'punto-2', position: { yaw: '0deg', pitch: '-26deg' }, arrivalYaw: 0 }],
   },
   {
     id: 'punto-2',
     name: 'Paseo central',
     description: 'El sendero pasa entre jardines y conduce a la fuente de la plaza. A un lado se alza una cúpula de cristal.',
-    products: [
-      {
-        label: 'Lámpara globo',
-        description: 'Esfera luminosa suspendida dentro del escaparate acristalado del paseo.',
-        material: 'Vidrio opalino y latón',
-        position: { yaw: '-106deg', pitch: '-4deg' },
-        model: 'pendant',
-        zoom: 82,
-        price: 120,
-      },
-      {
-        label: 'Sombrilla de terraza',
-        description: 'Cubierta octogonal de mástil central que da sombra junto al estanque.',
-        material: 'Lona color arena y madera',
-        position: { yaw: '107deg', pitch: '-11deg' },
-        model: 'parasol',
-        zoom: 69,
-        price: 210,
-      },
-    ],
+    products: [],
     points: [
       {
         label: 'Cúpula de cristal',
@@ -279,34 +248,19 @@ export const scenes: [Scene, ...Scene[]] = [
       },
     ],
     links: [
-      { nodeId: 'portico', position: { yaw: '180deg', pitch: '-30deg' }, arrivalYaw: Math.PI },
-      { nodeId: 'punto-3', position: { yaw: '0deg', pitch: '-30deg' }, arrivalYaw: 0 },
+      { nodeId: 'portico', position: { yaw: '160deg', pitch: '-24deg' }, arrivalYaw: Math.PI },
+      { nodeId: 'punto-3', position: { yaw: '0deg', pitch: '-24deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-5', position: { yaw: '-115deg', pitch: '-40deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-7', position: { yaw: '-60deg', pitch: '-24deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-8', position: { yaw: '62deg', pitch: '-24deg' }, arrivalYaw: 0 },
     ],
   },
   {
     id: 'punto-3',
     name: 'Plaza Gaia',
     description: 'Una escultura dorada se alza sobre la fuente circular, rodeada de jardines y pabellones.',
-    products: [
-      {
-        label: 'Escultura de anillos',
-        description: 'Anillos metálicos entrelazados que se alzan sobre el pedestal de la fuente.',
-        material: 'Metal con acabado dorado y base de piedra',
-        position: { yaw: '0deg', pitch: '15deg' },
-        model: 'sculpture',
-        zoom: 47,
-        price: 340,
-      },
-      {
-        label: 'Rótulo Gaia 5D Studio',
-        description: 'Placa curva con letras retroiluminadas integrada en el borde de la fuente.',
-        material: 'Metal con acabado bronce y letras retroiluminadas',
-        position: { yaw: '0deg', pitch: '-17deg' },
-        model: 'sign',
-        zoom: 53,
-        price: 260,
-      },
-    ],
+    videoPanorama: true,
+    products: [],
     points: [
       {
         label: 'Escultura dorada',
@@ -374,8 +328,12 @@ export const scenes: [Scene, ...Scene[]] = [
         position: { yaw: '140deg', pitch: '-7deg' },
       },
     ],
-    links: [{ nodeId: 'punto-2', position: { yaw: '180deg', pitch: '-30deg' }, arrivalYaw: Math.PI }],
+    links: [
+      { nodeId: 'punto-2', position: { yaw: '180deg', pitch: '-26deg' }, arrivalYaw: Math.PI },
+      { nodeId: 'gaia-4', position: { yaw: '76deg', pitch: '-24deg' }, arrivalYaw: 0 },
+    ],
   },
+  ...gaiaExtraScenes,
 ];
 
 export const tileLevels: TileLevel[] = [
@@ -396,6 +354,7 @@ export const gaiaExperience: ExperienceConfig = {
   tabletTitle: 'GAIA PAD',
   tabletSubtitle: 'ASISTENTE DE CAMPO',
   scenes,
+  categories: gaiaCategories,
   tileLevels,
   homeView,
   enableGaiaExtras: true,

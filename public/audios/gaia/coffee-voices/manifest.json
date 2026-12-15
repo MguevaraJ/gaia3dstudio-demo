@@ -1,0 +1,196 @@
+{
+  "modelId": "eleven_multilingual_v2",
+  "updatedAt": "2026-12-15T09:26:03.196Z",
+  "items": {
+    "cafe-0-step-1": {
+      "fileName": "cafe-0-step-1.mp3",
+      "hash": "047ad2cf84bd775e5aeba96efd20788ac431b14ee660aa7d1fd141a26570f754",
+      "bytes": 61065
+    },
+    "cafe-0-step-2": {
+      "fileName": "cafe-0-step-2.mp3",
+      "hash": "95ec7fac23e9a560ee19284d5bf02097622c6c00912ba02e174e333048c7c7a4",
+      "bytes": 76111
+    },
+    "cafe-0-step-3": {
+      "fileName": "cafe-0-step-3.mp3",
+      "hash": "b65be718b46b2acce8a000125ddf37bf1b34451cb95723202fe0cd002cd820fd",
+      "bytes": 67752
+    },
+    "cafe-0-step-4": {
+      "fileName": "cafe-0-step-4.mp3",
+      "hash": "a5734f05d85b5a0f2abd994b7f190e49d619df4bb73802fc18ab693b612e4d0f",
+      "bytes": 57721
+    },
+    "cafe-0-step-5": {
+      "fileName": "cafe-0-step-5.mp3",
+      "hash": "6346e10bc8bfae17da13e6ba5c318bc5209ac4e3d0fba9023b35a88a22a2b15e",
+      "bytes": 67752
+    },
+    "cafe-1-step-1": {
+      "fileName": "cafe-1-step-1.mp3",
+      "hash": "bce8ba36d8c5a64004e9608e0d85a6da6a2c34ca700f82562ab5b18d2741d7a3",
+      "bytes": 109548
+    },
+    "cafe-1-step-2": {
+      "fileName": "cafe-1-step-2.mp3",
+      "hash": "88379601be156d50b06121390527de14b92a0f7e89215d160f07b1ad27571b0d",
+      "bytes": 98263
+    },
+    "cafe-1-step-3": {
+      "fileName": "cafe-1-step-3.mp3",
+      "hash": "8262b640ba57b4c1d0794f8c35bfb9ae4de41a6162512e0a2a2d8bfcf00c7f73",
+      "bytes": 93247
+    },
+    "cafe-1-step-4": {
+      "fileName": "cafe-1-step-4.mp3",
+      "hash": "99053a59cfccc512ba73bd4a273035ac21d2ac09e84923644c9c150da60bde45",
+      "bytes": 130446
+    },
+    "cafe-1-step-5": {
+      "fileName": "cafe-1-step-5.mp3",
+      "hash": "caececa7131fd91e254ec08eeec26816307448ceb4d8c25f5c478452489a3178",
+      "bytes": 113310
+    },
+    "cafe-2-step-2": {
+      "fileName": "cafe-2-step-2.mp3",
+      "hash": "900276ded06ca82d4b32d92fc4e70167ad42af9da518597486123d101d73e268",
+      "bytes": 131282
+    },
+    "cafe-2-step-1": {
+      "fileName": "cafe-2-step-1.mp3",
+      "hash": "4a0b1b193db159d09ff64bc42a3cd4e75bb456d2abdf38590db1cbeca565b261",
+      "bytes": 125012
+    },
+    "cafe-2-spot-petalos": {
+      "fileName": "cafe-2-spot-petalos.mp3",
+      "hash": "dd441d9ec9a2e54a02b9fe1bb82cd82cbc5f6413f38c6478474688f7a81624d1",
+      "bytes": 95337
+    },
+    "cafe-2-spot-estambres": {
+      "fileName": "cafe-2-spot-estambres.mp3",
+      "hash": "b7498dca955a72ee8feb5567f440e2f8d7e3209aa7b771b9752de303053d490a",
+      "bytes": 107458
+    },
+    "cafe-2-spot-anteras": {
+      "fileName": "cafe-2-spot-anteras.mp3",
+      "hash": "2d210b610b25cd95161b05f51de018ea64907a9659bf3f88277ba537ccd14e64",
+      "bytes": 90322
+    },
+    "cafe-2-spot-pistilo": {
+      "fileName": "cafe-2-spot-pistilo.mp3",
+      "hash": "dfb9f19d10ad45e1d0f736877586c4310d622f90dcceb9721f70abb878e7e57a",
+      "bytes": 84888
+    },
+    "cafe-2-spot-estigma": {
+      "fileName": "cafe-2-spot-estigma.mp3",
+      "hash": "b72a87f2f219316d40fe5dd6351942207f72d477556f539bc41f0472bbf0d75c",
+      "bytes": 64826
+    },
+    "cafe-2-spot-base": {
+      "fileName": "cafe-2-spot-base.mp3",
+      "hash": "913f1a2b94ab63bc230028afaadc4e6825100e0b0daed09d9f6070b24ff19489",
+      "bytes": 94501
+    },
+    "cafe-3-step-1": {
+      "fileName": "cafe-3-step-1.mp3",
+      "hash": "725cfb0155c91af7d371e0d8786a52bba06d15ef18497fef5f98eb3be3fa621e",
+      "bytes": 84888
+    },
+    "cafe-3-step-2": {
+      "fileName": "cafe-3-step-2.mp3",
+      "hash": "b62ae275ca102f2e8f510db9f018b1f31f8d6d3d8b338801cb0d473cc49f7915",
+      "bytes": 104532
+    },
+    "cafe-3-step-4": {
+      "fileName": "cafe-3-step-4.mp3",
+      "hash": "c2d10b6ca57c3958c774db316e984fba283d02bfa6e77ba2dd8768bef7180de9",
+      "bytes": 107876
+    },
+    "cafe-3-step-3": {
+      "fileName": "cafe-3-step-3.mp3",
+      "hash": "c2f429bbecfad513ee119aaf5ca0e8bfa9c2efdeab4be0ebd9fef28c2f9c7f8d",
+      "bytes": 91158
+    },
+    "cafe-4-overgreen": {
+      "fileName": "cafe-4-overgreen.mp3",
+      "hash": "a359ddcbea651d9893eff41f135f78c80d22f0451120b429dcb468a1cb674ff7",
+      "bytes": 65662
+    },
+    "cafe-4-intro": {
+      "fileName": "cafe-4-intro.mp3",
+      "hash": "588dc7191f05f32b5f479eab8bad597cdfa1ebfacbf10b0d66ca520af9c18924",
+      "bytes": 106622
+    },
+    "cafe-4-unripe": {
+      "fileName": "cafe-4-unripe.mp3",
+      "hash": "44ecf01fcba747db8743d84310112f61fe4db384ae56fdc5f6edc966987cad95",
+      "bytes": 81963
+    },
+    "cafe-4-completed": {
+      "fileName": "cafe-4-completed.mp3",
+      "hash": "5b076a944c8da6557b64193c66648790879fd1b388f64bedd798c7830c3e3cb2",
+      "bytes": 109548
+    },
+    "cafe-5-recepcion": {
+      "fileName": "cafe-5-recepcion.mp3",
+      "hash": "f5fefc261f615a744839d861e3c6b6271b22437d2ae31f6feebda6c9f65a6ce2",
+      "bytes": 105786
+    },
+    "cafe-5-despulpado": {
+      "fileName": "cafe-5-despulpado.mp3",
+      "hash": "cd97c524b39775916da827ab8ee8e2b5a7734dd10560f3adb1b6af9290c9294a",
+      "bytes": 101189
+    },
+    "cafe-5-lavado": {
+      "fileName": "cafe-5-lavado.mp3",
+      "hash": "0e4f58960980cb67c1ae39fa504bcac6709f6a001ef139fb898fbb59da69903d",
+      "bytes": 94083
+    },
+    "cafe-5-fermentacion": {
+      "fileName": "cafe-5-fermentacion.mp3",
+      "hash": "5d0792f792d9715ff19335217c21c349650d35ecc71a83f0ae98554296cd4be8",
+      "bytes": 124594
+    },
+    "cafe-5-trilla": {
+      "fileName": "cafe-5-trilla.mp3",
+      "hash": "90b59a8979075a6702735e0c46d792b870173ebd5b0bac97348e83f42b9c2c1f",
+      "bytes": 87396
+    },
+    "cafe-5-secado": {
+      "fileName": "cafe-5-secado.mp3",
+      "hash": "63731bc0aac723442cf2082e5e79dca8e3d357c7f29c9126971ce898881394a2",
+      "bytes": 92412
+    },
+    "cafe-5-tostion": {
+      "fileName": "cafe-5-tostion.mp3",
+      "hash": "b3a14ee4e4a463de78ec6e7524c1b8f9407d86454766b25e13f87aba80b4a192",
+      "bytes": 76947
+    },
+    "cafe-5-molienda": {
+      "fileName": "cafe-5-molienda.mp3",
+      "hash": "be9bbe7557b41cc56d4e030e37f499b683ebd96d13abf12081216f367e2ef874",
+      "bytes": 119997
+    },
+    "cafe-6-molido": {
+      "fileName": "cafe-6-molido.mp3",
+      "hash": "f7f0c72970b2bbaa2f89f8ed9f56c242de5b3a243221071235c95e3efe055223",
+      "bytes": 84888
+    },
+    "cafe-6-filtro": {
+      "fileName": "cafe-6-filtro.mp3",
+      "hash": "613a18af4656bd9e0894d0297ac051d098913ff4ec943f114c1a810102eb644b",
+      "bytes": 127938
+    },
+    "cafe-6-extraccion": {
+      "fileName": "cafe-6-extraccion.mp3",
+      "hash": "27f1ab7113a4c13d2e95634096d7c9d91757fe9411d0d337f9a2e61db2d57206",
+      "bytes": 102861
+    },
+    "cafe-6-finale": {
+      "fileName": "cafe-6-finale.mp3",
+      "hash": "5ccf8fe412fe27d8e2d65cd19da96e289e9ea6cf24aad46459d5137f83484e05",
+      "bytes": 122087
+    }
+  }
+}

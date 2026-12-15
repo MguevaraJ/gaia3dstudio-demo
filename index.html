@@ -7,37 +7,42 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <title>Universal Idiomas · Recorrido 360°</title>
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/vr/vr-mode.css">
 </head>
 <body>
   <main class="experience" aria-label="Recorridos panorámicos 360°">
-    <div id="experience-menu" class="experience-menu" data-portal="universal" role="region" aria-label="Cargando recorrido Universal"></div>
-    <div id="entrance" class="entrance" role="region" aria-label="Bienvenida a Gaia World" hidden inert>
-      <img src="./docs/concepts/area-completa.jpeg" id="entrance-image" width="1536" height="1024" alt="" loading="lazy" decoding="async">
-      <form id="entrance-form" class="entrance-action" aria-controls="tour">
-        <label for="entrance-name" class="sr-only">Tu nombre</label>
-        <input id="entrance-name" class="entrance-input" type="text" name="visitorName" placeholder="Escribe tu nombre…" autocomplete="given-name" maxlength="40" required>
-        <button id="entrance-submit" class="entrance-submit" type="submit" aria-label="Ingresar">
-          <span class="entrance-icon" aria-hidden="true"></span>
-        </button>
-      </form>
-    </div>
+    <div id="experience-menu" class="experience-menu" role="region" aria-label="Seleccionar experiencia"></div>
     <div id="tour" hidden inert>
       <div id="viewer" tabindex="0" aria-label="Vista panorámica interactiva"></div>
       <div class="frame">
         <header>
           <div class="brand" id="tour-brand" aria-label="Gaia World"><span class="brand-icon" aria-hidden="true">G</span> GAIA <small>WORLD</small></div>
         </header>
-        <div id="tour-location" class="tour-location" aria-live="polite" hidden>
-          <span class="tour-location-bar" aria-hidden="true"></span>
-          <div class="tour-location-body">
-            <span class="tour-location-eyebrow">
-              <svg class="tour-location-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Z"/>
-              </svg>
-              Estás en
-            </span>
-            <strong id="tour-location-name" class="tour-location-name">Ingreso</strong>
+        <div class="tour-bottom-left">
+          <div id="tour-location" class="tour-location" aria-live="polite">
+            <span class="tour-location-bar" aria-hidden="true"></span>
+            <div class="tour-location-body">
+              <span class="tour-location-eyebrow">
+                <svg class="tour-location-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Z"/>
+                </svg>
+                Estás en
+              </span>
+              <strong id="tour-location-name" class="tour-location-name">Ingreso</strong>
+            </div>
           </div>
+          <button id="vr-mode-button" class="vr-mode-btn" type="button" aria-label="Entrar en modo VR" aria-pressed="false" title="Entrar en modo VR">
+            <span class="vr-mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <rect x="2" y="7" width="20" height="10" rx="3.5"/>
+                <path d="M9.5 17c.7-1.6 1.5-2.4 2.5-2.4s1.8.8 2.5 2.4"/>
+                <circle cx="7.5" cy="12" r="1.7"/>
+                <circle cx="16.5" cy="12" r="1.7"/>
+              </svg>
+            </span>
+            <span id="vr-mode-label">Modo VR</span>
+            <span class="vr-mode-led" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
       <div class="gaia-float" id="gaia-float">
@@ -96,7 +101,7 @@
             <div id="volume-control" class="gaia-volume-control" hidden>
               <button id="ambient-audio-toggle" class="gaia-caption gaia-audio-btn" type="button" aria-label="Silenciar sonido" aria-pressed="false" title="Silenciar sonido">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <polygon class="gaia-audio-speaker" points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                   <g class="gaia-audio-waves">
                     <path class="gaia-audio-wave-low" d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                     <path class="gaia-audio-wave-high" d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
@@ -105,6 +110,7 @@
                     <line x1="22" y1="9" x2="16" y2="15"/>
                     <line x1="16" y1="9" x2="22" y2="15"/>
                   </g>
+                  <rect class="gaia-audio-stop-icon" x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor" stroke="none"/>
                 </svg>
               </button>
               <div id="volume-popover" class="gaia-volume-popover" role="group" aria-label="Control de volumen">

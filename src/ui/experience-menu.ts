@@ -6,7 +6,7 @@ import './experience-menu.css';
 export interface ExperienceMenuOptions {
   container: HTMLElement;
   onSelect: (id: ExperienceId) => void;
-  initialPortal?: 'universal';
+  initialPortal?: ExperienceId;
 }
 
 interface ExperienceCardData {
@@ -45,16 +45,16 @@ function wait(ms: number): Promise<void> {
 }
 
 export function createExperienceMenu({ container, onSelect, initialPortal }: ExperienceMenuOptions) {
-  let selected = initialPortal === 'universal';
+  let selected = Boolean(initialPortal);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (initialPortal === 'universal') {
-    container.dataset.portal = 'universal';
+  if (initialPortal) {
+    container.dataset.portal = initialPortal;
   } else {
     delete container.dataset.portal;
     container.setAttribute('aria-label', 'Seleccionar experiencia');
   }
 
-  const cardsMarkup = initialPortal === 'universal'
+  const cardsMarkup = initialPortal
     ? ''
     : `
     <div class="exp-menu-content">
@@ -89,6 +89,28 @@ export function createExperienceMenu({ container, onSelect, initialPortal }: Exp
 
   container.innerHTML = `
     <div class="exp-menu-backdrop" aria-hidden="true"></div>${cardsMarkup}
+    <div class="exp-gaia-portal" aria-hidden="true"${initialPortal === 'gaia' ? '' : ' hidden'}>
+      <div class="exp-gaia-portal-stage">
+        <span class="exp-gaia-ring exp-gaia-ring--aqua"></span>
+        <span class="exp-gaia-ring exp-gaia-ring--gold"></span>
+        <span class="exp-gaia-glow"></span>
+        <svg class="exp-gaia-emblem" viewBox="0 0 20 19" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="exp-gaia-heart-fill" x1="12%" y1="0%" x2="88%" y2="100%">
+              <stop offset="0" stop-color="#fffdfa"/>
+              <stop offset=".48" stop-color="#7bece0"/>
+              <stop offset=".88" stop-color="#e2b874"/>
+            </linearGradient>
+          </defs>
+          <path d="M10 18C8 16 0 11 0 6C0 1 6 -1 10 4C14 -1 20 1 20 6C20 11 12 16 10 18Z" fill="url(#exp-gaia-heart-fill)"/>
+        </svg>
+      </div>
+      <div class="exp-gaia-portal-copy">
+        <strong class="exp-gaia-portal-brand">Gaia World</strong>
+        <span class="exp-gaia-portal-sub">SANTUARIO · RECORRIDO 360°</span>
+        <span class="exp-gaia-portal-bar"><span></span></span>
+      </div>
+    </div>
     <div class="exp-uni-portal" aria-hidden="true"${initialPortal === 'universal' ? '' : ' hidden'}>
       <div class="exp-uni-portal-stage">
         <span class="exp-uni-ring exp-uni-ring--cyan"></span>
@@ -124,7 +146,8 @@ export function createExperienceMenu({ container, onSelect, initialPortal }: Exp
   `;
 
   const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('.exp-card'));
-  const portalEl = container.querySelector<HTMLElement>('.exp-uni-portal')!;
+  const gaiaPortalEl = container.querySelector<HTMLElement>('.exp-gaia-portal')!;
+  const uniPortalEl = container.querySelector<HTMLElement>('.exp-uni-portal')!;
 
   const handleClick = (event: Event) => {
     if (selected) return;
@@ -144,28 +167,30 @@ export function createExperienceMenu({ container, onSelect, initialPortal }: Exp
     container.remove();
   }
 
+  async function playPortal(id: ExperienceId, portalEl: HTMLElement, sceneReady: Promise<unknown>) {
+    portalEl.hidden = false;
+    container.dataset.portal = id;
+    const safeReady = sceneReady.catch(() => undefined);
+    if (reducedMotion.matches) {
+      await Promise.all([safeReady, wait(280)]);
+      container.dataset.closing = 'true';
+      await wait(220);
+      dismiss();
+      return;
+    }
+    await Promise.all([safeReady, wait(960)]);
+    container.dataset.portal = `${id}-reveal`;
+    await wait(560);
+    dismiss();
+  }
+
   return {
     dismiss,
-    async playGaiaExit() {
-      container.dataset.closing = 'true';
-      await wait(reducedMotion.matches ? 120 : 380);
-      dismiss();
+    playGaiaPortal(sceneReady: Promise<unknown>) {
+      return playPortal('gaia', gaiaPortalEl, sceneReady);
     },
-    async playUniversalPortal(sceneReady: Promise<unknown>) {
-      portalEl.hidden = false;
-      container.dataset.portal = 'universal';
-      const safeReady = sceneReady.catch(() => undefined);
-      if (reducedMotion.matches) {
-        await Promise.all([safeReady, wait(280)]);
-        container.dataset.closing = 'true';
-        await wait(220);
-        dismiss();
-        return;
-      }
-      await Promise.all([safeReady, wait(960)]);
-      container.dataset.portal = 'universal-reveal';
-      await wait(560);
-      dismiss();
+    playUniversalPortal(sceneReady: Promise<unknown>) {
+      return playPortal('universal', uniPortalEl, sceneReady);
     },
   };
 }

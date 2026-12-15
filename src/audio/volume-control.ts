@@ -12,12 +12,14 @@ export interface VolumeControlOptions {
   defaultVolume?: number;
   storageKey?: string;
   onChange?: (state: VolumeState) => void;
+  onStop?: () => void;
 }
 
 export interface VolumeControl {
   getState(): VolumeState;
   setVisible(visible: boolean): void;
   setInert(inert: boolean): void;
+  setStopMode(active: boolean): void;
   setVolume(volume: number): void;
   setMuted(muted: boolean): void;
   dispose(): void;
@@ -63,10 +65,12 @@ export function createVolumeControl({
   defaultVolume = 0.75,
   storageKey = DEFAULT_STORAGE_KEY,
   onChange,
+  onStop,
 }: VolumeControlOptions): VolumeControl {
   const initial = readStoredState(storageKey, clampVolume(defaultVolume));
   let volume = initial.volume;
   let muted = initial.muted;
+  let stopMode = false;
   let lastNonZeroVolume = volume > 0.02 ? volume : clampVolume(defaultVolume);
   let closeTimer = 0;
   let pointerInside = false;
@@ -107,13 +111,28 @@ export function createVolumeControl({
 
     root.dataset.muted = String(effectiveMuted);
     root.dataset.level = level;
+    if (stopMode) {
+      root.dataset.stop = 'true';
+      toggleButton.dataset.stop = 'true';
+    } else {
+      delete root.dataset.stop;
+      delete toggleButton.dataset.stop;
+    }
     toggleButton.dataset.muted = String(effectiveMuted);
     toggleButton.dataset.level = level;
-    toggleButton.setAttribute('aria-pressed', String(effectiveMuted));
+    toggleButton.setAttribute('aria-pressed', stopMode ? 'false' : String(effectiveMuted));
 
-    const label = effectiveMuted ? 'Activar sonido' : 'Silenciar sonido';
+    const label = stopMode
+      ? 'Detener audio'
+      : effectiveMuted
+        ? 'Activar sonido'
+        : 'Silenciar sonido';
     toggleButton.setAttribute('aria-label', label);
-    toggleButton.title = effectiveMuted ? 'Activar sonido' : `Silenciar sonido (${pct}%)`;
+    toggleButton.title = stopMode
+      ? 'Detener audio'
+      : effectiveMuted
+        ? 'Activar sonido'
+        : `Silenciar sonido (${pct}%)`;
 
     slider.value = String(pct);
     slider.style.setProperty('--volume-pct', `${pct}%`);
@@ -148,7 +167,7 @@ export function createVolumeControl({
   root.addEventListener(
     'pointerenter',
     (event) => {
-      if (event.pointerType === 'touch') return;
+      if (event.pointerType === 'touch' || stopMode) return;
       pointerInside = true;
       clearCloseTimer();
       setOpen(true);
@@ -169,6 +188,7 @@ export function createVolumeControl({
   root.addEventListener(
     'focusin',
     (event) => {
+      if (stopMode) return;
       const target = event.target;
       if (target instanceof HTMLElement && target.matches(':focus-visible')) {
         clearCloseTimer();
@@ -194,6 +214,10 @@ export function createVolumeControl({
     'click',
     (event) => {
       event.stopPropagation();
+      if (stopMode) {
+        onStop?.();
+        return;
+      }
       setMuted(!(muted || volume <= 0));
       if (!pointerInside) {
         scheduleClose(INTERACT_CLOSE_DELAY_MS);
@@ -281,6 +305,17 @@ export function createVolumeControl({
         clearCloseTimer();
         setOpen(false);
       }
+    },
+    setStopMode(active: boolean) {
+      if (stopMode === active) return;
+      stopMode = active;
+      if (stopMode) {
+        pointerInside = false;
+        draggingSlider = false;
+        clearCloseTimer();
+        setOpen(false);
+      }
+      syncDom();
     },
     setVolume,
     setMuted,
