@@ -1,0 +1,718 @@
+/* ── Chat con Gaia · Diseño renovado + Voz en vivo integrada ── */
+
+#gaia-chat {
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+
+/* Cabecera de identidad de Gaia dentro del chat */
+.gaia-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(150, 242, 232, 0.16);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(20, 48, 42, 0.85), rgba(14, 31, 27, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.gaia-chat-head[hidden] {
+  display: none;
+}
+
+.gaia-chat-head[data-voice-state="listening"],
+.gaia-chat-head[data-voice-state="speaking"],
+.gaia-chat-head[data-welcome-speaking="true"] {
+  border-color: rgba(150, 242, 232, 0.45);
+  box-shadow: 0 0 0 1px rgba(150, 242, 232, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.gaia-chat-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid rgba(150, 242, 232, 0.28);
+  background: radial-gradient(circle at 30% 25%, rgba(150, 242, 232, 0.24), rgba(15, 58, 52, 0.65));
+  color: var(--aqua);
+}
+
+.gaia-chat-avatar svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.gaia-chat-head[data-voice-state="speaking"] .gaia-chat-avatar,
+.gaia-chat-head[data-welcome-speaking="true"] .gaia-chat-avatar {
+  animation: gaia-avatar-pulse 1.15s ease-in-out infinite;
+}
+
+.gaia-chat-head-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+
+.gaia-chat-head-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gaia-chat-head-location {
+  font-size: 0.72rem;
+  color: #c6d4cc;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gaia-chat-head-location strong {
+  color: var(--aqua);
+  font-weight: 620;
+}
+
+.gaia-chat-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(150, 242, 232, 0.22);
+  background: rgba(15, 118, 110, 0.2);
+  color: var(--aqua);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+.gaia-chat-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2dd4bf;
+  box-shadow: 0 0 8px rgba(45, 212, 191, 0.8);
+}
+
+.gaia-chat-head[data-voice-state="connecting"] .gaia-chat-status-dot {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(255, 224, 162, 0.8);
+}
+
+/* Área de mensajes */
+.gaia-messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  padding: 14px 12px;
+  border: 1px solid rgba(255, 241, 215, 0.11);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 70% at 15% 0%, rgba(45, 212, 191, 0.08), transparent 60%),
+    radial-gradient(90% 60% at 90% 100%, rgba(255, 214, 146, 0.05), transparent 65%),
+    rgba(11, 24, 21, 0.84);
+  font-size: 0.85rem;
+  line-height: 1.48;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 156, 131, 0.55) transparent;
+}
+
+.gaia-messages > * {
+  flex-shrink: 0;
+}
+
+.gaia-messages:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 2px;
+}
+
+.gaia-messages p {
+  align-self: flex-start;
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 241, 215, 0.12);
+  border-radius: 16px 16px 16px 5px;
+  background: linear-gradient(160deg, rgba(31, 52, 46, 0.92), rgba(22, 39, 35, 0.94));
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  transform-origin: left bottom;
+}
+
+/* Tarjeta de bienvenida de Gaia con botón de lectura en voz alta */
+.gaia-chat-welcome-msg {
+  align-self: flex-start;
+  max-width: 92%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px 11px 14px;
+  border: 1px solid rgba(150, 242, 232, 0.24);
+  border-radius: 16px 16px 16px 5px;
+  background: linear-gradient(145deg, rgba(24, 58, 51, 0.92), rgba(16, 38, 34, 0.94));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform-origin: left bottom;
+}
+
+.gaia-chat-welcome-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.gaia-welcome-replay {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-top: -1px;
+  padding: 0;
+  border: 1px solid rgba(150, 242, 232, 0.24);
+  border-radius: 999px;
+  background: rgba(150, 242, 232, 0.1);
+  color: var(--aqua);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 140ms ease;
+}
+
+.gaia-welcome-replay:hover {
+  background: rgba(150, 242, 232, 0.22);
+  border-color: rgba(150, 242, 232, 0.5);
+  transform: scale(1.04);
+}
+
+.gaia-welcome-replay[data-speaking="true"] {
+  background: rgba(45, 212, 191, 0.28);
+  border-color: var(--aqua);
+  color: #ffffff;
+}
+
+.gaia-welcome-replay svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.gaia-messages .gaia-user-message {
+  align-self: flex-end;
+  border-color: rgba(150, 242, 232, 0.28);
+  border-radius: 16px 16px 5px 16px;
+  background: linear-gradient(135deg, #1d574f, #153e38);
+  color: #f4fffd;
+  transform-origin: right bottom;
+}
+
+.gaia-messages .gaia-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 14px;
+}
+
+.gaia-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aqua);
+  opacity: 0.45;
+  animation: gaia-typing-dot 1.05s infinite ease-in-out;
+}
+
+.gaia-typing span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.gaia-typing span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gaia-user-message {
+    animation: gaia-msg-user 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .gaia-bot-message,
+  .gaia-typing,
+  .gaia-chat-welcome-msg {
+    animation: gaia-msg-bot 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes gaia-msg-user {
+  from {
+    opacity: 0;
+    transform: translate3d(10px, 8px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes gaia-msg-bot {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 8px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes gaia-typing-dot {
+  0%, 80%, 100% {
+    transform: translateY(0) scale(0.88);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes gaia-avatar-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(150, 242, 232, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(150, 242, 232, 0);
+  }
+}
+
+/* Dock inferior unificado: estado de voz en vivo + composer */
+.gaia-chat-dock {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 241, 215, 0.16);
+  border-radius: 20px;
+  background: rgba(13, 27, 23, 0.94);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.gaia-chat-dock[hidden] {
+  display: none;
+}
+
+.gaia-chat-dock:focus-within {
+  border-color: rgba(150, 242, 232, 0.45);
+  box-shadow: 0 0 0 1px rgba(150, 242, 232, 0.14), 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+.gaia-chat-dock:has(.gaia-voice-banner[data-state="listening"]),
+.gaia-chat-dock:has(.gaia-voice-banner[data-state="speaking"]) {
+  border-color: rgba(45, 212, 191, 0.55);
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.2), 0 10px 24px -10px rgba(15, 118, 110, 0.55);
+}
+
+/* Barra integrada de voz en vivo (visible solo cuando hay llamada o error) */
+.gaia-voice-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px 8px 12px;
+  border-bottom: 1px solid rgba(150, 242, 232, 0.14);
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.24), rgba(20, 184, 166, 0.1));
+  color: inherit;
+}
+
+.gaia-voice-banner[hidden] {
+  display: none;
+}
+
+.gaia-voice-banner[data-state="error"] {
+  border-bottom-color: rgba(248, 113, 113, 0.28);
+  background: rgba(185, 28, 28, 0.2);
+}
+
+.gaia-voice-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.28);
+}
+
+.gaia-voice-wave {
+  width: 2.5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #2dd4bf;
+  opacity: 0.65;
+  transition: height 160ms ease, opacity 160ms ease;
+}
+
+.gaia-voice-banner[data-state="connecting"] .gaia-voice-wave {
+  opacity: 0.9;
+  animation: gaia-voice-pulse 900ms ease-in-out infinite;
+}
+
+.gaia-voice-banner[data-state="listening"] .gaia-voice-wave {
+  opacity: 0.95;
+  animation: gaia-voice-listen 1.2s ease-in-out infinite;
+}
+
+.gaia-voice-banner[data-state="speaking"] .gaia-voice-wave {
+  opacity: 1;
+  background: #5eead4;
+  animation: gaia-voice-speak 560ms ease-in-out infinite;
+}
+
+.gaia-voice-banner[data-state="error"] .gaia-voice-wave {
+  background: #f87171;
+  opacity: 0.85;
+}
+
+.gaia-voice-wave:nth-child(2) {
+  animation-delay: 110ms;
+}
+
+.gaia-voice-wave:nth-child(3) {
+  animation-delay: 220ms;
+}
+
+.gaia-voice-wave:nth-child(4) {
+  animation-delay: 330ms;
+}
+
+.gaia-voice-copy {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.gaia-voice-status {
+  font-size: 0.75rem;
+  font-weight: 560;
+  color: #e6f7f4;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gaia-voice-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.gaia-voice-mute,
+.gaia-voice-hangup,
+.gaia-voice-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 140ms ease, background 160ms ease, opacity 160ms ease;
+}
+
+.gaia-voice-mute,
+.gaia-voice-dismiss {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
+
+.gaia-voice-mute:hover,
+.gaia-voice-dismiss:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.gaia-voice-mute[aria-pressed="true"] {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+.gaia-voice-hangup {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  color: #fff5f5;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.gaia-voice-hangup:hover {
+  filter: brightness(1.08);
+}
+
+.gaia-voice-mute svg,
+.gaia-voice-hangup svg,
+.gaia-voice-dismiss svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* Composer integrado */
+.gaia-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 14px;
+}
+
+.gaia-chat-form[hidden] {
+  display: none;
+}
+
+.gaia-chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 4px 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.gaia-chat-form input::placeholder {
+  color: rgba(213, 206, 184, 0.58);
+}
+
+.gaia-chat-form input:focus {
+  outline: none;
+}
+
+.gaia-chat-form button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  flex: 0 0 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 140ms ease, background 160ms ease, border-color 160ms ease, filter 160ms ease;
+}
+
+.gaia-chat-form button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.gaia-chat-form svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.gaia-voice-trigger {
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  color: #f8fafc;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
+}
+
+.gaia-voice-trigger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.gaia-voice-trigger[aria-pressed="true"] {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.38);
+}
+
+.gaia-voice-trigger[hidden] {
+  display: none;
+}
+
+.gaia-chat-send {
+  border-color: rgba(150, 242, 232, 0.24);
+  background: rgba(37, 68, 64, 0.92);
+  color: var(--aqua);
+}
+
+.gaia-chat-send:hover:not(:disabled) {
+  border-color: var(--aqua);
+  background: rgba(48, 92, 86, 0.96);
+}
+
+.gaia-chat-send svg {
+  translate: -1px 1px;
+}
+
+/* Feedback visual en el botón flotante "Preguntar a Gaia" durante llamada activa */
+.gaia-caption-live-waves {
+  display: none;
+  align-items: center;
+  gap: 2.5px;
+  height: 15px;
+  flex: none;
+}
+
+.gaia-caption-live-waves span {
+  width: 2.5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+#gaia-button[data-voice-state] {
+  border-color: rgba(150, 242, 232, 0.72);
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.94), rgba(13, 62, 57, 0.96));
+  color: #f4fffd;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(150, 242, 232, 0.25),
+    0 0 18px rgba(45, 212, 191, 0.32);
+}
+
+#gaia-button[data-voice-state] > svg {
+  display: none;
+}
+
+#gaia-button[data-voice-state] .gaia-caption-live-waves {
+  display: inline-flex;
+  color: #96f2e8;
+}
+
+#gaia-button[data-voice-state="connecting"] {
+  border-color: rgba(255, 224, 162, 0.65);
+  background: linear-gradient(135deg, rgba(78, 62, 24, 0.92), rgba(38, 32, 18, 0.96));
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.42),
+    0 0 16px rgba(255, 224, 162, 0.24);
+}
+
+#gaia-button[data-voice-state="connecting"] .gaia-caption-live-waves {
+  color: var(--gold);
+}
+
+#gaia-button[data-voice-state="connecting"] .gaia-caption-live-waves span {
+  animation: gaia-voice-pulse 1s ease-in-out infinite;
+}
+
+#gaia-button[data-voice-state="listening"] {
+  animation: gaia-call-ring 2.2s ease-in-out infinite;
+}
+
+#gaia-button[data-voice-state="listening"] .gaia-caption-live-waves span {
+  animation: gaia-voice-listen 1.25s ease-in-out infinite;
+}
+
+#gaia-button[data-voice-state="speaking"] {
+  border-color: #96f2e8;
+  background: linear-gradient(135deg, rgba(20, 148, 136, 0.96), rgba(15, 92, 85, 0.98));
+  animation: gaia-call-ring-strong 1.15s ease-in-out infinite;
+}
+
+#gaia-button[data-voice-state="speaking"] .gaia-caption-live-waves {
+  color: #ffffff;
+}
+
+#gaia-button[data-voice-state="speaking"] .gaia-caption-live-waves span {
+  animation: gaia-voice-speak 0.62s ease-in-out infinite;
+}
+
+#gaia-button[data-voice-state="muted"] {
+  border-color: rgba(255, 214, 146, 0.48);
+  background: linear-gradient(135deg, rgba(58, 54, 46, 0.94), rgba(30, 32, 30, 0.96));
+  color: #f3ede0;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+
+#gaia-button[data-voice-state="muted"] .gaia-caption-live-waves {
+  color: rgba(255, 214, 146, 0.72);
+}
+
+#gaia-button[data-voice-state] .gaia-caption-live-waves span:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+#gaia-button[data-voice-state] .gaia-caption-live-waves span:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+#gaia-float[data-voice-state="speaking"] #gaia-orbit {
+  filter: drop-shadow(0 0 16px rgba(94, 234, 212, 0.55));
+}
+
+@keyframes gaia-call-ring {
+  0%, 100% {
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.42),
+      0 0 0 0 rgba(45, 212, 191, 0.42);
+  }
+  65% {
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.42),
+      0 0 0 8px rgba(45, 212, 191, 0);
+  }
+}
+
+@keyframes gaia-call-ring-strong {
+  0%, 100% {
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.42),
+      0 0 0 0 rgba(150, 242, 232, 0.62),
+      0 0 22px rgba(45, 212, 191, 0.42);
+  }
+  65% {
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.42),
+      0 0 0 11px rgba(150, 242, 232, 0),
+      0 0 24px rgba(45, 212, 191, 0.28);
+  }
+}
+
+@keyframes gaia-voice-pulse {
+  0%, 100% { height: 5px; opacity: 0.45; }
+  50% { height: 13px; opacity: 1; }
+}
+
+@keyframes gaia-voice-listen {
+  0%, 100% { height: 5px; }
+  50% { height: 12px; }
+}
+
+@keyframes gaia-voice-speak {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gaia-voice-wave,
+  .gaia-chat-head .gaia-chat-avatar,
+  #gaia-button[data-voice-state],
+  #gaia-button[data-voice-state] .gaia-caption-live-waves span {
+    animation: none !important;
+  }
+}

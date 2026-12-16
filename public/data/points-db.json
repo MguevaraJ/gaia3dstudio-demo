@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T08:05:52.077Z",
+  "updatedAt": "2026-12-16T04:03:43.556Z",
   "experiences": {
     "gaia": {
       "punto-2": [
         {
           "id": "pt-portico-1",
           "nodeId": "portico",
-          "yaw": 160,
-          "pitch": -24,
+          "yaw": 152.45,
+          "pitch": -23.38,
           "arrivalYaw": 180
         },
         {
@@ -47,20 +47,6 @@
           "yaw": -159.03,
           "pitch": -13.57,
           "arrivalYaw": -126.05
-        },
-        {
-          "id": "pt-gaia-9-3",
-          "nodeId": "gaia-9",
-          "yaw": 75.43,
-          "pitch": -16.51,
-          "arrivalYaw": 0
-        },
-        {
-          "id": "pt-gaia-10-4",
-          "nodeId": "gaia-10",
-          "yaw": 107.11,
-          "pitch": -24.42,
-          "arrivalYaw": 0
         }
       ],
       "punto-3": [
@@ -104,6 +90,13 @@
           "arrivalYaw": 0
         },
         {
+          "id": "pt-gaia-14-4",
+          "nodeId": "gaia-14",
+          "yaw": 46,
+          "pitch": -36.04,
+          "arrivalYaw": 0
+        },
+        {
           "id": "pt-gaia-8-3",
           "nodeId": "gaia-8",
           "yaw": -90.24,
@@ -118,13 +111,6 @@
           "yaw": -162.78,
           "pitch": -27.82,
           "arrivalYaw": -85.94
-        },
-        {
-          "id": "pt-gaia-4-2",
-          "nodeId": "gaia-4",
-          "yaw": 32,
-          "pitch": -38,
-          "arrivalYaw": -28.65
         }
       ],
       "gaia-5": [
@@ -150,6 +136,39 @@
           "yaw": 120.2,
           "pitch": -12.14,
           "arrivalYaw": -68.75
+        }
+      ],
+      "gaia-13": [
+        {
+          "id": "pt-gaia-9-2",
+          "nodeId": "gaia-9",
+          "yaw": -62,
+          "pitch": -16,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-10-3",
+          "nodeId": "gaia-10",
+          "yaw": -115,
+          "pitch": -14,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-mxplu8k6",
+          "nodeId": "gaia-8",
+          "yaw": -175.56,
+          "pitch": -48.75,
+          "arrivalYaw": 0
+        }
+      ],
+      "gaia-12": [],
+      "gaia-14": [
+        {
+          "id": "pt-mxpi4rs7",
+          "nodeId": "gaia-8",
+          "yaw": 180,
+          "pitch": -16.69,
+          "arrivalYaw": 0
         }
       ]
     }

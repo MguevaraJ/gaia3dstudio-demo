@@ -31,7 +31,7 @@ export interface PointExperiencePanelOptions {
 }
 
 export interface PointExperiencePanelController {
-  open(point: ScenePoint, scenePoints: ScenePoint[]): void;
+  open(point: ScenePoint, scenePoints: ScenePoint[], preserveAudio?: boolean): void;
   close(): void;
   syncOrigin(): void;
   setAudioState(state: 'idle' | 'loading' | 'playing'): void;
@@ -60,6 +60,7 @@ function mountRenderer(
 
 const EXPAND_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
 const AUDIO_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const AUDIO_LOADING_SVG = `<svg class="point-exp-audio-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>`;
 
 export function createPointExperiencePanel(
   options: PointExperiencePanelOptions,
@@ -83,6 +84,10 @@ export function createPointExperiencePanel(
         <span class="point-exp-visited"></span>
       </div>
       <h2 class="point-exp-title"></h2>
+      <div class="point-exp-audio-status" data-panel-audio-status aria-live="polite" hidden>
+        <span class="point-exp-audio-indicator" aria-hidden="true"></span>
+        <span class="point-exp-audio-label" data-audio-label></span>
+      </div>
       <div class="point-exp-slot">
         <div class="point-exp-lab"></div>
       </div>
@@ -98,6 +103,10 @@ export function createPointExperiencePanel(
         <span class="point-exp-icon" data-dialog-icon></span>
         <h2 class="point-exp-dialog-title"></h2>
         <button type="button" class="point-exp-icon-btn point-exp-audio-btn" data-dialog-audio aria-label="Escuchar narración" title="Escuchar narración" hidden>${AUDIO_ICON_SVG}</button>
+        <div class="point-exp-audio-status" data-dialog-audio-status aria-live="polite" hidden>
+          <span class="point-exp-audio-indicator" aria-hidden="true"></span>
+          <span class="point-exp-audio-label" data-audio-label></span>
+        </div>
         <button type="button" class="point-exp-dialog-close" data-dialog-close aria-label="Volver al recorrido">×</button>
       </header>
       <div class="point-exp-dialog-slot"></div>
@@ -125,13 +134,16 @@ export function createPointExperiencePanel(
   const panelSlot = panel.querySelector<HTMLElement>('.point-exp-slot')!;
   const labEl = panel.querySelector<HTMLElement>('.point-exp-lab')!;
   const panelAudioBtn = panel.querySelector<HTMLButtonElement>('[data-panel-audio]')!;
+  const panelAudioStatus = panel.querySelector<HTMLElement>('[data-panel-audio-status]')!;
   const expandBtn = panel.querySelector<HTMLButtonElement>('[data-panel-expand]')!;
 
   const dialogIconEl = dialog.querySelector<HTMLElement>('[data-dialog-icon]')!;
   const dialogTitleEl = dialog.querySelector<HTMLElement>('.point-exp-dialog-title')!;
   const dialogAudioBtn = dialog.querySelector<HTMLButtonElement>('[data-dialog-audio]')!;
+  const dialogAudioStatus = dialog.querySelector<HTMLElement>('[data-dialog-audio-status]')!;
   const dialogSlot = dialog.querySelector<HTMLElement>('.point-exp-dialog-slot')!;
   const audioBtns = [panelAudioBtn, dialogAudioBtn];
+  const audioStatuses = [panelAudioStatus, dialogAudioStatus];
 
   const visitedIds = new Set<string>();
   let activePoint: ScenePoint | undefined;
@@ -145,13 +157,35 @@ export function createPointExperiencePanel(
   function syncAudioButtons() {
     const hasAudio = Boolean(currentAudioSrc);
     const active = audioState !== 'idle';
-    const label = active ? 'Detener narración' : 'Repetir narración';
+    const isLoading = audioState === 'loading';
+    const label = isLoading
+      ? 'Descargando audio…'
+      : active
+        ? 'Detener narración'
+        : 'Repetir narración';
+    const iconSvg = isLoading ? AUDIO_LOADING_SVG : AUDIO_ICON_SVG;
     for (const btn of audioBtns) {
       btn.hidden = !hasAudio;
+      if (btn.dataset.state !== audioState) {
+        btn.innerHTML = iconSvg;
+      }
       btn.dataset.state = audioState;
       btn.setAttribute('aria-pressed', String(active));
+      btn.setAttribute('aria-busy', String(isLoading));
       btn.setAttribute('aria-label', label);
       btn.title = label;
+    }
+    const statusText = isLoading ? 'Descargando audio…' : 'Reproduciendo audio';
+    for (const statusEl of audioStatuses) {
+      if (!hasAudio || !active) {
+        statusEl.hidden = true;
+        delete statusEl.dataset.state;
+        continue;
+      }
+      statusEl.hidden = false;
+      statusEl.dataset.state = audioState;
+      const labelEl = statusEl.querySelector<HTMLElement>('[data-audio-label]');
+      if (labelEl) labelEl.textContent = statusText;
     }
   }
 
@@ -229,7 +263,6 @@ export function createPointExperiencePanel(
 
   function closeInternal(notify: boolean, immediate = false) {
     currentAudioSrc = undefined;
-    onStopAudio?.();
     syncAudioButtons();
     closeDialog();
     const wasOpen = panel.matches(':popover-open');
@@ -255,7 +288,7 @@ export function createPointExperiencePanel(
     onSelectPoint(target);
   }
 
-  function open(point: ScenePoint, scenePoints: ScenePoint[]) {
+  function open(point: ScenePoint, scenePoints: ScenePoint[], preserveAudio = false) {
     const exp = point.experience;
     if (!exp) return;
 
@@ -281,6 +314,8 @@ export function createPointExperiencePanel(
     expandBtn.setAttribute('aria-label', exp.exploreLabel);
     expandBtn.title = exp.exploreLabel;
 
+    let suppressInitialSpeak = preserveAudio && audioState !== 'idle';
+
     const callbacks: ExperienceRendererCallbacks = {
       onNextStage: () => {
         if (stagePoints.length <= 1) return;
@@ -294,12 +329,17 @@ export function createPointExperiencePanel(
       onSpeak: (src) => {
         currentAudioSrc = src;
         syncAudioButtons();
+        if (suppressInitialSpeak) {
+          suppressInitialSpeak = false;
+          return;
+        }
         if (src) onSpeakAudio?.(src);
         else onStopAudio?.();
       },
     };
 
     instance = mountRenderer(labEl, exp, callbacks);
+    suppressInitialSpeak = false;
     tourRoot.dataset.pointExperienceOpen = 'true';
 
     morph.open({

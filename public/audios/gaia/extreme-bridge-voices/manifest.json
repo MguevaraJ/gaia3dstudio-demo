@@ -1,0 +1,81 @@
+{
+  "modelId": "eleven_multilingual_v2",
+  "updatedAt": "2026-12-16T10:13:28.611Z",
+  "items": {
+    "sport-01": {
+      "fileName": "sport-01.mp3",
+      "hash": "f82f8b7cf0887042be13ded9c295b4384b86eb1ede80bcf5f932a17d5118b967",
+      "bytes": 85724
+    },
+    "sport-00": {
+      "fileName": "sport-00.mp3",
+      "hash": "1dbdb0d5180a43ede6f2db8ea66643e17dd5642c1461c398268b271ce46f48d4",
+      "bytes": 107876
+    },
+    "sport-03": {
+      "fileName": "sport-03.mp3",
+      "hash": "618276f457693a766a5cf7981598f44a3d6a9e5b48b0b750281ec2da8ecd3fa6",
+      "bytes": 70260
+    },
+    "sport-02": {
+      "fileName": "sport-02.mp3",
+      "hash": "ca68a7b646c5c2ecc7bfb2ae058ca909289ff06a27e35c8cfa583dc6d3f096e3",
+      "bytes": 94083
+    },
+    "sport-04": {
+      "fileName": "sport-04.mp3",
+      "hash": "23b9a680e58c00547632c8f10ad90d5b8c11fba06d6a57dd2d90e909fd92c150",
+      "bytes": 91576
+    },
+    "sport-05": {
+      "fileName": "sport-05.mp3",
+      "hash": "8975c79d7b1f777006153331d641f974a0dcae5c8885c02556dd091594577db5",
+      "bytes": 114145
+    },
+    "sport-06": {
+      "fileName": "sport-06.mp3",
+      "hash": "05a3f00dbc91c371911addac29724495277106cd0d167affd37e819643ec86ef",
+      "bytes": 89486
+    },
+    "sport-07": {
+      "fileName": "sport-07.mp3",
+      "hash": "3dbcbf0f4da399e74adf4e03d7efd0890e4adb914611b13aad988a534d2894e4",
+      "bytes": 81127
+    },
+    "sport-08": {
+      "fileName": "sport-08.mp3",
+      "hash": "16272403d6cfa4ffdc89052fbaf5e617d12391bb5dc2e3abd956b88396cfea24",
+      "bytes": 94083
+    },
+    "sport-09": {
+      "fileName": "sport-09.mp3",
+      "hash": "15957f79838614ea77b60c260b7e1d39830e1b7e71f4d77d302ceabe3f4e1235",
+      "bytes": 86560
+    },
+    "sport-10": {
+      "fileName": "sport-10.mp3",
+      "hash": "ba5042cf8a5a8d4dbef4248191d9fd0076f7682b7c05e83433496b22e9606947",
+      "bytes": 94501
+    },
+    "sport-11": {
+      "fileName": "sport-11.mp3",
+      "hash": "c34ad0bf60d7b7fd5f855a3b916f204741289b34ad4cf53ac86cedd575268ae2",
+      "bytes": 103696
+    },
+    "sport-12": {
+      "fileName": "sport-12.mp3",
+      "hash": "0c1a26de7b7aa005656516d461953e25fff7b651665f1a5a2a065d4652d48124",
+      "bytes": 102025
+    },
+    "sport-13": {
+      "fileName": "sport-13.mp3",
+      "hash": "c0691ee4eabec6e641e57a68264342caf5b1e83b08f529a2bba336267a8a733b",
+      "bytes": 101189
+    },
+    "sport-14": {
+      "fileName": "sport-14.mp3",
+      "hash": "aa2207e8fbc29fb7e536d13b09de3b3ba631f1d6aae07e30c43be36989a538c3",
+      "bytes": 131282
+    }
+  }
+}

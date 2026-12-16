@@ -27,7 +27,7 @@ VIDEO_SIZE = (4096, 2048)
 VIDEO_CRF = "23"
 VIDEO_FILENAME = "video.mp4"
 
-GAIA_SCENES: tuple[tuple[str, str, str | None], ...] = (
+GAIA_SCENES: tuple[tuple[str, str | None, str | None], ...] = (
     ("portico", "ENTRADA Y HALL PRINCIPAL/1.jpg", None),
     ("punto-2", "ENTRADA Y HALL PRINCIPAL/2.jpg", None),
     ("punto-3", "ENTRADA Y HALL PRINCIPAL/3.jpg", "ENTRADA Y HALL PRINCIPAL/3 video.mp4"),
@@ -39,6 +39,9 @@ GAIA_SCENES: tuple[tuple[str, str, str | None], ...] = (
     ("gaia-9", "ZONA DE TURISMO/9.jpg", "ZONA DE TURISMO/9.mp4"),
     ("gaia-10", "ZONA DE TURISMO/10.jpg", "ZONA DE TURISMO/10.mp4"),
     ("gaia-11", "ZONA DE TURISMO/11.jpg", None),
+    ("gaia-12", None, "ZONA DE TURISMO/12.mp4"),
+    ("gaia-13", "ZONA DE TURISMO/13.jpg", "ZONA DE TURISMO/13 video.mp4"),
+    ("gaia-14", "ZONA DE TURISMO/14.jpg", None),
 )
 
 
@@ -125,24 +128,46 @@ def transcode_video(source: Path, dest_file: Path) -> None:
     tmp_file.replace(dest_file)
 
 
+def extract_video_frame(video_source: Path, dest_frame: Path) -> None:
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(video_source),
+            "-frames:v",
+            "1",
+            "-q:v",
+            "2",
+            str(dest_frame),
+        ],
+        check=True,
+    )
+
+
 def process_one(
     slug: str,
-    rel_file: str,
+    rel_file: str | None,
     rel_video: str | None,
     source_root: Path,
     output_dir: Path,
     overwrite: bool,
 ) -> tuple[str, str]:
-    source = source_root / rel_file
-    if not source.is_file():
-        raise FileNotFoundError(f"No existe la imagen fuente para {slug}: {source}")
     video_source = (source_root / rel_video) if rel_video else None
     if video_source is not None and not video_source.is_file():
         raise FileNotFoundError(f"No existe el video fuente para {slug}: {video_source}")
 
+    source = (source_root / rel_file) if rel_file else None
+    if source is not None and not source.is_file():
+        raise FileNotFoundError(f"No existe la imagen fuente para {slug}: {source}")
+    if source is None and video_source is None:
+        raise ValueError(f"La escena {slug} debe tener imagen o video fuente.")
+
     dest = output_dir / slug
     meta = read_meta(dest)
-    fingerprint = compute_fingerprint(source)
+    fingerprint = compute_fingerprint(source if source is not None else video_source)
     video_fp = compute_fingerprint(video_source) if video_source is not None else None
 
     img_ok = not overwrite and is_image_up_to_date(dest, fingerprint, meta)
@@ -152,21 +177,32 @@ def process_one(
 
     dest.mkdir(parents=True, exist_ok=True)
     if not img_ok:
-        with Image.open(source) as raw:
-            panorama = raw.convert("RGB") if raw.mode != "RGB" else raw
-            panorama.resize(PREVIEW_SIZE, Image.Resampling.LANCZOS).save(
-                dest / "preview.jpg", quality=JPEG_QUALITY, optimize=True
-            )
-            for width in WIDTHS:
-                height = width // 2
-                level = dest / str(width)
-                level.mkdir(exist_ok=True)
-                resized = panorama if panorama.width == width else panorama.resize((width, height), Image.Resampling.LANCZOS)
-                for row, top in enumerate(range(0, height, TILE_SIZE)):
-                    for col, left in enumerate(range(0, width, TILE_SIZE)):
-                        resized.crop((left, top, left + TILE_SIZE, top + TILE_SIZE)).save(
-                            level / f"{col}-{row}.jpg", quality=JPEG_QUALITY, optimize=True
-                        )
+        tmp_frame: Path | None = None
+        img_source = source
+        if img_source is None:
+            assert video_source is not None
+            tmp_frame = dest / "_frame0.jpg"
+            extract_video_frame(video_source, tmp_frame)
+            img_source = tmp_frame
+        try:
+            with Image.open(img_source) as raw:
+                panorama = raw.convert("RGB") if raw.mode != "RGB" else raw
+                panorama.resize(PREVIEW_SIZE, Image.Resampling.LANCZOS).save(
+                    dest / "preview.jpg", quality=JPEG_QUALITY, optimize=True
+                )
+                for width in WIDTHS:
+                    height = width // 2
+                    level = dest / str(width)
+                    level.mkdir(exist_ok=True)
+                    resized = panorama if panorama.width == width else panorama.resize((width, height), Image.Resampling.LANCZOS)
+                    for row, top in enumerate(range(0, height, TILE_SIZE)):
+                        for col, left in enumerate(range(0, width, TILE_SIZE)):
+                            resized.crop((left, top, left + TILE_SIZE, top + TILE_SIZE)).save(
+                                level / f"{col}-{row}.jpg", quality=JPEG_QUALITY, optimize=True
+                            )
+        finally:
+            if tmp_frame is not None and tmp_frame.exists():
+                tmp_frame.unlink()
 
         tw, th = THUMB_SIZE
         subprocess.run(
@@ -185,7 +221,7 @@ def process_one(
         elif out_video.exists():
             out_video.unlink()
 
-    new_meta = {"slug": slug, "file": rel_file, **fingerprint}
+    new_meta = {"slug": slug, "file": rel_file or rel_video, **fingerprint}
     if video_fp is not None and rel_video is not None:
         new_meta.update(
             {

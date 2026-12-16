@@ -1,0 +1,946 @@
+/* ── Perspective-locked 3D Glass Steps spanning full bridge plank width (gaia-13) ── */
+.extreme-steps-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.extreme-step-plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 96px;
+  transform-origin: 0 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform, opacity;
+  opacity: 0.28;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--step-delay, 0ms);
+}
+
+.extreme-steps-layer.hud-open .extreme-step-plate {
+  opacity: 0.88;
+}
+
+.extreme-step-plate:hover,
+.extreme-step-plate:focus-visible,
+.extreme-step-plate.active {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+.extreme-step-glass {
+  position: absolute;
+  inset: 1px;
+  border-radius: 8px;
+  border: 2px solid color-mix(in srgb, var(--step-tone) 82%, #fff8e6);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--step-tone) 46%, transparent) 0%,
+    rgba(20, 36, 31, 0.26) 50%,
+    color-mix(in srgb, var(--step-tone) 54%, transparent) 100%
+  );
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--step-tone) 48%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--step-tone) 38%, transparent);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.extreme-step-plate.active .extreme-step-glass,
+.extreme-step-plate:focus-visible .extreme-step-glass {
+  border-color: #fff8e6;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--step-tone) 68%, transparent) 0%,
+    color-mix(in srgb, var(--step-tone) 24%, rgba(20, 36, 31, 0.34)) 50%,
+    color-mix(in srgb, var(--step-tone) 76%, transparent) 100%
+  );
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--step-tone) 76%, transparent),
+    inset 0 0 20px rgba(255, 250, 236, 0.42);
+}
+
+.extreme-step-num {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #fffdf7;
+  text-shadow:
+    0 2px 8px rgba(12, 24, 21, 0.85),
+    0 0 14px var(--step-tone);
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.extreme-steps-layer.hud-open .extreme-step-num,
+.extreme-step-plate:hover .extreme-step-num {
+  opacity: 1;
+}
+
+/* ── Closed-State Holographic Adrenaline Pulse Beacon over the Bridge ── */
+.extreme-beacon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 196px;
+  height: 174px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.extreme-beacon-beam {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  top: 52%;
+  bottom: 0;
+  background: radial-gradient(
+    ellipse at bottom,
+    rgba(255, 215, 130, 0.46),
+    rgba(125, 232, 220, 0.2) 48%,
+    transparent 78%
+  );
+  clip-path: polygon(10% 0, 90% 0, 58% 100%, 42% 100%);
+  pointer-events: none;
+}
+
+.extreme-beacon-waves {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.extreme-beacon-wave {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 215, 130, 0.72);
+  box-shadow: 0 0 14px rgba(125, 232, 220, 0.45);
+  animation: extreme-beacon-ripple 2.8s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
+}
+
+.extreme-beacon-wave-2 {
+  border-color: rgba(125, 232, 220, 0.68);
+  animation-delay: 1.4s;
+}
+
+.extreme-beacon-core {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 22px rgba(10, 22, 18, 0.58)) drop-shadow(0 0 16px rgba(255, 215, 130, 0.42));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+}
+
+.extreme-beacon-dial {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.extreme-beacon-needle {
+  transform-origin: 60px 62px;
+  animation: extreme-beacon-sweep 3.4s ease-in-out infinite;
+}
+
+.extreme-beacon-tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--hud-shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.extreme-beacon-kicker {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--aqua);
+  line-height: 1.15;
+}
+
+.extreme-beacon-title {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--ink);
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.extreme-beacon:is(:hover, :focus-visible) .extreme-beacon-core {
+  transform: scale(1.1) translateY(-3px);
+  filter: drop-shadow(0 12px 26px rgba(10, 22, 18, 0.65)) drop-shadow(0 0 24px rgba(194, 242, 239, 0.7));
+}
+
+.extreme-beacon:is(:hover, :focus-visible) .extreme-beacon-tag {
+  border-color: var(--aqua);
+  background: var(--control-hover);
+  transform: translateY(-2px);
+}
+
+/* ── Position real Gaia (#gaia-float) centered above the bridge HUD ── */
+#tour[data-extreme-open="true"] .gaia-float:not([data-dragging="true"]):not([data-panel-open="true"]) {
+  left: 50%;
+  top: max(calc(50px + env(safe-area-inset-top)), 10dvh);
+}
+
+#tour[data-extreme-open="true"] .gaia-float:not([data-panel-open="true"]) .gaia-caption-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#tour[data-extreme-open="true"] .laguna-return-btn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Main Floating HUD Overlay with Staggered Choreographed Entrance ── */
+.extreme-overlay {
+  --extreme-tone: #ffd782;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+
+.extreme-overlay.open {
+  opacity: 1;
+}
+
+.extreme-hud-header {
+  position: absolute;
+  top: calc(max(calc(50px + env(safe-area-inset-top)), 10dvh) + 46px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-14px) scale(0.92);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(600px, calc(100vw - 28px));
+  padding: 8px 10px 8px 18px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--hud-shadow);
+  pointer-events: auto;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    opacity 0.34s ease 80ms;
+}
+
+.extreme-overlay.open .extreme-hud-header {
+  transform: translateX(-50%) translateY(0) scale(1);
+  opacity: 1;
+}
+
+.extreme-hud-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.extreme-hud-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--aqua);
+  line-height: 1.2;
+}
+
+.extreme-hud-desc {
+  font-size: 0.86rem;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.extreme-voice-icon,
+.extreme-close-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--control-border);
+  background: var(--control);
+  color: var(--ink);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.extreme-voice-icon svg,
+.extreme-close-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.extreme-voice-icon:hover,
+.extreme-voice-icon:focus-visible,
+.extreme-close-icon:hover,
+.extreme-close-icon:focus-visible {
+  background: var(--control-hover);
+  border-color: var(--aqua);
+  transform: scale(1.06);
+}
+
+/* ── Active Level Indicator Pill centered above the bridge horizon ── */
+.extreme-level-banner {
+  position: absolute;
+  top: calc(max(calc(50px + env(safe-area-inset-top)), 10dvh) + 110px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px) scale(0.88);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 200ms,
+    opacity 0.32s ease 200ms;
+}
+
+.extreme-overlay.open .extreme-level-banner {
+  transform: translateX(-50%) translateY(0) scale(1);
+  opacity: 1;
+}
+
+.extreme-level-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--extreme-tone) 78%, #fff1d7);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    var(--hud-shadow),
+    0 0 18px color-mix(in srgb, var(--extreme-tone) 34%, transparent);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.extreme-level-pill::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  width: 12px;
+  height: 7px;
+  transform: translateX(-50%);
+  background: var(--extreme-tone);
+  clip-path: polygon(0 0, 50% 65%, 100% 0, 50% 100%);
+  opacity: 0.9;
+}
+
+/* ── Left Floating Panel: Adventure Cards ── */
+.extreme-adventures-panel {
+  position: absolute;
+  left: var(--hud-left, 24px);
+  top: 54%;
+  transform: translateY(-50%) translateX(-34px);
+  opacity: 0;
+  width: clamp(238px, 22vw, 292px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+    opacity 0.36s ease 120ms;
+}
+
+.extreme-overlay.open .extreme-adventures-panel {
+  transform: translateY(-50%) translateX(0);
+  opacity: 1;
+}
+
+.extreme-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--hud-shadow);
+}
+
+.extreme-panel-code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--extreme-tone) 24%, rgba(20, 36, 31, 0.85));
+  border: 1px solid color-mix(in srgb, var(--extreme-tone) 75%, #fff1d7);
+  color: var(--extreme-tone);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.extreme-panel-head h3 {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.extreme-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.extreme-sport-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--hud-shadow);
+  color: var(--ink);
+  text-align: left;
+  opacity: 0;
+  transform: translateX(-18px);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--card-delay, 0ms),
+    opacity 0.3s ease var(--card-delay, 0ms),
+    border-color 0.22s ease,
+    background 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.extreme-overlay.open .extreme-sport-card {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.extreme-overlay.open .extreme-sport-card:hover,
+.extreme-overlay.open .extreme-sport-card:focus-visible {
+  transition-delay: 0ms;
+  transform: translateX(5px);
+  border-color: var(--extreme-tone);
+  background: var(--control-hover);
+  box-shadow:
+    var(--hud-shadow),
+    0 0 18px color-mix(in srgb, var(--extreme-tone) 32%, transparent);
+}
+
+.extreme-sport-thumb {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 233, 194, 0.75);
+  background-size: 500% 300%;
+  box-shadow: 0 2px 8px rgba(8, 18, 15, 0.5);
+}
+
+.extreme-sport-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.extreme-sport-chevron {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.85;
+  transition: transform 0.2s ease;
+}
+
+.extreme-sport-card:hover .extreme-sport-chevron {
+  transform: translateX(2px);
+  color: var(--extreme-tone);
+}
+
+/* ── Right Floating Panel: Semicircular Adrenaline Gauge ── */
+.extreme-meter-panel {
+  position: absolute;
+  right: var(--hud-right, 24px);
+  top: 54%;
+  transform: translateY(-50%) translateX(34px) scale(0.94);
+  opacity: 0;
+  width: clamp(220px, 20vw, 268px);
+  padding: 14px 16px 14px;
+  border-radius: 134px 134px 22px 22px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--hud-shadow);
+  text-align: center;
+  pointer-events: auto;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 150ms,
+    opacity 0.38s ease 150ms;
+}
+
+.extreme-overlay.open .extreme-meter-panel {
+  transform: translateY(-50%) translateX(0) scale(1);
+  opacity: 1;
+}
+
+.extreme-gauge-svg {
+  width: 100%;
+  display: block;
+}
+
+.extreme-gauge-title {
+  fill: var(--gold);
+  font-weight: 600;
+}
+
+.extreme-needle {
+  transform-origin: 130px 134px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 4px rgba(16, 23, 20, 0.75));
+}
+
+.extreme-needle-hub {
+  fill: var(--extreme-tone);
+  transition: fill 0.3s ease;
+}
+
+.extreme-meter-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(255, 233, 194, 0.26);
+}
+
+.extreme-meter-code {
+  color: var(--extreme-tone);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: color 0.25s ease;
+}
+
+.extreme-meter-name {
+  color: var(--ink);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.extreme-meter-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.extreme-heartbeat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: var(--control-border);
+  background: var(--control);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.extreme-heartbeat-btn:hover,
+.extreme-heartbeat-btn:focus-visible,
+.extreme-heartbeat-btn.active {
+  background: var(--control-hover);
+  border-color: var(--extreme-tone);
+}
+
+.extreme-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 233, 194, 0.55);
+}
+
+.extreme-heartbeat-btn.active .extreme-pulse-dot {
+  background: var(--extreme-tone);
+  box-shadow: 0 0 8px var(--extreme-tone);
+  animation: extreme-pulse 0.9s ease-in-out infinite;
+}
+
+/* ── Sport Detail Modal (<dialog>) emerging from Gaia's orb ── */
+.extreme-detail-dialog {
+  --extreme-tone: #ffd782;
+  padding: 0;
+  width: min(92vw, 720px);
+  border: var(--border);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(31, 50, 44, 0.96), rgba(18, 32, 27, 0.98));
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(8, 16, 13, 0.72);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.extreme-detail-dialog::backdrop {
+  background: rgba(10, 20, 17, 0.68);
+  backdrop-filter: blur(6px);
+}
+
+.extreme-detail-body {
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: stretch;
+}
+
+.extreme-detail-media {
+  min-height: 280px;
+  background-size: 500% 300%;
+  background-repeat: no-repeat;
+}
+
+.extreme-detail-copy {
+  padding: 28px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.extreme-detail-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--extreme-tone) 75%, #fff1d7);
+  background: color-mix(in srgb, var(--extreme-tone) 18%, rgba(20, 36, 31, 0.8));
+  color: var(--extreme-tone);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.extreme-detail-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #fffdf7;
+  line-height: 1.2;
+}
+
+.extreme-detail-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: rgba(255, 241, 215, 0.88);
+}
+
+.extreme-reveal-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(194, 242, 239, 0.45);
+  background: rgba(34, 62, 56, 0.78);
+  color: var(--aqua);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.extreme-reveal-btn:hover,
+.extreme-reveal-btn:focus-visible {
+  background: var(--control-hover);
+  border-color: var(--aqua);
+}
+
+.extreme-reveal-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  transition: transform 0.22s ease;
+}
+
+.extreme-reveal-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.extreme-detail-places:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 18px 12px;
+  border-top: 1px solid rgba(255, 233, 194, 0.22);
+  background: rgba(14, 26, 22, 0.72);
+  text-align: center;
+}
+
+.extreme-place-card {
+  padding: 4px 10px;
+}
+
+.extreme-place-card + .extreme-place-card {
+  border-left: 1px solid rgba(255, 233, 194, 0.2);
+}
+
+.extreme-place-card small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  color: var(--aqua);
+}
+
+.extreme-place-card strong {
+  display: block;
+  margin: 6px 0 3px;
+  font-size: 1rem;
+  font-weight: 650;
+  color: #fffdf7;
+}
+
+.extreme-place-card span {
+  font-size: 0.82rem;
+  color: rgba(255, 241, 215, 0.78);
+}
+
+.extreme-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--control-border);
+  background: rgba(20, 36, 31, 0.78);
+  color: var(--ink);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.extreme-dialog-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.extreme-dialog-close:hover,
+.extreme-dialog-close:focus-visible {
+  background: var(--control-hover);
+  border-color: var(--aqua);
+}
+
+@keyframes extreme-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.45); opacity: 1; }
+}
+
+@keyframes extreme-beacon-ripple {
+  0% { transform: scale(0.76); opacity: 0.85; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+@keyframes extreme-beacon-sweep {
+  0%, 100% { transform: rotate(-42deg); }
+  50% { transform: rotate(42deg); }
+}
+
+/* ── Mobile / Portrait Responsive Layout ── */
+@media (max-width: 820px), (orientation: portrait) {
+  .extreme-hud-header {
+    border-radius: 20px;
+    padding: 8px 10px 8px 14px;
+  }
+
+  .extreme-hud-desc {
+    white-space: normal;
+    font-size: 0.8rem;
+  }
+
+  .extreme-level-banner {
+    display: none;
+  }
+
+  .extreme-meter-panel {
+    top: auto;
+    right: 12px;
+    bottom: max(168px, calc(env(safe-area-inset-bottom) + 164px));
+    transform: translateY(20px) scale(0.94);
+    width: 158px;
+    padding: 10px 10px 8px;
+    border-radius: 80px 80px 16px 16px;
+  }
+
+  .extreme-overlay.open .extreme-meter-panel {
+    transform: translateY(0) scale(1);
+  }
+
+  .extreme-meter-readout {
+    padding-top: 4px;
+    gap: 5px;
+  }
+
+  .extreme-meter-code,
+  .extreme-meter-name {
+    font-size: 0.76rem;
+  }
+
+  .extreme-meter-actions {
+    margin-top: 6px;
+  }
+
+  .extreme-heartbeat-btn {
+    padding: 3px 9px;
+    font-size: 0.66rem;
+  }
+
+  .extreme-adventures-panel {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateY(24px);
+    width: auto;
+    gap: 6px;
+  }
+
+  .extreme-overlay.open .extreme-adventures-panel {
+    transform: translateY(0);
+  }
+
+  .extreme-panel-head {
+    align-self: flex-start;
+    padding: 5px 12px;
+  }
+
+  .extreme-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .extreme-sport-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-radius: 16px;
+    padding: 8px 6px;
+    gap: 6px;
+    transform: translateY(14px);
+  }
+
+  .extreme-overlay.open .extreme-sport-card {
+    transform: translateY(0);
+  }
+
+  .extreme-overlay.open .extreme-sport-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .extreme-sport-thumb {
+    width: 42px;
+    height: 42px;
+  }
+
+  .extreme-sport-name {
+    font-size: 0.74rem;
+  }
+
+  .extreme-sport-chevron {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .extreme-detail-body {
+    grid-template-columns: 1fr;
+  }
+
+  .extreme-detail-media {
+    min-height: 200px;
+    max-height: 240px;
+  }
+
+  .extreme-detail-copy {
+    padding: 18px 16px 16px;
+  }
+
+  .extreme-detail-title {
+    font-size: 1.25rem;
+  }
+
+  .extreme-place-card strong {
+    font-size: 0.88rem;
+  }
+
+  .extreme-place-card span {
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extreme-steps-layer *,
+  .extreme-beacon *,
+  .extreme-overlay *,
+  .extreme-detail-dialog * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

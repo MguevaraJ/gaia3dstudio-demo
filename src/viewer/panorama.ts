@@ -28,6 +28,10 @@ import {
   type OverrideVideoLoopRange,
   type OverrideVideoOptions,
 } from './panorama-video';
+import {
+  createPanoramaImageOverlay,
+  type ImageOverrideOptions,
+} from './panorama-image-override';
 
 export interface PanoramaCameraState {
   yaw: number;
@@ -220,6 +224,7 @@ export function createPanorama(
   if (!tour) throw new Error('El navegador no permite mostrar la vista 360°.');
 
   const videoOverlay = createPanoramaVideoOverlay(viewer, container, panoramaPath);
+  const imageOverlay = createPanoramaImageOverlay(viewer);
 
   const tourHotspots = createTourHotspotsController({
     container,
@@ -401,7 +406,7 @@ export function createPanorama(
   for (const scene of activeScenes) {
     if (onProductHotspot && scene.products.length) {
       const entries = scene.products.map((product) => {
-        const position = viewer.dataHelper.cleanPosition(product.position);
+        const position = viewer.dataHelper.cleanPosition(product.hotspotPosition ?? product.position);
         const vector = viewer.dataHelper.sphericalCoordsToVector3(position);
         const unitVector = vector.clone().normalize();
         const anchor = createSphericalAnchor(
@@ -606,6 +611,7 @@ export function createPanorama(
       activeTransitionLoaderToken = undefined;
     }
     activateSceneHotspots(id);
+    imageOverlay.clearImage(0);
     videoOverlay.setScene(sceneById.get(id));
     onSceneChange(id);
     if (initialTilesSettled) {
@@ -1054,6 +1060,15 @@ export function createPanorama(
     },
     stopVideoOverride(fadeOutMs?: number) {
       return videoOverlay.stopOverride(fadeOutMs);
+    },
+    preloadImageOverride(src: string) {
+      imageOverlay.preload(src);
+    },
+    setImageOverride(src: string, options?: ImageOverrideOptions) {
+      imageOverlay.setImage(src, options);
+    },
+    clearImageOverride(fadeOutMs?: number) {
+      imageOverlay.clearImage(fadeOutMs);
     },
   };
 }

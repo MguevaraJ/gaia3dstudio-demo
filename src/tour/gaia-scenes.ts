@@ -1,5 +1,6 @@
 import type { Scene, SceneCategory } from './manifest';
 import { coffeeOriginPoints } from './coffee-origin-points';
+import { BOUTIQUE_STORE_PRODUCTS, CAFE_STORE_PRODUCTS } from './store-products';
 
 export const gaiaCategories: SceneCategory[] = [
   {
@@ -15,7 +16,7 @@ export const gaiaCategories: SceneCategory[] = [
   {
     id: 'zona-turismo',
     name: 'Zona de Turismo',
-    sceneIds: ['gaia-8', 'gaia-9', 'gaia-10', 'gaia-11'],
+    sceneIds: ['gaia-8', 'gaia-9', 'gaia-10', 'gaia-11', 'gaia-12', 'gaia-13', 'gaia-14'],
   },
 ];
 
@@ -43,6 +44,7 @@ export const gaiaExtraScenes: Scene[] = [
       { nodeId: 'punto-3', position: { yaw: '-130deg', pitch: '-26deg' }, arrivalYaw: -1.4 },
       { nodeId: 'gaia-9', position: { yaw: '100deg', pitch: '-34deg' }, arrivalYaw: 0 },
       { nodeId: 'gaia-8', position: { yaw: '158deg', pitch: '-22deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-13', position: { yaw: '76deg', pitch: '-16deg' }, arrivalYaw: 0 },
     ],
   },
   {
@@ -50,7 +52,7 @@ export const gaiaExtraScenes: Scene[] = [
     name: 'Tienda de Café',
     description:
       'Boutique interior dedicada al café de origen, con estanterías curvas de madera, barra de degustación y salida directa al cafetal.',
-    products: [],
+    products: CAFE_STORE_PRODUCTS,
     points: [
       {
         label: 'Exhibición de cafés de origen',
@@ -84,7 +86,7 @@ export const gaiaExtraScenes: Scene[] = [
     name: 'Boutique Gaia',
     description:
       'Pabellón comercial circular con lucernario vegetal, exhibición de moda sostenible y ventanales curvos hacia los jardines.',
-    products: [],
+    products: BOUTIQUE_STORE_PRODUCTS,
     points: [
       {
         label: 'Lucernario ajardinado',
@@ -122,8 +124,6 @@ export const gaiaExtraScenes: Scene[] = [
     links: [
       { nodeId: 'punto-2', position: { yaw: '-150deg', pitch: '-24deg' }, arrivalYaw: -2.2 },
       { nodeId: 'gaia-4', position: { yaw: '-82deg', pitch: '-24deg' }, arrivalYaw: 0 },
-      { nodeId: 'gaia-9', position: { yaw: '76deg', pitch: '-22deg' }, arrivalYaw: 0 },
-      { nodeId: 'gaia-10', position: { yaw: '108deg', pitch: '-32deg' }, arrivalYaw: 0 },
     ],
   },
   {
@@ -149,6 +149,7 @@ export const gaiaExtraScenes: Scene[] = [
       { nodeId: 'gaia-8', position: { yaw: '-165deg', pitch: '-28deg' }, arrivalYaw: -1.5 },
       { nodeId: 'gaia-4', position: { yaw: '32deg', pitch: '-38deg' }, arrivalYaw: -0.5 },
       { nodeId: 'gaia-10', position: { yaw: '4deg', pitch: '-26deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-13', position: { yaw: '48deg', pitch: '-16deg' }, arrivalYaw: 0 },
     ],
   },
   {
@@ -167,6 +168,8 @@ export const gaiaExtraScenes: Scene[] = [
     ],
     links: [
       { nodeId: 'gaia-11', position: { yaw: '0deg', pitch: '-24deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-12', position: { yaw: '91deg', pitch: '-18deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-14', position: { yaw: '52deg', pitch: '-16deg' }, arrivalYaw: 0 },
       { nodeId: 'gaia-9', position: { yaw: '-78deg', pitch: '-42deg' }, arrivalYaw: 0 },
       { nodeId: 'gaia-8', position: { yaw: '-118deg', pitch: '-42deg' }, arrivalYaw: -1.5 },
     ],
@@ -191,6 +194,89 @@ export const gaiaExtraScenes: Scene[] = [
     ],
     links: [
       { nodeId: 'gaia-10', position: { yaw: '-145deg', pitch: '-24deg' }, arrivalYaw: Math.PI },
+    ],
+  },
+  {
+    id: 'gaia-12',
+    name: 'Ascensor al Acuario',
+    description:
+      'Cabina panorámica de cristal que conecta el muelle de la isla con el acuario submarino bajo la laguna.',
+    videoPanorama: true,
+    products: [],
+    points: [
+      {
+        label: 'Puerta al muelle',
+        description: 'Acceso directo desde la pasarela de madera hacia el descenso submarino.',
+        position: { yaw: '0deg', pitch: '-4deg' },
+      },
+      {
+        label: 'Vista a la Suite del Lago',
+        description: 'Perspectiva panorámica de la isla circular y el pabellón de hospedaje.',
+        position: { yaw: '44deg', pitch: '2deg' },
+      },
+    ],
+    links: [
+      { nodeId: 'gaia-10', position: { yaw: '0deg', pitch: '-22deg' }, arrivalYaw: -1.5 },
+    ],
+  },
+  {
+    id: 'gaia-13',
+    name: 'Puente de la Cascada',
+    description:
+      'Mirador de madera y puente colgante sobre las cascadas que descienden entre rocas volcánicas y palmeras hacia la laguna.',
+    videoPanorama: true,
+    products: [],
+    points: [
+      {
+        label: 'Puente colgante',
+        description: 'Pasarela peatonal elevada que cruza el islote central entre caídas de agua.',
+        position: { yaw: '0deg', pitch: '-4deg' },
+      },
+      {
+        label: 'Cascada principal',
+        description: 'Salto de agua cristalina que alimenta la laguna turquesa del parque.',
+        position: { yaw: '-18deg', pitch: '-2deg' },
+      },
+      {
+        label: 'Islote rocoso y saltos de agua',
+        description: 'Formación natural cubierta de palmeras, helechos y terrazas de agua.',
+        position: { yaw: '68deg', pitch: '6deg' },
+      },
+    ],
+    links: [
+      { nodeId: 'gaia-4', position: { yaw: '-6deg', pitch: '-18deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-9', position: { yaw: '-62deg', pitch: '-16deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-10', position: { yaw: '-115deg', pitch: '-14deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-14', position: { yaw: '-166deg', pitch: '-16deg' }, arrivalYaw: 0 },
+    ],
+  },
+  {
+    id: 'gaia-14',
+    name: 'Cafetería del Lago',
+    description:
+      'Pabellón gastronómico bajo cubierta orgánica de cristal junto al agua, con estación culinaria central, barra de degustación y terrazas panorámicas.',
+    products: [],
+    points: [
+      {
+        label: 'Estación culinaria',
+        description: 'Isla central de mosaico y cocina en vivo rodeada de especias y cerámica artesanal.',
+        position: { yaw: '0deg', pitch: '-6deg' },
+      },
+      {
+        label: 'Barra de degustación',
+        description: 'Exhibición gastronómica de sabores locales frente a la cascada.',
+        position: { yaw: '-98deg', pitch: '-8deg' },
+      },
+      {
+        label: 'Terraza sobre el lago',
+        description: 'Mesas sombreadas con vista directa al embarcadero, la cascada y la isla.',
+        position: { yaw: '-150deg', pitch: '-8deg' },
+      },
+    ],
+    links: [
+      { nodeId: 'gaia-13', position: { yaw: '-85deg', pitch: '-12deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-10', position: { yaw: '-168deg', pitch: '-16deg' }, arrivalYaw: 0 },
+      { nodeId: 'gaia-12', position: { yaw: '174deg', pitch: '-16deg' }, arrivalYaw: 0 },
     ],
   },
 ];

@@ -43,6 +43,7 @@ export type SceneProduct = ScenePoint & {
   model: string;
   zoom: number;
   price: number;
+  hotspotPosition?: { yaw: string; pitch: string };
 };
 
 export const SELF_CHECKOUT_KIOSK = {

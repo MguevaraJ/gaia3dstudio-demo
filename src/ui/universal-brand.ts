@@ -21,11 +21,10 @@ export interface AgentDomElements {
   tabsList: HTMLElement;
   chatTab: HTMLButtonElement;
   chatTabSuffix: HTMLElement;
+  chatHead: HTMLElement;
   chatMessages: HTMLElement;
+  chatDock: HTMLElement;
   chatForm: HTMLFormElement;
-  chatIntroAuthor: HTMLElement;
-  chatIntroBody: HTMLElement;
-  chatSuggestContext: HTMLButtonElement;
   questionLabel: HTMLElement;
 }
 
@@ -48,12 +47,10 @@ export function syncExperienceAgentDom(experience: ExperienceConfig, dom: AgentD
   dom.tabsList.setAttribute('aria-label', `Opciones de ${agent}`);
   dom.chatTab.setAttribute('aria-label', `Chat con ${agent}`);
   dom.chatTabSuffix.textContent = ` con ${agent}`;
+  dom.chatHead.hidden = isUni;
   dom.chatMessages.hidden = isUni;
+  dom.chatDock.hidden = isUni;
   dom.chatForm.hidden = isUni;
   dom.chatMessages.setAttribute('aria-label', `Conversación con ${agent}`);
-  dom.chatIntroAuthor.textContent = `${agent}: `;
-  dom.chatIntroBody.textContent =
-    'En este chat de demostración puedes preguntar por el lugar, sus puntos de interés o adónde ir.';
-  dom.chatSuggestContext.textContent = '¿Qué productos hay?';
   dom.questionLabel.textContent = `Tu pregunta para ${agent}`;
 }

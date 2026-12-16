@@ -1,14 +1,18 @@
 import './audio/ambient-music.css';
+import './chat/gaia-voice.css';
 import './chat/uni-qa.css';
 import './checkout/kiosk.css';
 import './presentation/presentation.css';
 import './screens/universal-screens.css';
+import './stores/store-showcase.css';
 import './tablet/tablet.css';
 import './ui/scene-loader.css';
 import './ui/universal-theme.css';
 import { createAmbientMusicController } from './audio/ambient-music';
 import { createVoiceNarrator, type VoiceNarratorStatus } from './audio/voice-narrator';
 import { createVolumeControl } from './audio/volume-control';
+import { createChatWelcomeVoice } from './chat/chat-welcome-voice';
+import { createGaiaVoiceUi } from './chat/gaia-voice-ui';
 import { createUniQaController } from './chat/uni-qa';
 import { createEditModeController } from './editor/edit-mode';
 import { createPointsDatabase } from './editor/points-db';
@@ -18,6 +22,9 @@ import { createPresentationStage } from './presentation/presentation-stage';
 import { createPresentationUi } from './presentation/presentation-ui';
 import { createPresenterStage } from './presenter/presenter-stage';
 import { createUniversalScreensStage } from './screens/universal-screens-stage';
+import { createStoreProductsStage } from './stores/store-products-stage';
+import { createStoreShowcase } from './stores/store-showcase';
+import { findStoreProductByModel } from './tour/store-products';
 import { createTabletStage } from './tablet/tablet-stage';
 import { createCartStore, formatUsd } from './tour/cart-store';
 import {
@@ -34,7 +41,6 @@ import {
 import { universalExperience } from './tour/universal-manifest';
 import { createAgentWelcomeController } from './ui/agent-welcome';
 import { createExperienceMenu } from './ui/experience-menu';
-import { createGalleryController } from './ui/gallery';
 import { createPanelMorphController } from './ui/panel-morph';
 import { createPointExperiencePanel } from './ui/point-experiences/point-experience-panel';
 import { createPointQuizController } from './ui/point-quiz';
@@ -49,6 +55,11 @@ import {
 } from './ui/universal-brand';
 import { bindLazyImage } from './viewer/network-loader';
 import { createElevatorRideController, GAIA_AQUARIUM_ELEVATOR } from './viewer/elevator-ride';
+import { createTourismLagunaController } from './ui/tourism-laguna/tourism-laguna-panel';
+import { createExtremeBridgeController } from './ui/extreme-bridge/extreme-bridge-panel';
+import { createFlavorIslandController } from './ui/flavor-island/flavor-island-panel';
+import { createSuiteStayController } from './ui/suite-stay/suite-stay-panel';
+import type { SuiteCelebration } from './ui/suite-stay/suite-stay-data';
 import { createPanorama, panoramaPath } from './viewer/panorama';
 import { getVrPointerSlopPx } from './vr/vr-capabilities';
 import { createVrStage } from './vr/vr-stage';
@@ -86,12 +97,14 @@ const volumeSlider = element<HTMLInputElement>('volume-slider');
 const volumeValue = element('volume-value');
 let presenterPlaying = false;
 let voicePlaying = false;
+let voiceAgentActive = false;
+let welcomeSpeaking = false;
 let screenVideoPlaying = false;
 let vrMediaPlaying = false;
 let narratingPoint: ScenePoint | undefined;
 
 function syncAmbientDucking() {
-  ambientMusic.setDucking(presenterPlaying || voicePlaying || screenVideoPlaying || vrMediaPlaying);
+  ambientMusic.setDucking(presenterPlaying || voicePlaying || voiceAgentActive || welcomeSpeaking || screenVideoPlaying || vrMediaPlaying);
 }
 
 const volumeControl = createVolumeControl({
@@ -106,10 +119,13 @@ const volumeControl = createVolumeControl({
     presenterStage?.setMasterVolume(volume, muted);
     universalScreensStage?.setMasterVolume(volume, muted);
     voiceNarrator.setMasterVolume(volume, muted);
+    gaiaVoiceUi?.setOutputVolume(volume, muted);
+    chatWelcomeVoice?.setVolume(volume, muted);
     vrStage?.notifyVolumeChanged(volume, muted);
   },
   onStop() {
     voiceNarrator.stop();
+    chatWelcomeVoice?.stop();
   },
 });
 const initialVolumeState = volumeControl.getState();
@@ -130,7 +146,6 @@ const gaiaPanel = element('gaia-panel');
 const gaiaTabs = element('gaia-tabs');
 const mapTab = element<HTMLButtonElement>('gaia-tab-map');
 const productsTab = element<HTMLButtonElement>('gaia-tab-products');
-const galleryTab = element<HTMLButtonElement>('gaia-tab-gallery');
 const chatTab = element<HTMLButtonElement>('gaia-tab-chat');
 const gaiaTabChatSuffix = element('gaia-tab-chat-suffix');
 const settingsTab = element<HTMLButtonElement>('gaia-tab-settings');
@@ -145,6 +160,15 @@ const gaiaTourTitle = element('gaia-tour-title');
 const gaiaTourAudioStatus = element('gaia-tour-audio-status');
 const gaiaTourAudioLabel = element('gaia-tour-audio-label');
 const gaiaTourDescription = element('gaia-tour-description');
+const gaiaSuiteBadge = document.createElement('p');
+gaiaSuiteBadge.className = 'gaia-suite-badge';
+gaiaSuiteBadge.textContent = 'Gaia Stay · Tu paquete';
+gaiaSuiteBadge.hidden = true;
+gaiaTourTitle.before(gaiaSuiteBadge);
+const gaiaSuiteList = document.createElement('ul');
+gaiaSuiteList.className = 'gaia-suite-list';
+gaiaSuiteList.hidden = true;
+gaiaTourDescription.after(gaiaSuiteList);
 
 function updateVoiceAudioStatus(state: VoiceNarratorStatus) {
   vrStage?.notifyVoiceStatusChanged();
@@ -175,18 +199,53 @@ const productMaterial = element('gaia-product-material');
 const productFigure = element('gaia-product-figure');
 const productModel = element('gaia-product-model');
 const productFallback = element('gaia-product-fallback');
+const chatHead = element('gaia-chat-head');
+const chatDock = element('gaia-chat-dock');
 const chatForm = element<HTMLFormElement>('gaia-chat-form');
 const chatInput = element<HTMLInputElement>('gaia-question');
 const chatQuestionLabel = element('gaia-question-label');
 const chatMessages = element('gaia-messages');
 const chatGreeting = element('gaia-chat-greeting');
-const chatIntroAuthor = element('gaia-chat-intro-author');
-const chatIntroBody = element('gaia-chat-intro-body');
-const chatSuggestions = element('gaia-chat-suggestions');
-const chatSuggestContext = element<HTMLButtonElement>('gaia-chat-suggest-context');
-const dictateButton = element<HTMLButtonElement>('gaia-dictate');
-const dictationStatus = element('gaia-dictation-status');
+const welcomeReplayBtn = element<HTMLButtonElement>('gaia-welcome-replay');
 const uniQa = createUniQaController(element('uni-qa'));
+
+const chatWelcomeVoice = createChatWelcomeVoice({
+  initialVolume: initialVolumeState.volume,
+  initialMuted: initialVolumeState.muted,
+  onSpeakingChange(speaking) {
+    welcomeSpeaking = speaking;
+    syncAmbientDucking();
+    chatHead.dataset.welcomeSpeaking = String(speaking);
+    welcomeReplayBtn.dataset.speaking = String(speaking);
+    welcomeReplayBtn.setAttribute('aria-pressed', String(speaking));
+    welcomeReplayBtn.title = speaking ? 'Detener lectura' : 'Escuchar bienvenida';
+  },
+});
+welcomeReplayBtn.hidden = !chatWelcomeVoice.isSupported();
+
+let chatWelcomePlayed = false;
+
+function speakChatWelcome(manualReplay = false) {
+  if (activeExperience.id !== 'gaia' || gaiaVoiceUi.isCallActive()) return;
+  if (!manualReplay && chatWelcomePlayed) return;
+  chatWelcomePlayed = true;
+  if (manualReplay) {
+    const vol = volumeControl.getState();
+    if (vol.muted || vol.volume <= 0) {
+      volumeControl.setMuted(false);
+    }
+  }
+  voiceNarrator.stop();
+  chatWelcomeVoice.speak(chatGreeting.textContent ?? '');
+}
+
+welcomeReplayBtn.addEventListener('click', () => {
+  if (chatWelcomeVoice.isSpeaking()) {
+    chatWelcomeVoice.stop();
+    return;
+  }
+  speakChatWelcome(true);
+});
 
 let visitorName = '';
 
@@ -207,40 +266,21 @@ function syncChatGreeting() {
     ? `Hola, ${visitorName} · Recorrido 360°`
     : 'Recorrido 360°';
   chatGreeting.textContent = visitorName
-    ? `¡Hola, ${visitorName}! Soy ${agent}, tu guía en el recorrido.`
-    : `¡Hola! Soy ${agent}, tu guía en el recorrido.`;
+    ? `¡Hola, ${visitorName}! Soy ${agent}, tu guía en el recorrido. Puedes escribirme o tocar el botón de voz para conversar en vivo.`
+    : `¡Hola! Soy ${agent}, tu guía en el recorrido. Puedes escribirme o tocar el botón de voz para conversar en vivo.`;
   syncUniQaContext();
 }
 
 function setVisitorName(rawName: string) {
   visitorName = rawName.trim().replace(/\s+/g, ' ');
   syncChatGreeting();
+  gaiaVoiceUi?.syncContext();
   if (guidedTargetScene) {
     routeGuide?.setGuide(scenes[activeIndex].id, guidedTargetScene);
   }
 }
 
 let activeExperience: ExperienceConfig = universalExperience;
-
-interface Dictation extends EventTarget {
-  lang: string;
-  start(): void;
-  stop(): void;
-  abort(): void;
-}
-
-type DictationConstructor = new () => Dictation;
-const { SpeechRecognition, webkitSpeechRecognition } = window as Window & {
-  SpeechRecognition?: DictationConstructor;
-  webkitSpeechRecognition?: DictationConstructor;
-};
-const Recognition = SpeechRecognition ?? webkitSpeechRecognition;
-let dictation: Dictation | undefined;
-if (!Recognition) {
-  dictateButton.disabled = true;
-  dictateButton.setAttribute('aria-label', 'El dictado no está disponible en este navegador.');
-  dictateButton.removeAttribute('aria-pressed');
-}
 
 let scenes: [Scene, ...Scene[]] = activeExperience.scenes;
 let panorama: ReturnType<typeof createPanorama>;
@@ -249,6 +289,7 @@ let opening = false;
 let failedScene: SceneId | undefined;
 let guidedTargetScene: SceneId | null = null;
 let activePoint: ScenePoint | undefined;
+let activeSuiteCelebration: SuiteCelebration | null = null;
 let gaiaRest: number | undefined;
 let gaiaBounce: Animation | undefined;
 let gaiaTrigger = gaiaButton;
@@ -271,19 +312,8 @@ const agentWelcome = createAgentWelcomeController({
     }
     const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? mapTab;
     activeTab.focus({ preventScroll: true });
+    if (activeTab === chatTab) speakChatWelcome();
   },
-});
-
-const gallery = createGalleryController({
-  gridView: element('gaia-gallery-grid-view'),
-  list: element('gaia-gallery-list'),
-  viewerView: element('gaia-gallery-viewer'),
-  stage: element('gaia-gallery-stage'),
-  title: element('gaia-gallery-title'),
-  caption: element('gaia-gallery-caption'),
-  badge: element('gaia-gallery-badge'),
-  toggleButton: element<HTMLButtonElement>('gaia-gallery-toggle'),
-  closeButtons: [element<HTMLButtonElement>('gaia-gallery-close')],
 });
 
 const cartStore = createCartStore();
@@ -295,8 +325,14 @@ const allCatalogProducts = gaiaExperience.scenes.flatMap((s) =>
 let kioskStage: ReturnType<typeof createKioskStage> | undefined;
 let presentationStage: ReturnType<typeof createPresentationStage> | undefined;
 let elevatorRide: ReturnType<typeof createElevatorRideController> | undefined;
+let tourismLaguna: ReturnType<typeof createTourismLagunaController> | undefined;
+let extremeBridge: ReturnType<typeof createExtremeBridgeController> | undefined;
+let flavorIsland: ReturnType<typeof createFlavorIslandController> | undefined;
+let suiteStay: ReturnType<typeof createSuiteStayController> | undefined;
 let presenterStage: ReturnType<typeof createPresenterStage> | undefined;
 let universalScreensStage: ReturnType<typeof createUniversalScreensStage> | undefined;
+let storeProductsStage: ReturnType<typeof createStoreProductsStage> | undefined;
+let storeShowcase: ReturnType<typeof createStoreShowcase> | undefined;
 let tabletStage: ReturnType<typeof createTabletStage> | undefined;
 let vrStage: ReturnType<typeof createVrStage> | undefined;
 let routeGuide: ReturnType<typeof createRouteGuideController> | undefined;
@@ -353,6 +389,12 @@ const products = createProductsController({
   onSelectProduct(product) {
     panorama?.setActiveProduct(product);
     if (product) {
+      const storeProduct = findStoreProductByModel(product.model);
+      if (storeProduct && storeShowcase && !storeShowcase.isOpen()) {
+        products.reset(false, false);
+        storeShowcase.open(storeProduct, scenes[activeIndex]?.name ?? '');
+        return;
+      }
       void kioskStage?.exitFocus(false);
       void presentationStage?.exitFocus(false);
       void pointAt(product, product.zoom, true);
@@ -362,6 +404,93 @@ const products = createProductsController({
   },
   onGoToCheckout: () => { void goToSelfCheckout(); },
 });
+
+const gaiaVoiceUi = createGaiaVoiceUi({
+  banner: element('gaia-voice-banner'),
+  triggerButton: element<HTMLButtonElement>('gaia-voice-trigger'),
+  chatHeader: chatHead,
+  chatMessages,
+  toolsDeps: {
+    getCurrentScene: () => scenes[activeIndex] ?? scenes[0],
+    getScenes: () => scenes,
+    getVisitorName: () => visitorName,
+    cartStore,
+    guideToScene(sceneId) {
+      if (!panorama || opening || status.dataset.state !== 'ready') return false;
+      guideToScene(sceneId);
+      return true;
+    },
+    showProduct(product) {
+      if (!panorama || opening || status.dataset.state !== 'ready') return false;
+      const storeProduct = findStoreProductByModel(product.model);
+      if (storeProduct && storeShowcase) {
+        storeShowcase.open(storeProduct, scenes[activeIndex]?.name ?? '');
+        return true;
+      }
+      openGaiaTab(productsTab, gaiaOrbit, false);
+      products.open(product);
+      return true;
+    },
+    async goToCheckout() {
+      if (!SELF_CHECKOUT_KIOSK.enabled || !panorama || opening) return false;
+      await goToSelfCheckout();
+      return true;
+    },
+  },
+  onBeforeStart() {
+    chatWelcomePlayed = true;
+    chatWelcomeVoice.stop();
+    voiceNarrator.stop();
+  },
+  onActiveChange(active) {
+    voiceAgentActive = active;
+    if (active) {
+      chatWelcomeVoice.stop();
+      voiceNarrator.stop();
+    }
+    syncAmbientDucking();
+  },
+  onVoiceStateChange(callState) {
+    if (callState === 'idle') {
+      delete gaiaFloat.dataset.voiceState;
+      delete gaiaButton.dataset.voiceState;
+      gaiaButtonLabel.textContent = `Preguntar a ${activeExperience.agentName}`;
+      return;
+    }
+    gaiaFloat.dataset.voiceState = callState;
+    gaiaButton.dataset.voiceState = callState;
+    if (callState === 'connecting') {
+      gaiaButtonLabel.textContent = 'Conectando…';
+    } else if (callState === 'speaking') {
+      gaiaButtonLabel.textContent = `${activeExperience.agentName} hablando…`;
+    } else if (callState === 'muted') {
+      gaiaButtonLabel.textContent = 'En llamada · Mute';
+    } else {
+      gaiaButtonLabel.textContent = 'En llamada · Escuchando';
+    }
+  },
+});
+gaiaVoiceUi.setOutputVolume(initialVolumeState.volume, initialVolumeState.muted);
+cartStore.subscribe(() => gaiaVoiceUi.syncContext());
+
+function playPointNarration(src: string | readonly string[], point?: ScenePoint, userInitiated = false) {
+  if (gaiaVoiceUi.isCallActive()) {
+    if (!userInitiated) return;
+    void gaiaVoiceUi.stop();
+  }
+  chatWelcomeVoice.stop();
+  if (userInitiated) {
+    const vol = volumeControl.getState();
+    if (vol.volume <= 0) {
+      volumeControl.setVolume(0.75);
+    }
+    if (vol.muted) {
+      volumeControl.setMuted(false);
+    }
+  }
+  narratingPoint = point;
+  voiceNarrator.play(src);
+}
 
 function isMotionReduced() {
   return motion.matches || tour.dataset.reducedMotion === 'true';
@@ -443,14 +572,7 @@ const pointExperiencePanel = createPointExperiencePanel({
     clearActivePoint();
   },
   onSpeakAudio(src, userInitiated) {
-    if (userInitiated) {
-      const vol = volumeControl.getState();
-      if (vol.muted || vol.volume <= 0) {
-        volumeControl.setMuted(false);
-      }
-    }
-    narratingPoint = activePoint;
-    voiceNarrator.play(src);
+    playPointNarration(src, activePoint, Boolean(userInitiated));
   },
   onStopAudio() {
     voiceNarrator.stop();
@@ -644,14 +766,21 @@ function showScene(id: SceneId) {
   progress.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(scenes.length).padStart(2, '0')}`;
   gaiaScene.textContent = scene.name;
   syncUniQaContext();
+  gaiaVoiceUi.syncContext();
   ambientMusic.setScene(id);
   syncScenePointOptions(scene);
   products.setScene(scene.name, scene.products);
   kioskStage?.setScene(id);
   presentationStage?.setScene(id);
   elevatorRide?.setScene(id);
+  tourismLaguna?.setScene(id);
+  extremeBridge?.setScene(id);
+  flavorIsland?.setScene(id);
+  suiteStay?.setScene(id);
   presenterStage?.setScene(id);
   universalScreensStage?.setScene(id);
+  storeShowcase?.close();
+  storeProductsStage?.setScene(id);
   if (guidedTargetScene === id) {
     guidedTargetScene = null;
   }
@@ -689,8 +818,13 @@ async function openScene(id: SceneId) {
   kioskStage?.setTransitioning(true);
   presentationStage?.setTransitioning(true);
   elevatorRide?.setTransitioning(true);
+  tourismLaguna?.setTransitioning(true);
+  extremeBridge?.setTransitioning(true);
+  flavorIsland?.setTransitioning(true);
+  suiteStay?.setTransitioning(true);
   presenterStage?.setTransitioning(true);
   universalScreensStage?.setTransitioning(true);
+  storeProductsStage?.setTransitioning(true);
   const message = `Cargando ${name}…`;
   setStatus('loading', message);
   try {
@@ -708,8 +842,12 @@ async function openScene(id: SceneId) {
     kioskStage?.setTransitioning(false);
     presentationStage?.setTransitioning(false);
     elevatorRide?.setTransitioning(false);
+    tourismLaguna?.setTransitioning(false);
+    extremeBridge?.setTransitioning(false);
+    flavorIsland?.setTransitioning(false);
     presenterStage?.setTransitioning(false);
     universalScreensStage?.setTransitioning(false);
+    storeProductsStage?.setTransitioning(false);
   }
 }
 
@@ -832,13 +970,11 @@ function hydrateActiveTabContent() {
   const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? mapTab;
   if (activeTab === mapTab && !groupedSceneNav) hydrateSceneThumbnails();
   if (activeTab === productsTab) products.ensurePreviews();
-  if (activeTab === galleryTab) gallery.ensureRendered();
 }
 
 function selectTab(selectedTab: HTMLButtonElement, deferHeavyWork = false) {
-  if (selectedTab !== chatTab) cancelDictation();
+  if (selectedTab !== chatTab) chatWelcomeVoice.stop();
   if (selectedTab !== productsTab) products.reset();
-  if (selectedTab !== galleryTab) gallery.reset();
   if (selectedTab === settingsTab) settings.syncVisitorName();
   tabs.forEach((tab, index) => {
     const selected = tab === selectedTab;
@@ -849,6 +985,9 @@ function selectTab(selectedTab: HTMLButtonElement, deferHeavyWork = false) {
   gaiaPanel.scrollTop = 0;
   if (!deferHeavyWork) {
     hydrateActiveTabContent();
+    if (selectedTab === chatTab && isGaiaOpen() && !agentWelcome.isShowing()) {
+      speakChatWelcome();
+    }
   }
 }
 
@@ -1015,7 +1154,10 @@ function openGaiaTab(tab: HTMLButtonElement, trigger = gaiaOrbit, focusTab = tru
     }
     updateTourControls();
     if (askNameFirst) agentWelcome.focusInput();
-    else if (focusTab) tab.focus({ preventScroll: true });
+    else {
+      if (focusTab) tab.focus({ preventScroll: true });
+      if (tab === chatTab) speakChatWelcome();
+    }
     return;
   }
   const alreadyOpen = isGaiaOpen();
@@ -1044,6 +1186,9 @@ function openGaiaTab(tab: HTMLButtonElement, trigger = gaiaOrbit, focusTab = tru
         agentWelcome.focusInput();
       } else {
         hydrateActiveTabContent();
+        if (tab === chatTab && !alreadyOpen) {
+          speakChatWelcome();
+        }
       }
     },
   });
@@ -1080,13 +1225,12 @@ for (const [trigger, tab] of [[gaiaOrbit, mapTab], [gaiaButton, chatTab]]) {
 function closeGaia(restoreFocus = true) {
   if (tabletStage?.isEnabled()) {
     if (!tabletStage.isRaised()) return;
-    cancelDictation();
+    chatWelcomeVoice.stop();
     activePoint = undefined;
     panorama?.setActiveProduct(undefined);
     panorama?.clearPoint();
     tabletStage.setRaised(false);
     products.reset();
-    gallery.reset();
     updateTourControls();
     if (restoreFocus) {
       viewer.focus({ preventScroll: true });
@@ -1094,7 +1238,7 @@ function closeGaia(restoreFocus = true) {
     return;
   }
   if (!gaiaPanel.matches(':popover-open') || gaiaPanel.inert) return;
-  cancelDictation();
+  chatWelcomeVoice.stop();
   activePoint = undefined;
   panorama?.setActiveProduct(undefined);
   panorama?.clearPoint();
@@ -1103,7 +1247,6 @@ function closeGaia(restoreFocus = true) {
     gaiaPanel.hidePopover();
     delete gaiaFloat.dataset.panelOpen;
     products.reset();
-    gallery.reset();
     gaiaPanel.inert = false;
     updateTourControls();
     gaiaFloat.style.removeProperty('translate');
@@ -1140,11 +1283,15 @@ document.addEventListener('keydown', (event) => {
   } else if (activePoint) {
     event.preventDefault();
     clearActivePoint();
+  } else if (activeSuiteCelebration) {
+    event.preventDefault();
+    activeSuiteCelebration = null;
+    updateTourControls();
   }
 });
 function dismissGaiaOutside(event: Event) {
   const target = event.target as Element;
-  if (target.closest?.('.product-hotspot, .point-hotspot, .kiosk-hotspot, .tablet-screen, .universal-screen-hud, .editor-hud')) return;
+  if (target.closest?.('.product-hotspot, .point-hotspot, .kiosk-hotspot, .tablet-screen, .universal-screen-hud, .editor-hud, .laguna-desk-pad, .laguna-desk-orbit, .laguna-overlay, .suite-stay-dock')) return;
   if (pointExperiencePanel.contains(target)) return;
   if (target.closest?.('.tour-hotspot')) {
     closeGaia();
@@ -1212,15 +1359,14 @@ async function pointAt(point: ScenePoint, zoom?: number, persistent = false, pre
       const wasExpOpen = pointExperiencePanel.isOpen();
       if (isGaiaOpen()) closeGaia(false);
       if (!wasExpOpen) bounceGaia();
-      pointExperiencePanel.open(point, scenes[activeIndex].points);
+      pointExperiencePanel.open(point, scenes[activeIndex].points, preserveAudio);
     } else {
       pointExperiencePanel.close();
       gaiaFloat.style.removeProperty('translate');
     }
     if (!preserveAudio && !point.experience) {
       if (point.audioSrc) {
-        narratingPoint = point;
-        voiceNarrator.play(point.audioSrc);
+        playPointNarration(point.audioSrc, point, false);
       } else {
         narratingPoint = undefined;
         voiceNarrator.stop();
@@ -1254,13 +1400,33 @@ gaiaPoint.addEventListener('change', () => {
 });
 
 function updateTourControls() {
-  const showCard = Boolean(activePoint && !activePoint.experience);
+  const panelOpen = isGaiaOpen() || pointExperiencePanel.isOpen();
+  const showSuiteCard = Boolean(activeSuiteCelebration && !activePoint && !panelOpen);
+  const showCard = Boolean((activePoint && !activePoint.experience) || showSuiteCard);
   if (activePoint?.curiosity) gaiaTourCard.dataset.curiosity = 'true';
   else delete gaiaTourCard.dataset.curiosity;
   if (activePoint?.trivia) gaiaTourCard.dataset.trivia = 'true';
   else delete gaiaTourCard.dataset.trivia;
+  if (showSuiteCard && activeSuiteCelebration) {
+    gaiaTourCard.dataset.suiteStay = 'true';
+    gaiaSuiteBadge.hidden = false;
+    gaiaTourTitle.textContent = activeSuiteCelebration.name;
+    gaiaTourDescription.textContent = activeSuiteCelebration.summary;
+    gaiaTourDescription.hidden = false;
+    gaiaSuiteList.replaceChildren(
+      ...activeSuiteCelebration.highlights.map((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        return li;
+      }),
+    );
+    gaiaSuiteList.hidden = false;
+  } else {
+    delete gaiaTourCard.dataset.suiteStay;
+    gaiaSuiteBadge.hidden = true;
+    gaiaSuiteList.hidden = true;
+  }
   pointQuiz.render(activePoint);
-  const panelOpen = isGaiaOpen() || pointExperiencePanel.isOpen();
   gaiaButton.inert = showCard || panelOpen;
   volumeControl.setInert(panelOpen);
   const cardWasHidden = gaiaTourCard.hidden;
@@ -1340,6 +1506,12 @@ function answerQuestion(question: string) {
 }
 
 function postQuestion(question: string) {
+  chatWelcomePlayed = true;
+  chatWelcomeVoice.stop();
+  if (activeExperience.id === 'gaia' && gaiaVoiceUi.isConfigured()) {
+    void gaiaVoiceUi.sendChatMessage(question);
+    return;
+  }
   function bubble(author: string, text: string, className: string) {
     const message = document.createElement('p');
     message.className = className;
@@ -1358,7 +1530,7 @@ function postQuestion(question: string) {
   typing.setAttribute('aria-label', `${agent} está escribiendo`);
   typing.innerHTML = '<span></span><span></span><span></span>';
 
-  chatSuggestions.before(userMessage, typing);
+  chatMessages.append(userMessage, typing);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 
   window.setTimeout(() => {
@@ -1372,88 +1544,9 @@ chatForm.addEventListener('submit', (event) => {
   const question = chatInput.value.trim();
   if (!question) return;
 
-  cancelDictation();
   postQuestion(question);
   chatForm.reset();
   chatInput.focus();
-});
-
-chatSuggestions.addEventListener('click', (event) => {
-  const button = (event.target as Element).closest('button');
-  if (button?.textContent) postQuestion(button.textContent.trim());
-});
-
-function resetDictation(message?: string) {
-  dictation = undefined;
-  if (Recognition) dictateButton.setAttribute('aria-pressed', 'false');
-  if (message !== undefined) dictationStatus.textContent = message;
-}
-
-function cancelDictation() {
-  const current = dictation;
-  resetDictation('');
-  current?.abort();
-}
-
-window.addEventListener('pagehide', cancelDictation);
-
-dictateButton.addEventListener('click', () => {
-  if (dictation) {
-    dictation.stop();
-    return;
-  }
-  if (!Recognition) return;
-
-  const session = new Recognition();
-  let reportedOutcome = false;
-  session.lang = 'es-ES';
-  session.addEventListener('start', () => {
-    if (dictation === session) dictationStatus.textContent = 'Escuchando… Pulsa el botón de dictado para terminar.';
-  });
-  session.addEventListener('result', (event) => {
-    if (dictation !== session) return;
-    const { results, resultIndex } = event as Event & { results: SpeechRecognitionResultList; resultIndex: number };
-    const transcript = results[resultIndex]?.[0]?.transcript.trim();
-    if (!transcript) return;
-    reportedOutcome = true;
-    const draft = chatInput.value;
-    const separator = draft && !/\s$/.test(draft) ? ' ' : '';
-    const available = chatInput.maxLength - draft.length - separator.length;
-    if (available <= 0) {
-      dictationStatus.textContent = 'La pregunta alcanzó el límite de caracteres.';
-      return;
-    }
-    chatInput.value = draft + separator + transcript.slice(0, available);
-    dictationStatus.textContent = transcript.length > available
-      ? 'El dictado se recortó al límite de caracteres.'
-      : 'Dictado listo. Puedes editarlo y enviarlo.';
-    if (document.activeElement === dictateButton) chatInput.focus();
-  });
-  session.addEventListener('error', (event) => {
-    if (dictation !== session) return;
-    reportedOutcome = true;
-    const { error } = event as Event & { error: string };
-    const messages: Record<string, string> = {
-      'not-allowed': 'Permite el acceso al micrófono para dictar.',
-      'service-not-allowed': 'El navegador bloqueó el servicio de dictado.',
-      'audio-capture': 'No se pudo acceder al micrófono.',
-      'no-speech': 'No se detectó voz. Puedes intentarlo otra vez.',
-      network: 'El dictado perdió la conexión. Puedes intentarlo otra vez.',
-    };
-    dictationStatus.textContent = messages[error] ?? 'No se pudo completar el dictado. Puedes escribir tu pregunta.';
-  });
-  session.addEventListener('end', () => {
-    if (dictation === session) resetDictation(reportedOutcome ? undefined : 'Dictado terminado.');
-  });
-
-  dictation = session;
-  dictateButton.setAttribute('aria-pressed', 'true');
-  dictationStatus.textContent = 'Activando el micrófono…';
-  try {
-    session.start();
-  } catch {
-    resetDictation('No se pudo iniciar el dictado. Puedes escribir tu pregunta.');
-  }
 });
 
 async function startExperience(experience: ExperienceConfig): Promise<boolean> {
@@ -1477,14 +1570,14 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
     tabsList: gaiaTabs,
     chatTab,
     chatTabSuffix: gaiaTabChatSuffix,
+    chatHead,
     chatMessages,
+    chatDock,
     chatForm,
-    chatIntroAuthor: chatIntroAuthor,
-    chatIntroBody: chatIntroBody,
-    chatSuggestContext,
     questionLabel: chatQuestionLabel,
   });
   uniQa.setActive(experience.id === 'universal');
+  gaiaVoiceUi.setEnabled(experience.id === 'gaia');
   agentWelcome.setExperience({
     agentName: experience.agentName,
     isUniversal: experience.id === 'universal',
@@ -1497,12 +1590,10 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
   volumeControl.setVisible(ambientMusic.hasAudio() || Boolean(experience.presenterVideo) || hasNarratedPoints);
   syncChatGreeting();
   settings.setExperience(experience);
-  gallery.setItems(undefined);
   productsTab.hidden = !experience.enableGaiaExtras;
-  galleryTab.hidden = !experience.enableGaiaExtras;
   if (
     !experience.enableGaiaExtras &&
-    (productsTab.getAttribute('aria-selected') === 'true' || galleryTab.getAttribute('aria-selected') === 'true')
+    productsTab.getAttribute('aria-selected') === 'true'
   ) {
     selectTab(mapTab);
   }
@@ -1522,6 +1613,11 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
       onViewMove,
       (product) => {
         if (!panorama || opening || status.dataset.state !== 'ready') return;
+        const storeProduct = findStoreProductByModel(product.model);
+        if (storeProduct && storeShowcase) {
+          storeShowcase.open(storeProduct, scenes[activeIndex]?.name ?? '');
+          return;
+        }
         openGaiaTab(productsTab, gaiaOrbit, false);
         products.open(product);
       },
@@ -1610,9 +1706,97 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
         },
       });
       elevatorRide.setScene(scenes[activeIndex].id);
+      tourismLaguna?.dispose();
+      tourismLaguna = createTourismLagunaController({
+        tourRoot: tour,
+        panorama,
+        onSelectScene(sceneId) {
+          void openScene(sceneId);
+        },
+        onPlayVoice(audioSrc) {
+          playPointNarration(audioSrc, undefined, true);
+        },
+        onStopVoice() {
+          voiceNarrator.stop();
+        },
+        onBeforeOpen() {
+          closeGaia(false);
+          clearActivePoint();
+          pointExperiencePanel.close();
+          voiceNarrator.stop();
+        },
+      });
+      tourismLaguna.setScene(scenes[activeIndex].id);
+      extremeBridge?.dispose();
+      extremeBridge = createExtremeBridgeController({
+        tourRoot: tour,
+        panorama,
+        onPlayVoice(audioSrc) {
+          playPointNarration(audioSrc, undefined, true);
+        },
+        onStopVoice() {
+          voiceNarrator.stop();
+        },
+        onBeforeOpen() {
+          closeGaia(false);
+          clearActivePoint();
+          pointExperiencePanel.close();
+          voiceNarrator.stop();
+        },
+      });
+      extremeBridge.setScene(scenes[activeIndex].id);
+      flavorIsland?.dispose();
+      flavorIsland = createFlavorIslandController({
+        tourRoot: tour,
+        panorama,
+        onPlayVoice(audioSrc) {
+          playPointNarration(audioSrc, undefined, true);
+        },
+        onStopVoice() {
+          voiceNarrator.stop();
+        },
+        onBeforeFocus() {
+          closeGaia(false);
+          clearActivePoint();
+          pointExperiencePanel.close();
+          voiceNarrator.stop();
+        },
+      });
+      flavorIsland.setScene(scenes[activeIndex].id);
+      suiteStay?.dispose();
+      suiteStay = createSuiteStayController({
+        tourRoot: tour,
+        panorama,
+        onSelectCelebration(celebration) {
+          activeSuiteCelebration = celebration;
+          if (celebration) {
+            closeGaia(false);
+            clearActivePoint();
+            bounceGaia();
+            if (status.dataset.state === 'ready') {
+              status.textContent = `Suite del Lago · Ambientación ${celebration.name}.`;
+            }
+          } else if (status.dataset.state === 'ready') {
+            status.textContent = visitorName
+              ? `${scenes[activeIndex].name} listo para explorar, ${visitorName}.`
+              : `${scenes[activeIndex].name} listo para explorar.`;
+          }
+          updateTourControls();
+        },
+      });
+      suiteStay.setScene(scenes[activeIndex].id);
     } else {
       elevatorRide?.dispose();
       elevatorRide = undefined;
+      tourismLaguna?.dispose();
+      tourismLaguna = undefined;
+      extremeBridge?.dispose();
+      extremeBridge = undefined;
+      flavorIsland?.dispose();
+      flavorIsland = undefined;
+      suiteStay?.dispose();
+      suiteStay = undefined;
+      activeSuiteCelebration = null;
     }
 
     if (experience.presenterVideo) {
@@ -1677,6 +1861,42 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
       universalScreensStage.setScene(scenes[activeIndex].id);
     }
 
+    storeShowcase?.dispose();
+    storeShowcase = undefined;
+    storeProductsStage?.dispose();
+    storeProductsStage = undefined;
+    if (experience.id === 'gaia') {
+      storeShowcase = createStoreShowcase({
+        tourRoot: tour,
+        cartStore,
+        onFocusProduct(product) {
+          storeProductsStage?.setHiddenProductId(product?.id ?? null);
+          if (product) {
+            closeGaia(false);
+            clearActivePoint();
+            void kioskStage?.exitFocus(false);
+            void presentationStage?.exitFocus(false);
+            void pointAt(product, Math.max(40, product.zoom - 10), false);
+          } else {
+            panorama?.clearPoint();
+          }
+        },
+        onOpenCart() {
+          openGaiaTab(productsTab, gaiaOrbit, false);
+          products.openCart();
+        },
+      });
+      storeProductsStage = createStoreProductsStage({
+        viewerContainer: viewer,
+        panorama,
+        onSelectProduct(product) {
+          if (!panorama || opening || status.dataset.state !== 'ready') return;
+          storeShowcase?.open(product, scenes[activeIndex]?.name ?? '');
+        },
+      });
+      storeProductsStage.setScene(scenes[activeIndex].id);
+    }
+
     tabletStage = createTabletStage({
       viewerContainer: viewer,
       tourRoot: tour,
@@ -1734,8 +1954,7 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
         },
         onPlayPointVoice: (pt) => {
           if (pt.audioSrc) {
-            narratingPoint = pt;
-            voiceNarrator.play(pt.audioSrc);
+            playPointNarration(pt.audioSrc, pt, false);
           }
         },
         onStopVoice: () => {
@@ -1765,6 +1984,9 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
           closeGaia(false);
           clearActivePoint();
           elevatorRide?.exitImmediate();
+          tourismLaguna?.close();
+          extremeBridge?.close();
+          flavorIsland?.close();
           presenterStage?.pause();
           void universalScreensStage?.exitFocus(false);
           void kioskStage?.exitFocus(false);

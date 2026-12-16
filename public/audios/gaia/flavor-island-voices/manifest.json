@@ -1,0 +1,276 @@
+{
+  "modelId": "eleven_multilingual_v2",
+  "updatedAt": "2026-12-16T07:00:43.710Z",
+  "items": {
+    "dish-colombia-desc": {
+      "fileName": "dish-colombia-desc.mp3",
+      "hash": "a0e000c639cfaa911c3a4033adc2a820189bdc894c77402c9e9a9c16ee5de400",
+      "bytes": 143821
+    },
+    "welcome": {
+      "fileName": "welcome.mp3",
+      "hash": "de034dde1b65beb73720041bdfbc066e59f7510d349c04ebf6520b91d302d5f0",
+      "bytes": 177257
+    },
+    "dish-colombia-clue-0": {
+      "fileName": "dish-colombia-clue-0.mp3",
+      "hash": "ba6bf6567e468e1c3d9bd746c47f735933a27471d2b556660790dc627a2e38d2",
+      "bytes": 51034
+    },
+    "dish-colombia-clue-1": {
+      "fileName": "dish-colombia-clue-1.mp3",
+      "hash": "5750f510027c16fddc1a23ad57c132af391f8eb9d44b1dbadea05c2fa8ffb9dd",
+      "bytes": 43510
+    },
+    "dish-colombia-clue-2": {
+      "fileName": "dish-colombia-clue-2.mp3",
+      "hash": "348e7319d8f7d18325ffb3b26ed827cbc78446d91fe54992803066335bf1f9a1",
+      "bytes": 52287
+    },
+    "dish-colombia-clue-3": {
+      "fileName": "dish-colombia-clue-3.mp3",
+      "hash": "6a655549d8e87a835ac73a800df8ce8c57ab03f82f293535428d0c7840181e08",
+      "bytes": 37659
+    },
+    "drink-colombia-clue-0": {
+      "fileName": "drink-colombia-clue-0.mp3",
+      "hash": "27c39a15bb28e225cbf4754267fb689e7cdbaa0947b07ef3aca586499010689f",
+      "bytes": 48526
+    },
+    "drink-colombia-desc": {
+      "fileName": "drink-colombia-desc.mp3",
+      "hash": "e3d0d79f8cc52d5c5d313fcf5e1d13125625fef3fb08fd25fdc3320bd67b43bf",
+      "bytes": 126684
+    },
+    "drink-colombia-clue-1": {
+      "fileName": "drink-colombia-clue-1.mp3",
+      "hash": "33a8929d9bf546969e5d99d5dba8d58786ace63c5a3049773d9e3335d53b8038",
+      "bytes": 48526
+    },
+    "drink-colombia-clue-2": {
+      "fileName": "drink-colombia-clue-2.mp3",
+      "hash": "f09d7b260dd5d8d7c569d490f81047116e18b93a54ca879a23742e02b03d28cb",
+      "bytes": 46436
+    },
+    "drink-colombia-clue-3": {
+      "fileName": "drink-colombia-clue-3.mp3",
+      "hash": "9f38d7bc4ba3041804e495c8f3794578a95008c84e6bdadbddb10a7c98fd91d5",
+      "bytes": 48526
+    },
+    "dish-italia-desc": {
+      "fileName": "dish-italia-desc.mp3",
+      "hash": "e8b8e37d4ab1e48ece3e238cb63b784b4a833ae2daf0483263eb4efa0379efcd",
+      "bytes": 148000
+    },
+    "dish-italia-clue-0": {
+      "fileName": "dish-italia-clue-0.mp3",
+      "hash": "d9e73d142131e63ce47e9aacfb546322a38533754c99c3d447def155b9fc0ce6",
+      "bytes": 50198
+    },
+    "dish-italia-clue-1": {
+      "fileName": "dish-italia-clue-1.mp3",
+      "hash": "449b9646faa082bcca680bf7dbebb5d5850494e7caada2403d51d76e4810fb5b",
+      "bytes": 41003
+    },
+    "dish-italia-clue-2": {
+      "fileName": "dish-italia-clue-2.mp3",
+      "hash": "c9525a8555fe3758b1ae007547656c3a17c40cfc0b7a9e534f1b27243bed924b",
+      "bytes": 52287
+    },
+    "dish-italia-clue-3": {
+      "fileName": "dish-italia-clue-3.mp3",
+      "hash": "94539e5947311d6ac04bd5d93f7e9d72b50c55c92e61cd3cfeff13c503291955",
+      "bytes": 41003
+    },
+    "drink-italia-desc": {
+      "fileName": "drink-italia-desc.mp3",
+      "hash": "2eb33f19e48da0f06c2b9060b6a36bdc789e743fdfe5d88a366e65c03b2d1b55",
+      "bytes": 125848
+    },
+    "drink-italia-clue-0": {
+      "fileName": "drink-italia-clue-0.mp3",
+      "hash": "24e64eb52e79d30f4744194d32e8e977faf8b306548bdfcb393778d158befdc9",
+      "bytes": 38077
+    },
+    "drink-italia-clue-2": {
+      "fileName": "drink-italia-clue-2.mp3",
+      "hash": "f6104fadb068024f996d5008b9302448fda126a439326f71fdc17e4f258f9c0d",
+      "bytes": 43510
+    },
+    "drink-italia-clue-1": {
+      "fileName": "drink-italia-clue-1.mp3",
+      "hash": "dda1d08215a8ee766b59a2332c78288eb85a92ab0d2a3a6c829e34d1e053cf18",
+      "bytes": 49362
+    },
+    "drink-italia-clue-3": {
+      "fileName": "drink-italia-clue-3.mp3",
+      "hash": "4a29c26ec4c1b6cf3e3a7a99926bf060ddf249cbe863ddd64750aa105ef0b06c",
+      "bytes": 46436
+    },
+    "drink-italia-clue-4": {
+      "fileName": "drink-italia-clue-4.mp3",
+      "hash": "d557ea724106dabcc8b4058a113d00ea30fa891b68d63d0d05c7b6b78ea3195c",
+      "bytes": 50198
+    },
+    "dish-japon-clue-0": {
+      "fileName": "dish-japon-clue-0.mp3",
+      "hash": "44ac8f871a0450717e1e47eceb2383cecc24f33442b95b57bba9e2a01a72d0dd",
+      "bytes": 48526
+    },
+    "dish-japon-desc": {
+      "fileName": "dish-japon-desc.mp3",
+      "hash": "fc656806e94cd9567f17003a669c7d93ad3996f97cb5517649db3fce08377947",
+      "bytes": 145910
+    },
+    "dish-japon-clue-1": {
+      "fileName": "dish-japon-clue-1.mp3",
+      "hash": "59609c7284e87d5bb9e54b42cb8b2c622919d4025ed050bf753bda0a687f252c",
+      "bytes": 38913
+    },
+    "dish-japon-clue-2": {
+      "fileName": "dish-japon-clue-2.mp3",
+      "hash": "99af89b78831028dc1e1ee01cf23dd40c7a66930afea4e2af809cd1a49b9b382",
+      "bytes": 53123
+    },
+    "dish-japon-clue-3": {
+      "fileName": "dish-japon-clue-3.mp3",
+      "hash": "fe72cca7e7633fd2403d2441a047f26140c748a79f59f46ee5f102e1bc1676b0",
+      "bytes": 41003
+    },
+    "drink-japon-clue-0": {
+      "fileName": "drink-japon-clue-0.mp3",
+      "hash": "e5bb23569da1249229c332d4eabc29fff270dabf5fca429d85163b22ad380e9f",
+      "bytes": 45600
+    },
+    "drink-japon-desc": {
+      "fileName": "drink-japon-desc.mp3",
+      "hash": "7b05d7dd8b94d8252ca990a5aa05c34bb2248c88d91643f316abba4fccba2d13",
+      "bytes": 126684
+    },
+    "drink-japon-clue-1": {
+      "fileName": "drink-japon-clue-1.mp3",
+      "hash": "c2482121332645fc7e6e32a1e0cde28b825b6f44c0d25058988cd109929be0ef",
+      "bytes": 52287
+    },
+    "drink-japon-clue-2": {
+      "fileName": "drink-japon-clue-2.mp3",
+      "hash": "de698a30111ee75163016c568395eadb6e738c19f217f476f08dbf00fcaafc30",
+      "bytes": 43510
+    },
+    "drink-japon-clue-3": {
+      "fileName": "drink-japon-clue-3.mp3",
+      "hash": "98d4c299d652c753b8b6eda71829d3c1e10ccc01cde308120394939962ebb170",
+      "bytes": 53959
+    },
+    "dish-mexico-desc": {
+      "fileName": "dish-mexico-desc.mp3",
+      "hash": "0e73e98c1b102fc5d202567c1777c673dcd460d512aa46cb9e834b3329cf237a",
+      "bytes": 154270
+    },
+    "dish-mexico-clue-0": {
+      "fileName": "dish-mexico-clue-0.mp3",
+      "hash": "027deb9cc73043ae7bebc4fd12ceb1ed92e94069ed12858df789e4a61d14e6d3",
+      "bytes": 37659
+    },
+    "dish-mexico-clue-2": {
+      "fileName": "dish-mexico-clue-2.mp3",
+      "hash": "59e94c6ebc9999e1f6c462410cbda022413507d96b4eabc9af63ac3913fc497f",
+      "bytes": 48526
+    },
+    "dish-mexico-clue-1": {
+      "fileName": "dish-mexico-clue-1.mp3",
+      "hash": "4b6222c2159b3c1a9ffce17f769e076a9d0cc47f771e23c40af86762e24174a2",
+      "bytes": 35987
+    },
+    "dish-mexico-clue-3": {
+      "fileName": "dish-mexico-clue-3.mp3",
+      "hash": "bd08113bbc6ee3702540c5f66ca0b814300fc6a8305f39837ff6aa5d8fdfb5c8",
+      "bytes": 44346
+    },
+    "drink-mexico-desc": {
+      "fileName": "drink-mexico-desc.mp3",
+      "hash": "aa4f09ed8c072cfcd50bb378c01b3f7174bcbb02d31437a752aa8beff7cfbd2b",
+      "bytes": 125848
+    },
+    "drink-mexico-clue-1": {
+      "fileName": "drink-mexico-clue-1.mp3",
+      "hash": "c3d8c078d42beef52647345cb574f5ddd05eede19002aefe6691b5244c5f6a40",
+      "bytes": 51452
+    },
+    "drink-mexico-clue-0": {
+      "fileName": "drink-mexico-clue-0.mp3",
+      "hash": "7d36910b3a0f804c46357a35b3aa687898395f179fb0c57564888e8380a40336",
+      "bytes": 49362
+    },
+    "drink-mexico-clue-2": {
+      "fileName": "drink-mexico-clue-2.mp3",
+      "hash": "cc19cfcb79cc251d4811dff567645492c57ecc342d0f375e3b71eb714375a967",
+      "bytes": 50198
+    },
+    "drink-mexico-clue-3": {
+      "fileName": "drink-mexico-clue-3.mp3",
+      "hash": "396574c5d57fb1380cb065c4276e20e184588087dfb624016fc94b27dc0a8829",
+      "bytes": 41838
+    },
+    "drink-mexico-clue-4": {
+      "fileName": "drink-mexico-clue-4.mp3",
+      "hash": "c457aaba76d739d91efa872b5204fd5975999227d62f64428fa72a37aea89cce",
+      "bytes": 51034
+    },
+    "dish-peru-desc": {
+      "fileName": "dish-peru-desc.mp3",
+      "hash": "6b6f410840139206be2f31c6e3b7ac7d668a0c4545c7613b802296c9af01b1a3",
+      "bytes": 158449
+    },
+    "dish-peru-clue-0": {
+      "fileName": "dish-peru-clue-0.mp3",
+      "hash": "952a5616c943fc830ded7174d0c3c60358dac85321598f7533db030938a40812",
+      "bytes": 51452
+    },
+    "dish-peru-clue-1": {
+      "fileName": "dish-peru-clue-1.mp3",
+      "hash": "5e59367251a6f63745e16c9942450f584bc4f6443aefff26c16581281d91ac82",
+      "bytes": 44346
+    },
+    "dish-peru-clue-2": {
+      "fileName": "dish-peru-clue-2.mp3",
+      "hash": "11d2b9301d87c84de01e7939b9226ee2679a22814ecf8aac725afeb7733c7536",
+      "bytes": 41003
+    },
+    "dish-peru-clue-3": {
+      "fileName": "dish-peru-clue-3.mp3",
+      "hash": "c2599c42a0ef0b46f88b5f6ea42c61f5f4d2ed1968c71ea5f3b8c44097c1e87f",
+      "bytes": 40585
+    },
+    "dish-peru-clue-4": {
+      "fileName": "dish-peru-clue-4.mp3",
+      "hash": "8eb853fb0b3d3250eb1496e7273107e9d75159e18e25d3231a3ba6103a79c968",
+      "bytes": 41003
+    },
+    "drink-peru-clue-0": {
+      "fileName": "drink-peru-clue-0.mp3",
+      "hash": "338620c31d5d556b0d7bbb5bc1b79829b792b2454f7934c1784265949917a262",
+      "bytes": 52287
+    },
+    "drink-peru-desc": {
+      "fileName": "drink-peru-desc.mp3",
+      "hash": "e76d670fad3a8f810b53cc2d0758da4b9e2bd2670af4fceb2b8221c602c8534a",
+      "bytes": 121251
+    },
+    "drink-peru-clue-1": {
+      "fileName": "drink-peru-clue-1.mp3",
+      "hash": "8340d4bedd732b4ebc1adecc17059745f94a676da046a62137b118d5368560c1",
+      "bytes": 53123
+    },
+    "drink-peru-clue-2": {
+      "fileName": "drink-peru-clue-2.mp3",
+      "hash": "6f516c3aff91d6eeebdae20394d53f49b2a289457d70c0e8bc60ad958829f7c3",
+      "bytes": 56049
+    },
+    "drink-peru-clue-3": {
+      "fileName": "drink-peru-clue-3.mp3",
+      "hash": "61d1d6bc8ac37110d4725cba5d70a3d792f37048153f39fb80992863acd1fe30",
+      "bytes": 44764
+    }
+  }
+}

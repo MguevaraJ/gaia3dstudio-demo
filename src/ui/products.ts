@@ -169,7 +169,9 @@ export function createProductsController(options: ProductsControllerOptions) {
 
       const name = document.createElement('span');
       name.className = 'gaia-product-card-title';
-      name.textContent = entry.product.label;
+      name.textContent = entry.variantSummary
+        ? `${entry.product.label} · ${entry.variantSummary}`
+        : entry.product.label;
 
       const meta = document.createElement('span');
       meta.className = 'gaia-product-card-meta';
@@ -185,7 +187,12 @@ export function createProductsController(options: ProductsControllerOptions) {
       minus.className = 'gaia-cart-qty-btn';
       minus.textContent = '−';
       minus.setAttribute('aria-label', `Quitar una unidad de ${entry.product.label}`);
-      minus.addEventListener('click', () => cartStore.updateQuantity(entry.product, entry.sceneName, -1));
+      minus.addEventListener('click', () =>
+        cartStore.updateQuantity(entry.product, entry.sceneName, -1, {
+          variantSummary: entry.variantSummary,
+          unitPrice: entry.product.price,
+        }),
+      );
 
       const qtyText = document.createElement('span');
       qtyText.className = 'gaia-cart-qty';
@@ -196,7 +203,12 @@ export function createProductsController(options: ProductsControllerOptions) {
       plus.className = 'gaia-cart-qty-btn';
       plus.textContent = '+';
       plus.setAttribute('aria-label', `Sumar una unidad de ${entry.product.label}`);
-      plus.addEventListener('click', () => cartStore.updateQuantity(entry.product, entry.sceneName, 1));
+      plus.addEventListener('click', () =>
+        cartStore.updateQuantity(entry.product, entry.sceneName, 1, {
+          variantSummary: entry.variantSummary,
+          unitPrice: entry.product.price,
+        }),
+      );
 
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -205,7 +217,7 @@ export function createProductsController(options: ProductsControllerOptions) {
       const removeLabel = `Eliminar ${entry.product.label} del carrito`;
       remove.title = removeLabel;
       remove.setAttribute('aria-label', removeLabel);
-      remove.addEventListener('click', () => cartStore.remove(entry.product.label));
+      remove.addEventListener('click', () => cartStore.remove(entry.key));
 
       controls.append(minus, qtyText, plus);
       item.append(media, info, controls, remove);
@@ -230,18 +242,15 @@ export function createProductsController(options: ProductsControllerOptions) {
   }
 
   function reset(restoreFocus = false, notify = true) {
-    const wasInCart = !cartView.hidden;
     const hadActive = Boolean(activeProduct);
-    if (!selectedButton && !activeProduct && !wasInCart) return;
     modelHandle?.dispose();
     modelHandle = undefined;
     modelContainer.replaceChildren();
     detail.hidden = true;
-    cartView.hidden = true;
-    catalog.hidden = false;
-    if (restoreFocus) {
-      if (wasInCart) cartOpenButton.focus();
-      else if (selectedButton?.isConnected) selectedButton.focus();
+    catalog.hidden = true;
+    cartView.hidden = false;
+    if (restoreFocus && selectedButton?.isConnected) {
+      selectedButton.focus();
     }
     selectedButton = undefined;
     activeProduct = undefined;
@@ -375,6 +384,7 @@ export function createProductsController(options: ProductsControllerOptions) {
   return {
     reset,
     open,
+    openCart,
     setScene,
     syncState,
     ensurePreviews() {

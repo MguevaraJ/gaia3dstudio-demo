@@ -7,6 +7,18 @@ export interface SphericalQuad {
   pitchMaxDeg: number;
 }
 
+export interface SphericalPoint {
+  yawDeg: number;
+  pitchDeg: number;
+}
+
+export interface SphericalCorners {
+  tl: SphericalPoint;
+  tr: SphericalPoint;
+  br: SphericalPoint;
+  bl: SphericalPoint;
+}
+
 export interface QuadProjectionResult {
   visible: boolean;
   matrix3d: string;
@@ -51,10 +63,10 @@ function projectSphericalPoint(
 
 /**
  * Computes a CSS matrix3d homography mapping a canonical DOM rectangle (0..width, 0..height)
- * directly onto a spherical surface quad in the 360° panorama.
+ * directly onto an arbitrary 4-corner spherical surface in the 360° panorama.
  */
-export function projectSphericalQuad(
-  quad: SphericalQuad,
+export function projectSphericalCorners(
+  corners: SphericalCorners,
   width: number,
   height: number,
   cam: PanoramaCameraState,
@@ -66,10 +78,10 @@ export function projectSphericalQuad(
   const vFovRad = (Math.max(20, Math.min(120, cam.vFovDeg || 65)) * Math.PI) / 180;
   const fovPx = (cam.height * 0.5) / Math.tan(vFovRad * 0.5);
 
-  const tl = projectSphericalPoint(quad.yawMinDeg, quad.pitchMaxDeg, cam, fovPx);
-  const tr = projectSphericalPoint(quad.yawMaxDeg, quad.pitchMaxDeg, cam, fovPx);
-  const br = projectSphericalPoint(quad.yawMaxDeg, quad.pitchMinDeg, cam, fovPx);
-  const bl = projectSphericalPoint(quad.yawMinDeg, quad.pitchMinDeg, cam, fovPx);
+  const tl = projectSphericalPoint(corners.tl.yawDeg, corners.tl.pitchDeg, cam, fovPx);
+  const tr = projectSphericalPoint(corners.tr.yawDeg, corners.tr.pitchDeg, cam, fovPx);
+  const br = projectSphericalPoint(corners.br.yawDeg, corners.br.pitchDeg, cam, fovPx);
+  const bl = projectSphericalPoint(corners.bl.yawDeg, corners.bl.pitchDeg, cam, fovPx);
 
   if (tl.depth <= 0.08 || tr.depth <= 0.08 || br.depth <= 0.08 || bl.depth <= 0.08) {
     return { visible: false, matrix3d: '' };
@@ -115,4 +127,27 @@ export function projectSphericalQuad(
 
   const matrix3d = `matrix3d(${a.toFixed(6)},${d.toFixed(6)},0,${gw.toFixed(8)},${b.toFixed(6)},${e.toFixed(6)},0,${hh.toFixed(8)},0,0,1,0,${x0.toFixed(2)},${y0.toFixed(2)},0,1)`;
   return { visible: true, matrix3d };
+}
+
+/**
+ * Computes a CSS matrix3d homography mapping a canonical DOM rectangle (0..width, 0..height)
+ * directly onto an axis-aligned spherical surface quad in the 360° panorama.
+ */
+export function projectSphericalQuad(
+  quad: SphericalQuad,
+  width: number,
+  height: number,
+  cam: PanoramaCameraState,
+): QuadProjectionResult {
+  return projectSphericalCorners(
+    {
+      tl: { yawDeg: quad.yawMinDeg, pitchDeg: quad.pitchMaxDeg },
+      tr: { yawDeg: quad.yawMaxDeg, pitchDeg: quad.pitchMaxDeg },
+      br: { yawDeg: quad.yawMaxDeg, pitchDeg: quad.pitchMinDeg },
+      bl: { yawDeg: quad.yawMinDeg, pitchDeg: quad.pitchMinDeg },
+    },
+    width,
+    height,
+    cam,
+  );
 }

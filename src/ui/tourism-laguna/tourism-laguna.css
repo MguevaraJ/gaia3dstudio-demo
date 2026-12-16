@@ -1,0 +1,600 @@
+/* ── Gaia Heart Icon shared across reception controls ── */
+.laguna-heart-svg {
+  width: 18px;
+  height: 16px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 8px rgba(194, 242, 239, 0.6));
+}
+
+/* ── Perspective-locked Holographic Emitter Pad resting inside the TOURISM desk ── */
+.laguna-desk-pad {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 120px;
+  transform-origin: 0 0;
+  z-index: 4;
+  border: 0;
+  padding: 0;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.laguna-desk-ring {
+  position: absolute;
+  inset: 14% 12%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.laguna-desk-ring-outer {
+  border: 1.5px solid rgba(255, 226, 182, 0.88);
+  box-shadow:
+    0 0 12px rgba(255, 210, 138, 0.45),
+    inset 0 0 14px rgba(194, 242, 239, 0.35);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(194, 242, 239, 0.32) 0%,
+    rgba(255, 226, 182, 0.2) 48%,
+    transparent 74%
+  );
+  animation: laguna-pad-pulse 3.6s ease-in-out infinite;
+}
+
+.laguna-desk-ring-inner {
+  inset: 26% 22%;
+  border: 1px dashed rgba(194, 242, 239, 0.78);
+  box-shadow: 0 0 8px rgba(194, 242, 239, 0.4);
+}
+
+.laguna-desk-core {
+  position: absolute;
+  inset: 40% 38%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 253, 246, 0.94), rgba(194, 242, 239, 0.42) 55%, transparent 78%);
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.laguna-desk-pad:hover .laguna-desk-ring-outer,
+.laguna-desk-pad.active .laguna-desk-ring-outer {
+  border-color: var(--aqua);
+  box-shadow:
+    0 0 16px rgba(194, 242, 239, 0.65),
+    inset 0 0 18px rgba(194, 242, 239, 0.5);
+}
+
+.laguna-desk-pad.active {
+  pointer-events: none;
+}
+
+/* ── Compact Orbital Core floating over the desk when the portal arc is folded ── */
+.laguna-desk-orbit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 152px;
+  height: 118px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.laguna-orbit-beam {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 42%;
+  bottom: 0;
+  background: radial-gradient(
+    ellipse at bottom,
+    rgba(255, 238, 198, 0.52),
+    rgba(194, 242, 239, 0.22) 45%,
+    transparent 76%
+  );
+  clip-path: polygon(8% 0, 92% 0, 58% 100%, 42% 100%);
+  pointer-events: none;
+}
+
+.laguna-orbit-nucleus {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdfa, var(--aqua) 52%, rgba(255, 226, 182, 0.65));
+  box-shadow: 0 0 18px rgba(194, 242, 239, 0.8), 0 0 32px rgba(255, 226, 182, 0.45);
+  pointer-events: none;
+}
+
+.laguna-orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 116px;
+  height: 116px;
+  transform: translate(-50%, -50%) rotateX(68deg);
+  transform-style: preserve-3d;
+  border: 1px solid rgba(194, 242, 239, 0.45);
+  border-radius: 50%;
+  animation: laguna-orbit-spin 14s linear infinite;
+  pointer-events: none;
+}
+
+.laguna-orbit-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 233, 194, 0.88);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 10px rgba(194, 242, 239, 0.55), inset 0 0 6px rgba(255, 253, 246, 0.4);
+  transform: rotate(var(--angle)) translateX(58px) rotate(calc(var(--angle) * -1)) rotateX(-68deg);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.laguna-orbit-hint {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translate(-50%, -100%) translateY(4px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--hud-shadow);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 650;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.laguna-desk-orbit:is(:hover, :focus-visible) .laguna-orbit-ring {
+  border-color: var(--aqua);
+  box-shadow: 0 0 14px rgba(194, 242, 239, 0.45);
+}
+
+.laguna-desk-orbit:is(:hover, :focus-visible) .laguna-orbit-orb {
+  border-color: var(--aqua);
+}
+
+.laguna-desk-orbit:is(:hover, :focus-visible) .laguna-orbit-hint {
+  opacity: 1;
+  transform: translate(-50%, -100%) translateY(0);
+}
+
+/* ── Discreet Return-to-Lobby pill inside tourism sub-scenes (gaia-9..gaia-14) ── */
+.laguna-return-btn {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--hud-shadow);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.laguna-return-btn:hover,
+.laguna-return-btn:focus-visible {
+  transform: translateX(-50%) translateY(-1px);
+  border-color: var(--aqua);
+  background: var(--control-hover);
+}
+
+/* ── Position real Gaia (#gaia-float) centered above the portal arc ── */
+#tour[data-laguna-open="true"] .gaia-float:not([data-dragging="true"]):not([data-panel-open="true"]) {
+  left: 50%;
+  top: max(calc(54px + env(safe-area-inset-top)), 11.5dvh);
+}
+
+#tour[data-laguna-open="true"] .gaia-float:not([data-panel-open="true"]) .gaia-caption-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Open 3D Holographic Portal Arc (no dark backdrop; floats seamlessly over the lobby) ── */
+.laguna-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  overflow: hidden;
+}
+
+.laguna-overlay.open {
+  opacity: 1;
+}
+
+/* Gaia's dialogue pill anchored directly beneath real #gaia-float */
+.laguna-hud-header {
+  position: absolute;
+  top: calc(max(calc(54px + env(safe-area-inset-top)), 11.5dvh) + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--hud-shadow);
+}
+
+.laguna-hud-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.laguna-hud-eyebrow {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--aqua);
+  line-height: 1.2;
+}
+
+.laguna-hud-desc {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46ch;
+}
+
+.laguna-close-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--control-border);
+  background: var(--control);
+  color: var(--ink);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.laguna-close-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.laguna-close-icon:hover,
+.laguna-close-icon:focus-visible {
+  background: var(--control-hover);
+  border-color: var(--aqua);
+  transform: scale(1.06);
+}
+
+/* ── Spatial Anchor Stage emerging from the exact projected desk center ── */
+.laguna-arc-stage {
+  position: absolute;
+  left: var(--desk-x, 50%);
+  top: var(--desk-y, 70%);
+  width: min(94vw, 1060px);
+  height: clamp(270px, 37dvh, 360px);
+  transform: translate(-50%, -100%);
+  perspective: 1150px;
+  pointer-events: none;
+}
+
+.laguna-volumetric-beam {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 26%;
+  bottom: 0;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    rgba(255, 234, 192, 0.34),
+    rgba(194, 242, 239, 0.14) 42%,
+    transparent 74%
+  );
+  clip-path: polygon(0 0, 100% 0, 56% 100%, 44% 100%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.laguna-arc-stage.open .laguna-volumetric-beam {
+  opacity: 1;
+}
+
+.laguna-arc-filaments {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.55s ease 0.12s;
+  pointer-events: none;
+}
+
+.laguna-arc-stage.open .laguna-arc-filaments {
+  opacity: 0.9;
+}
+
+.laguna-portals {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 24%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.22s ease-out;
+  pointer-events: none;
+}
+
+.laguna-portal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  opacity: 0;
+  transform: translate3d(0, 46px, -110px) scale(0.52);
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease;
+}
+
+.laguna-arc-stage.open:not(.ready) .laguna-portal-card {
+  transition-delay: var(--delay), var(--delay), 0s;
+}
+
+.laguna-arc-stage.open .laguna-portal-card {
+  opacity: 1;
+  transform:
+    translate3d(0, calc(var(--arc-lift) * -1), var(--arc-z))
+    rotateY(var(--arc-ry));
+}
+
+.laguna-portals.has-focus .laguna-portal-card:not(.hot) {
+  opacity: 0.74;
+  filter: saturate(0.84);
+}
+
+.laguna-arc-stage.open.ready .laguna-portal-card.hot,
+.laguna-arc-stage.open.ready .laguna-portal-card:focus-visible {
+  z-index: 4;
+  opacity: 1;
+  filter: none;
+  transform:
+    translate3d(0, calc(var(--arc-lift) * -1 - 12px), 56px)
+    rotateY(0deg)
+    scale(1.1);
+}
+
+.laguna-portal-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  border: var(--border);
+  background: #14241e;
+  overflow: hidden;
+  box-shadow:
+    0 12px 28px rgba(8, 18, 15, 0.52),
+    0 0 18px rgba(194, 242, 239, 0.16),
+    inset 0 1px 0 rgba(255, 248, 228, 0.32);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.laguna-portal-card.hot .laguna-portal-frame,
+.laguna-portal-card:focus-visible .laguna-portal-frame {
+  border-color: var(--aqua);
+  box-shadow:
+    0 18px 36px rgba(6, 16, 14, 0.62),
+    0 0 24px rgba(194, 242, 239, 0.48),
+    inset 0 1px 0 rgba(255, 253, 246, 0.48);
+}
+
+.laguna-portal-view {
+  position: absolute;
+  inset: 0;
+  background-size: 210% 112%;
+  background-position: var(--pan-start, 50%) 50%;
+  animation: laguna-portal-pan 18s ease-in-out infinite alternate;
+  transition: transform 0.35s ease;
+}
+
+.laguna-portal-card.hot .laguna-portal-view {
+  transform: scale(1.06);
+}
+
+.laguna-portal-glare {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(145deg, rgba(255, 253, 246, 0.22) 0%, transparent 42%, rgba(16, 32, 28, 0.42) 100%);
+  pointer-events: none;
+}
+
+.laguna-portal-zone {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 233, 194, 0.55);
+  background: rgba(20, 36, 31, 0.76);
+  backdrop-filter: blur(6px);
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.laguna-portal-enter {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--aqua);
+  background: var(--control-hover);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 650;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.laguna-portal-card.hot .laguna-portal-enter,
+.laguna-portal-card:focus-visible .laguna-portal-enter {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.laguna-portal-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--hud-shadow);
+  color: var(--ink);
+  font-size: clamp(0.72rem, 0.9vw, 0.84rem);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.laguna-portal-card.hot .laguna-portal-label,
+.laguna-portal-card:focus-visible .laguna-portal-label {
+  background: var(--control-hover);
+  border-color: var(--aqua);
+}
+
+@keyframes laguna-pad-pulse {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
+
+@keyframes laguna-orbit-spin {
+  to { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes laguna-portal-pan {
+  from { background-position: calc(var(--pan-start, 50%) - 14%) 50%; }
+  to { background-position: calc(var(--pan-start, 50%) + 14%) 50%; }
+}
+
+@media (max-width: 780px), (orientation: portrait) {
+  .laguna-hud-header {
+    border-radius: 20px;
+    padding: 8px 10px 8px 14px;
+  }
+  .laguna-hud-desc {
+    white-space: normal;
+    max-width: none;
+  }
+  .laguna-arc-stage {
+    left: 50%;
+    top: auto;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    width: 100vw;
+    height: auto;
+    transform: none;
+    perspective: none;
+  }
+  .laguna-volumetric-beam,
+  .laguna-arc-filaments {
+    display: none;
+  }
+  .laguna-portals {
+    position: relative;
+    bottom: auto;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 12px 18px 8px;
+    gap: 12px;
+    transform: none;
+    pointer-events: auto;
+    scrollbar-width: none;
+  }
+  .laguna-portals::-webkit-scrollbar {
+    display: none;
+  }
+  .laguna-portal-card,
+  .laguna-arc-stage.open .laguna-portal-card {
+    flex: 0 0 185px;
+    scroll-snap-align: center;
+    transform: none;
+  }
+  .laguna-portal-enter {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laguna-desk-pad *,
+  .laguna-desk-orbit *,
+  .laguna-overlay * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

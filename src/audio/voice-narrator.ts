@@ -9,7 +9,7 @@ export interface VoiceNarratorOptions {
 }
 
 export interface VoiceNarratorController {
-  play(src: string): void;
+  play(src: string | readonly string[]): void;
   stop(): void;
   setMasterVolume(volume: number, muted: boolean): void;
   isPlaying(): boolean;
@@ -24,6 +24,7 @@ export function createVoiceNarrator({
   onStatusChange,
 }: VoiceNarratorOptions = {}): VoiceNarratorController {
   let currentAudio: HTMLAudioElement | null = null;
+  let pendingQueue: string[] = [];
   let masterVolume = Math.max(0, Math.min(1, initialVolume));
   let muted = initialMuted;
   let status: VoiceNarratorStatus = 'idle';
@@ -61,16 +62,12 @@ export function createVoiceNarrator({
   }
 
   function stop() {
+    pendingQueue = [];
     disposeCurrent();
     setStatus('idle');
   }
 
-  function play(src: string) {
-    if (!src || isEffectivelyMuted()) {
-      stop();
-      return;
-    }
-
+  function startTrack(src: string) {
     disposeCurrent();
 
     const audio = new Audio(src);
@@ -78,8 +75,14 @@ export function createVoiceNarrator({
     audio.volume = effectiveVolume();
     currentAudio = audio;
 
-    const handleFinish = () => {
+    const advanceOrFinish = (advance: boolean) => {
       if (currentAudio !== audio) return;
+      if (advance && pendingQueue.length > 0 && !isEffectivelyMuted()) {
+        const nextSrc = pendingQueue.shift()!;
+        startTrack(nextSrc);
+        return;
+      }
+      pendingQueue = [];
       disposeCurrent();
       setStatus('idle');
     };
@@ -90,13 +93,24 @@ export function createVoiceNarrator({
     audio.onwaiting = () => {
       if (currentAudio === audio) setStatus('loading');
     };
-    audio.onended = handleFinish;
-    audio.onerror = handleFinish;
+    audio.onended = () => advanceOrFinish(true);
+    audio.onerror = () => advanceOrFinish(false);
 
     setStatus('loading');
     void audio.play().catch(() => {
-      handleFinish();
+      advanceOrFinish(false);
     });
+  }
+
+  function play(src: string | readonly string[]) {
+    const tracks = (Array.isArray(src) ? src : [src]).filter(Boolean);
+    if (tracks.length === 0 || isEffectivelyMuted()) {
+      stop();
+      return;
+    }
+
+    pendingQueue = tracks.slice(1);
+    startTrack(tracks[0]);
   }
 
   function setMasterVolume(nextVolume: number, nextMuted: boolean) {

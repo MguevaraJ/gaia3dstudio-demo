@@ -1,9 +1,16 @@
 import { SELF_CHECKOUT_KIOSK, type SceneProduct } from './manifest';
 
 export interface CartEntry {
+  key: string;
   product: SceneProduct;
   sceneName: string;
   quantity: number;
+  variantSummary?: string;
+}
+
+export interface CartUpdateOptions {
+  variantSummary?: string;
+  unitPrice?: number;
 }
 
 export interface CartTotals {
@@ -15,10 +22,15 @@ export interface CartTotals {
 
 export interface CartStore {
   getEntries(): CartEntry[];
-  getQuantity(label: string): number;
+  getQuantity(labelOrKey: string): number;
   getTotals(): CartTotals;
-  updateQuantity(product: SceneProduct, sceneName: string, delta: number): void;
-  remove(label: string): void;
+  updateQuantity(
+    product: SceneProduct,
+    sceneName: string,
+    delta: number,
+    options?: CartUpdateOptions,
+  ): void;
+  remove(keyOrLabel: string): void;
   clear(): void;
   subscribe(listener: () => void): () => void;
 }
@@ -33,6 +45,10 @@ export function formatUsd(amount: number): string {
   return usdFormatter.format(amount);
 }
 
+function buildEntryKey(label: string, variantSummary?: string): string {
+  return variantSummary ? `${label}::${variantSummary}` : label;
+}
+
 export function createCartStore(): CartStore {
   const entries = new Map<string, CartEntry>();
   const listeners = new Set<() => void>();
@@ -45,8 +61,14 @@ export function createCartStore(): CartStore {
     getEntries() {
       return Array.from(entries.values());
     },
-    getQuantity(label: string) {
-      return entries.get(label)?.quantity ?? 0;
+    getQuantity(labelOrKey: string) {
+      const direct = entries.get(labelOrKey);
+      if (direct) return direct.quantity;
+      let total = 0;
+      for (const entry of entries.values()) {
+        if (entry.product.label === labelOrKey) total += entry.quantity;
+      }
+      return total;
     },
     getTotals() {
       let itemCount = 0;
@@ -59,23 +81,47 @@ export function createCartStore(): CartStore {
       const total = Math.round((subtotal + tax) * 100) / 100;
       return { itemCount, subtotal, tax, total };
     },
-    updateQuantity(product: SceneProduct, sceneName: string, delta: number) {
-      const existing = entries.get(product.label);
+    updateQuantity(
+      product: SceneProduct,
+      sceneName: string,
+      delta: number,
+      options?: CartUpdateOptions,
+    ) {
+      const variantSummary = options?.variantSummary?.trim() || undefined;
+      const key = buildEntryKey(product.label, variantSummary);
+      const existing = entries.get(key);
       const nextQty = (existing?.quantity ?? 0) + delta;
       if (nextQty <= 0) {
         if (!existing) return;
-        entries.delete(product.label);
+        entries.delete(key);
       } else {
-        entries.set(product.label, {
-          product,
+        const pricedProduct =
+          options?.unitPrice !== undefined && options.unitPrice !== product.price
+            ? { ...product, price: options.unitPrice }
+            : product;
+        entries.set(key, {
+          key,
+          product: pricedProduct,
           sceneName: existing?.sceneName ?? sceneName,
           quantity: nextQty,
+          variantSummary,
         });
       }
       notify();
     },
-    remove(label: string) {
-      if (entries.delete(label)) notify();
+    remove(keyOrLabel: string) {
+      if (entries.delete(keyOrLabel)) {
+        notify();
+        return;
+      }
+      let removed = false;
+      for (const [key, entry] of entries.entries()) {
+        if (entry.product.label === keyOrLabel) {
+          entries.delete(key);
+          removed = true;
+        }
+      }
+      if (removed) notify();
     },
     clear() {
       if (!entries.size) return;

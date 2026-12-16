@@ -96,6 +96,11 @@
                   <path d="M9.8 9.3a2.3 2.3 0 0 1 4.4.8c0 1.5-2.2 2-2.2 3.2m.05 2.7h.01"/>
                 </g>
               </svg>
+              <span class="gaia-caption-live-waves" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
               <span id="gaia-button-label">Preguntar a Gaia</span>
             </button>
             <div id="volume-control" class="gaia-volume-control" hidden>
@@ -133,8 +138,7 @@
           <div class="gaia-panel-header">
             <div id="gaia-tabs" role="tablist" aria-label="Opciones de Gaia">
               <button type="button" id="gaia-tab-map" role="tab" aria-selected="true" aria-controls="tour-map">Mapa</button>
-              <button type="button" id="gaia-tab-products" role="tab" aria-selected="false" aria-controls="gaia-products" tabindex="-1">Productos</button>
-              <button type="button" id="gaia-tab-gallery" role="tab" aria-selected="false" aria-controls="gaia-gallery" tabindex="-1">Galería</button>
+              <button type="button" id="gaia-tab-products" role="tab" aria-selected="false" aria-controls="gaia-products" tabindex="-1">Carrito <span id="gaia-cart-count" class="gaia-cart-badge" hidden>0</span></button>
               <button type="button" id="gaia-tab-chat" role="tab" aria-label="Chat con Gaia" aria-selected="false" aria-controls="gaia-chat" tabindex="-1">Chat<span id="gaia-tab-chat-suffix" class="gaia-tab-chat-full"> con Gaia</span></button>
               <button type="button" id="gaia-tab-settings" class="gaia-tab-icon" role="tab" aria-label="Configuración" title="Configuración" aria-selected="false" aria-controls="gaia-settings" tabindex="-1">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -169,29 +173,23 @@
             </div>
           </section>
           <section id="gaia-products" role="tabpanel" aria-labelledby="gaia-tab-products" tabindex="0" hidden>
-            <div id="gaia-product-catalog">
+            <div id="gaia-product-catalog" hidden>
               <div class="gaia-product-header">
                 <div>
                   <p class="overline">Objetos en ubicación</p>
                   <h2 id="gaia-product-scene"></h2>
                 </div>
-                <button id="gaia-cart-open" type="button" aria-label="Abrir carrito de productos" title="Ver carrito">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                  </svg>
-                  <span id="gaia-cart-count" class="gaia-cart-badge" hidden>0</span>
-                </button>
+                <button id="gaia-cart-open" type="button" aria-label="Abrir carrito de productos" title="Ver carrito" hidden></button>
               </div>
               <p id="gaia-product-status" role="status"></p>
               <ul id="gaia-product-list" aria-labelledby="gaia-product-scene" hidden></ul>
             </div>
-            <div id="gaia-product-cart" aria-labelledby="gaia-cart-title" hidden>
+            <div id="gaia-product-cart" aria-labelledby="gaia-cart-title">
               <div class="gaia-product-heading">
-                <button id="gaia-cart-back" class="gaia-back-btn" type="button" aria-label="Volver al catálogo" title="Volver al catálogo"><span aria-hidden="true">←</span></button>
+                <button id="gaia-cart-back" class="gaia-back-btn" type="button" aria-label="Volver al catálogo" title="Volver al catálogo" hidden><span aria-hidden="true">←</span></button>
                 <h2 id="gaia-cart-title" tabindex="-1">Tu carrito</h2>
               </div>
-              <p id="gaia-cart-empty" role="status">Tu carrito está vacío. Agrega productos desde las tarjetas del catálogo.</p>
+              <p id="gaia-cart-empty" role="status">Tu carrito está vacío. Toca cualquier producto en las tiendas para configurarlo y agregarlo.</p>
               <ul id="gaia-cart-list" aria-labelledby="gaia-cart-title" hidden></ul>
               <div id="gaia-cart-footer" class="gaia-cart-footer">
                 <div id="gaia-cart-summary" class="gaia-cart-summary" hidden></div>
@@ -200,7 +198,7 @@
             </div>
             <article id="gaia-product-detail" aria-labelledby="gaia-product-title" hidden>
               <div class="gaia-product-heading">
-                <button id="gaia-product-back" class="gaia-back-btn" type="button" aria-label="Volver a productos" title="Volver a productos"><span aria-hidden="true">←</span></button>
+                <button id="gaia-product-back" class="gaia-back-btn" type="button" aria-label="Volver al carrito" title="Volver al carrito"><span aria-hidden="true">←</span></button>
                 <h2 id="gaia-product-title" tabindex="-1"></h2>
               </div>
               <div class="gaia-product-body">
@@ -221,64 +219,47 @@
               </div>
             </article>
           </section>
-          <section id="gaia-gallery" role="tabpanel" aria-labelledby="gaia-tab-gallery" tabindex="0" hidden>
-            <div id="gaia-gallery-grid-view">
-              <div class="gaia-product-header">
-                <div>
-                  <p class="overline">Multimedia de prueba</p>
-                  <h2>Galería visual</h2>
-                </div>
-              </div>
-              <ul id="gaia-gallery-list" aria-label="Videos e imágenes de la galería"></ul>
-            </div>
-            <article id="gaia-gallery-viewer" aria-labelledby="gaia-gallery-title" hidden>
-              <div class="gaia-gallery-viewer-header">
-                <span id="gaia-gallery-badge" class="overline"></span>
-                <div class="gaia-gallery-controls">
-                  <button id="gaia-gallery-toggle" class="gaia-gallery-ctrl-btn" type="button" aria-pressed="false"></button>
-                  <button id="gaia-gallery-close" class="gaia-gallery-ctrl-btn gaia-gallery-close-btn" type="button" aria-label="Cerrar vista">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                    <span>Cerrar</span>
-                  </button>
-                </div>
-              </div>
-              <div id="gaia-gallery-stage" class="gaia-gallery-stage"></div>
-              <div class="gaia-gallery-meta">
-                <h2 id="gaia-gallery-title"></h2>
-                <p id="gaia-gallery-caption"></p>
-              </div>
-            </article>
-          </section>
           <section id="gaia-chat" role="tabpanel" aria-labelledby="gaia-tab-chat" hidden>
+            <header id="gaia-chat-head" class="gaia-chat-head">
+              <span class="gaia-chat-avatar" aria-hidden="true">
+                <svg viewBox="0 0 20 19" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                  <path d="M10 18C8 16 0 11 0 6C0 1 6 -1 10 4C14 -1 20 1 20 6C20 11 12 16 10 18Z" fill="currentColor"/>
+                </svg>
+              </span>
+              <div class="gaia-chat-head-meta">
+                <strong class="gaia-chat-head-title">Gaia</strong>
+                <span class="gaia-chat-head-location">Estás en <strong id="gaia-scene">Pórtico</strong></span>
+              </div>
+              <span class="gaia-chat-status-pill" aria-live="polite">
+                <span class="gaia-chat-status-dot" aria-hidden="true"></span>
+                <span id="gaia-chat-status-badge">En línea</span>
+              </span>
+            </header>
             <div id="gaia-messages" class="gaia-messages" role="log" aria-label="Conversación con Gaia" aria-relevant="additions" tabindex="0">
-              <p id="gaia-chat-greeting">¡Hola! Soy Gaia, tu guía en el recorrido.</p>
-              <p class="gaia-chat-intro"><span id="gaia-chat-intro-author" class="sr-only">Gaia: </span>Estás en <strong id="gaia-scene">Pórtico</strong>. <span id="gaia-chat-intro-body">En este chat de demostración puedes preguntar por el lugar, sus puntos de interés o adónde ir.</span></p>
-              <div id="gaia-chat-suggestions" class="gaia-chat-suggestions" role="group" aria-label="Preguntas sugeridas">
-                <button type="button">¿Qué veo aquí?</button>
-                <button type="button">¿Qué puntos destacan?</button>
-                <button type="button" id="gaia-chat-suggest-context">¿Qué productos hay?</button>
-                <button type="button">¿Adónde puedo ir?</button>
+              <div class="gaia-chat-welcome-msg">
+                <span id="gaia-chat-greeting" class="gaia-chat-welcome-text">¡Hola! Soy Gaia, tu guía en el recorrido. Puedes escribirme o tocar el botón de voz para conversar en vivo.</span>
+                <button id="gaia-welcome-replay" class="gaia-welcome-replay" type="button" aria-label="Escuchar mensaje de bienvenida" aria-pressed="false" title="Escuchar bienvenida">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                  </svg>
+                </button>
               </div>
             </div>
-            <form id="gaia-chat-form" class="gaia-chat-form">
-              <label id="gaia-question-label" for="gaia-question" class="sr-only">Tu pregunta para Gaia</label>
-              <input id="gaia-question" type="text" placeholder="Escribe tu pregunta" maxlength="240">
-              <button id="gaia-dictate" type="button" aria-label="Dictar pregunta" aria-pressed="false">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
-                  <g class="gaia-dictate-mic">
-                    <rect x="9" y="2" width="6" height="13" rx="3"/>
-                    <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/>
-                  </g>
-                  <rect class="gaia-dictate-stop" x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>
-                </svg>
-              </button>
-              <button class="gaia-chat-send" type="submit" aria-label="Enviar pregunta">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                  <path d="m22 2-7 20-4-9-9-4L22 2ZM11 13 22 2"/>
-                </svg>
-              </button>
-              <p id="gaia-dictation-status" class="sr-only" role="status"></p>
-            </form>
+            <div id="gaia-chat-dock" class="gaia-chat-dock">
+              <div id="gaia-voice-banner" hidden></div>
+              <form id="gaia-chat-form" class="gaia-chat-form">
+                <label id="gaia-question-label" for="gaia-question" class="sr-only">Tu pregunta para Gaia</label>
+                <input id="gaia-question" type="text" placeholder="Escribe o habla con Gaia…" maxlength="240" autocomplete="off">
+                <button id="gaia-voice-trigger" class="gaia-voice-trigger" type="button" aria-label="Hablar en vivo con Gaia" aria-pressed="false" title="Hablar en vivo con Gaia"></button>
+                <button class="gaia-chat-send" type="submit" aria-label="Enviar pregunta" title="Enviar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m22 2-7 20-4-9-9-4L22 2ZM11 13 22 2"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
             <div id="uni-qa" class="uni-qa" hidden></div>
           </section>
           <section id="gaia-settings" role="tabpanel" aria-labelledby="gaia-tab-settings" tabindex="0" hidden></section>
