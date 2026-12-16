@@ -18,7 +18,7 @@ export interface ProductsControllerOptions {
   cartStore: CartStore;
   cartView: HTMLElement;
   cartOpenButton: HTMLButtonElement;
-  cartCountBadge: HTMLElement;
+  cartCountBadge?: HTMLElement | null;
   cartBackButton: HTMLButtonElement;
   cartTitle: HTMLElement;
   cartEmpty: HTMLElement;
@@ -115,8 +115,10 @@ export function createProductsController(options: ProductsControllerOptions) {
     const entries = cartStore.getEntries();
     const totals = cartStore.getTotals();
 
-    cartCountBadge.textContent = String(totals.itemCount);
-    cartCountBadge.hidden = totals.itemCount === 0;
+    if (cartCountBadge) {
+      cartCountBadge.textContent = String(totals.itemCount);
+      cartCountBadge.hidden = totals.itemCount === 0;
+    }
 
     for (const product of currentProducts) {
       const btn = addButtons.get(product.label);

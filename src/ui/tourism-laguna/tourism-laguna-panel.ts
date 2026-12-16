@@ -20,6 +20,7 @@ export interface TourismLagunaOptions {
   onSelectScene: (sceneId: SceneId) => void;
   onPlayVoice: (audioSrc: string) => void;
   onStopVoice: () => void;
+  isVoiceCallActive?: () => boolean;
   onBeforeOpen?: () => void;
   onOpenChange?: (open: boolean) => void;
 }
@@ -45,6 +46,7 @@ export function createTourismLagunaController(options: TourismLagunaOptions) {
     onSelectScene,
     onPlayVoice,
     onStopVoice,
+    isVoiceCallActive,
     onBeforeOpen,
     onOpenChange,
   } = options;
@@ -53,6 +55,7 @@ export function createTourismLagunaController(options: TourismLagunaOptions) {
   let transitioning = false;
   let opened = false;
   let pendingAutoOpen = false;
+  let welcomePlayed = false;
   let readyTimer: number | null = null;
 
   // Perspective-projected holographic emitter pad flush on the wooden TOURISM desk
@@ -279,7 +282,10 @@ export function createTourismLagunaController(options: TourismLagunaOptions) {
         if (opened) stage.classList.add('ready');
       }, 620);
     });
-    onPlayVoice(LAGUNA_WELCOME_AUDIO);
+    if (!welcomePlayed && !isVoiceCallActive?.()) {
+      welcomePlayed = true;
+      onPlayVoice(LAGUNA_WELCOME_AUDIO);
+    }
     onOpenChange?.(true);
   }
 

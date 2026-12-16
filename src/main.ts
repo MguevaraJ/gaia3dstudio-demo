@@ -369,7 +369,6 @@ const products = createProductsController({
   cartStore,
   cartView: element('gaia-product-cart'),
   cartOpenButton: element<HTMLButtonElement>('gaia-cart-open'),
-  cartCountBadge: element('gaia-cart-count'),
   cartBackButton: element<HTMLButtonElement>('gaia-cart-back'),
   cartTitle: element('gaia-cart-title'),
   cartEmpty: element('gaia-cart-empty'),
@@ -1710,11 +1709,12 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
       tourismLaguna = createTourismLagunaController({
         tourRoot: tour,
         panorama,
+        isVoiceCallActive: () => gaiaVoiceUi.isCallActive(),
         onSelectScene(sceneId) {
           void openScene(sceneId);
         },
         onPlayVoice(audioSrc) {
-          playPointNarration(audioSrc, undefined, true);
+          playPointNarration(audioSrc, undefined, false);
         },
         onStopVoice() {
           voiceNarrator.stop();
@@ -1723,7 +1723,9 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
           closeGaia(false);
           clearActivePoint();
           pointExperiencePanel.close();
-          voiceNarrator.stop();
+          if (!gaiaVoiceUi.isCallActive()) {
+            voiceNarrator.stop();
+          }
         },
       });
       tourismLaguna.setScene(scenes[activeIndex].id);
