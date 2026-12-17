@@ -1,5 +1,6 @@
 import './settings.css';
 import { PRESENTATION_PEDESTAL, SELF_CHECKOUT_KIOSK } from '../tour/manifest';
+import type { GaiaMapStyle } from './gaia-worlds/gaia-worlds-data';
 
 export interface OverlaySettingsState {
   products: boolean;
@@ -20,10 +21,12 @@ export interface SettingsControllerOptions {
   getVisitorName: () => string;
   onVisitorNameChange: (name: string) => void;
   onSettingChange: (key: OverlaySettingKey, enabled: boolean, state: OverlaySettingsState) => void;
+  onMapStyleChange?: (style: GaiaMapStyle) => void;
   onToggleEditMode?: () => void;
 }
 
 const STORAGE_KEY = 'gaia-overlay-settings-v1';
+const MAP_STYLE_STORAGE_KEY = 'gaia-map-style-v1';
 
 const GAIA_ONLY_KEYS = new Set<OverlaySettingKey>(['products', 'kiosk']);
 
@@ -109,6 +112,22 @@ function saveSettings(state: OverlaySettingsState) {
   }
 }
 
+function loadSavedMapStyle(): GaiaMapStyle {
+  try {
+    return localStorage.getItem(MAP_STYLE_STORAGE_KEY) === 'aerial' ? 'aerial' : 'minimal';
+  } catch {
+    return 'minimal';
+  }
+}
+
+function saveMapStyle(style: GaiaMapStyle) {
+  try {
+    localStorage.setItem(MAP_STYLE_STORAGE_KEY, style);
+  } catch {
+    // Ignorar restricciones de almacenamiento
+  }
+}
+
 export function createSettingsController(options: SettingsControllerOptions) {
   const {
     container,
@@ -116,10 +135,12 @@ export function createSettingsController(options: SettingsControllerOptions) {
     getVisitorName,
     onVisitorNameChange,
     onSettingChange,
+    onMapStyleChange,
     onToggleEditMode,
   } = options;
 
   let state = loadSavedSettings();
+  let mapStyle: GaiaMapStyle = loadSavedMapStyle();
   let visibleOverlayKeys: OverlaySettingKey[] = [...OVERLAY_KEYS];
   const switches = new Map<OverlaySettingKey, HTMLInputElement>();
   const overlayRows = new Map<OverlaySettingKey, HTMLLabelElement>();
@@ -151,6 +172,16 @@ export function createSettingsController(options: SettingsControllerOptions) {
           </span>
           <input type="checkbox" class="gaia-switch" data-setting-key="smoothMotion">
         </label>
+        <div id="gaia-settings-map-style-row" class="gaia-settings-item gaia-settings-item-stack">
+          <span class="gaia-settings-text">
+            <span class="gaia-settings-label">Estilo del mapa</span>
+            <span class="gaia-settings-desc">Alterna entre el plano minimalista o la vista aérea de Gaia World.</span>
+          </span>
+          <div class="gaia-settings-segmented" role="group" aria-label="Estilo del mapa">
+            <button type="button" class="gaia-settings-seg-btn" data-map-style="minimal" aria-pressed="true">Minimalista</button>
+            <button type="button" class="gaia-settings-seg-btn" data-map-style="aerial" aria-pressed="false">Vista aérea</button>
+          </div>
+        </div>
         <div class="gaia-settings-item">
           <label for="gaia-settings-visitor" class="gaia-settings-text">
             <span class="gaia-settings-label">Nombre de visitante</span>
@@ -174,6 +205,32 @@ export function createSettingsController(options: SettingsControllerOptions) {
   const visitorInput = container.querySelector<HTMLInputElement>('#gaia-settings-visitor')!;
   const motionDesc = container.querySelector<HTMLElement>('#gaia-settings-motion-desc')!;
   const visitorDesc = container.querySelector<HTMLElement>('#gaia-settings-visitor-desc')!;
+  const mapStyleRow = container.querySelector<HTMLElement>('#gaia-settings-map-style-row')!;
+  const mapStyleButtons = Array.from(
+    container.querySelectorAll<HTMLButtonElement>('button[data-map-style]'),
+  );
+
+  function syncMapStyleButtons() {
+    for (const btn of mapStyleButtons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.mapStyle === mapStyle));
+    }
+  }
+
+  function updateMapStyle(next: GaiaMapStyle) {
+    if (mapStyle === next) return;
+    mapStyle = next;
+    saveMapStyle(mapStyle);
+    syncMapStyleButtons();
+    onMapStyleChange?.(mapStyle);
+  }
+
+  for (const btn of mapStyleButtons) {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.mapStyle === 'aerial' ? 'aerial' : 'minimal';
+      updateMapStyle(chosen);
+    });
+  }
+  syncMapStyleButtons();
 
   for (const item of OVERLAY_ITEMS) {
     const label = document.createElement('label');
@@ -238,6 +295,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
     (Object.keys(DEFAULT_SETTINGS) as OverlaySettingKey[]).forEach((key) => {
       onSettingChange(key, state[key], state);
     });
+    updateMapStyle('minimal');
   }
 
   toggleAllBtn.addEventListener('click', toggleCleanView);
@@ -257,6 +315,10 @@ export function createSettingsController(options: SettingsControllerOptions) {
 
   return {
     getState: () => ({ ...state }),
+    getMapStyle: () => mapStyle,
+    setMapStyle(style: GaiaMapStyle) {
+      updateMapStyle(style);
+    },
     setSetting(key: OverlaySettingKey, enabled: boolean) {
       updateKey(key, enabled);
     },
@@ -278,6 +340,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
           ? !showKioskSetting
           : !enableGaiaExtras && GAIA_ONLY_KEYS.has(key);
       }
+      mapStyleRow.hidden = !enableGaiaExtras;
       motionDesc.textContent = `Animaciones de cámara, desplazamiento 3D y flotación de ${agentName}.`;
       visitorDesc.textContent = enableGaiaExtras && SELF_CHECKOUT_KIOSK.enabled
         ? `Usado por ${agentName} en el chat y en el recibo de Autopago.`

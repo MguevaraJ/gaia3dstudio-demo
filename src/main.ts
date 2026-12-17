@@ -47,6 +47,9 @@ import { createPointQuizController } from './ui/point-quiz';
 import { createProductsController } from './ui/products';
 import { createRouteGuideController } from './ui/route-guide';
 import { createGroupedSceneNav, type GroupedSceneNavController } from './ui/scene-categories';
+import { createWorldsDockController } from './ui/gaia-worlds/worlds-dock';
+import { createWorldsMinimap } from './ui/gaia-worlds/worlds-minimap';
+import type { GaiaWorldConfig } from './ui/gaia-worlds/gaia-worlds-data';
 import { createSceneLoader } from './ui/scene-loader';
 import { createSettingsController } from './ui/settings';
 import {
@@ -59,6 +62,7 @@ import { createTourismLagunaController } from './ui/tourism-laguna/tourism-lagun
 import { createExtremeBridgeController } from './ui/extreme-bridge/extreme-bridge-panel';
 import { createFlavorIslandController } from './ui/flavor-island/flavor-island-panel';
 import { createSuiteStayController } from './ui/suite-stay/suite-stay-panel';
+import { createRobotDogController } from './ui/robot-dog/robot-dog-panel';
 import type { SuiteCelebration } from './ui/suite-stay/suite-stay-data';
 import { createPanorama, panoramaPath } from './viewer/panorama';
 import { getVrPointerSlopPx } from './vr/vr-capabilities';
@@ -329,6 +333,7 @@ let tourismLaguna: ReturnType<typeof createTourismLagunaController> | undefined;
 let extremeBridge: ReturnType<typeof createExtremeBridgeController> | undefined;
 let flavorIsland: ReturnType<typeof createFlavorIslandController> | undefined;
 let suiteStay: ReturnType<typeof createSuiteStayController> | undefined;
+let robotDog: ReturnType<typeof createRobotDogController> | undefined;
 let presenterStage: ReturnType<typeof createPresenterStage> | undefined;
 let universalScreensStage: ReturnType<typeof createUniversalScreensStage> | undefined;
 let storeProductsStage: ReturnType<typeof createStoreProductsStage> | undefined;
@@ -338,6 +343,8 @@ let vrStage: ReturnType<typeof createVrStage> | undefined;
 let routeGuide: ReturnType<typeof createRouteGuideController> | undefined;
 let buttons: HTMLButtonElement[] = [];
 let groupedSceneNav: GroupedSceneNavController | undefined;
+let worldsDock: ReturnType<typeof createWorldsDockController> | undefined;
+let worldsMinimap: ReturnType<typeof createWorldsMinimap> | undefined;
 let firstScene: Promise<boolean> | undefined;
 
 function isGaiaOpen() {
@@ -525,44 +532,46 @@ const panelMorph = createPanelMorphController({
   },
 });
 
-const pointExperiencePanel = createPointExperiencePanel({
-  tourRoot: tour,
-  morphAnchor: {
-    floatEl: gaiaFloat,
-    orbitTrigger: gaiaOrbit,
-    dockElement: gaiaButton.parentElement ?? gaiaButton,
-    isMotionReduced,
-    onMoveFloat(x, y) {
+const gaiaMorphAnchor = {
+  floatEl: gaiaFloat,
+  orbitTrigger: gaiaOrbit,
+  dockElement: gaiaButton.parentElement ?? gaiaButton,
+  isMotionReduced,
+  onMoveFloat(x: number, y: number) {
+    gaiaFloat.style.removeProperty('translate');
+    applyGaiaCustomPos(x, y);
+  },
+  onOpenStart(floatTranslate: string) {
+    gaiaFloat.dataset.panelOpen = 'true';
+    if (floatTranslate) gaiaFloat.style.translate = floatTranslate;
+    else gaiaFloat.style.removeProperty('translate');
+    gaiaButton.inert = true;
+    volumeControl.setInert(true);
+    gaiaButton.setAttribute('aria-expanded', 'true');
+    gaiaOrbit.setAttribute('aria-expanded', 'true');
+  },
+  onCloseFinish() {
+    if (!isGaiaOpen() && !pointExperiencePanel.isOpen() && !robotDog?.isOpen()) {
+      delete gaiaFloat.dataset.panelOpen;
       gaiaFloat.style.removeProperty('translate');
-      applyGaiaCustomPos(x, y);
-    },
-    onOpenStart(floatTranslate) {
-      gaiaFloat.dataset.panelOpen = 'true';
-      if (floatTranslate) gaiaFloat.style.translate = floatTranslate;
-      else gaiaFloat.style.removeProperty('translate');
-      gaiaButton.inert = true;
-      volumeControl.setInert(true);
-      gaiaButton.setAttribute('aria-expanded', 'true');
-      gaiaOrbit.setAttribute('aria-expanded', 'true');
-    },
-    onCloseFinish() {
-      if (!isGaiaOpen()) {
-        delete gaiaFloat.dataset.panelOpen;
-        gaiaFloat.style.removeProperty('translate');
-        gaiaButton.setAttribute('aria-expanded', 'false');
-        gaiaOrbit.setAttribute('aria-expanded', 'false');
-        updateTourControls();
-        if (gaiaFloat.dataset.customPos === 'true') {
-          const savedX = Number.parseFloat(gaiaFloat.style.getPropertyValue('--gaia-user-left'));
-          const savedY = Number.parseFloat(gaiaFloat.style.getPropertyValue('--gaia-user-top'));
-          if (Number.isFinite(savedX) && Number.isFinite(savedY)) {
-            const clamped = clampGaiaPosition(savedX, savedY);
-            applyGaiaCustomPos(clamped.x, clamped.y);
-          }
+      gaiaButton.setAttribute('aria-expanded', 'false');
+      gaiaOrbit.setAttribute('aria-expanded', 'false');
+      updateTourControls();
+      if (gaiaFloat.dataset.customPos === 'true') {
+        const savedX = Number.parseFloat(gaiaFloat.style.getPropertyValue('--gaia-user-left'));
+        const savedY = Number.parseFloat(gaiaFloat.style.getPropertyValue('--gaia-user-top'));
+        if (Number.isFinite(savedX) && Number.isFinite(savedY)) {
+          const clamped = clampGaiaPosition(savedX, savedY);
+          applyGaiaCustomPos(clamped.x, clamped.y);
         }
       }
-    },
+    }
   },
+};
+
+const pointExperiencePanel = createPointExperiencePanel({
+  tourRoot: tour,
+  morphAnchor: gaiaMorphAnchor,
   onSelectPoint(point) {
     if (!panorama || opening || status.dataset.state !== 'ready') return;
     void pointAt(point);
@@ -600,48 +609,60 @@ function hydrateSceneThumbnails(sceneIds?: readonly SceneId[]) {
 }
 
 function buildSceneButtons(sceneList: readonly Scene[], categories?: ExperienceConfig['categories']) {
+  worldsMinimap?.dispose();
+  worldsMinimap = undefined;
   sceneNav.replaceChildren();
   delete sceneNav.dataset.grouped;
   groupedSceneNav = undefined;
   mapThumbnailByScene.clear();
-  const buttonBySceneId = new Map<SceneId, HTMLButtonElement>();
-  buttons = sceneList.map((scene) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'scene-button';
-    const thumbnail = document.createElement('img');
-    thumbnail.alt = '';
-    thumbnail.width = 384;
-    thumbnail.height = 216;
-    thumbnail.loading = 'lazy';
-    thumbnail.decoding = 'async';
-    mapThumbnailByScene.set(scene.id, {
-      img: thumbnail,
-      src: `${panoramaPath(scene.id)}/thumb.jpg`,
-      hydrated: false,
-    });
-    const name = document.createElement('span');
-    name.textContent = scene.name;
-    button.append(thumbnail, name);
-    const warm = () => panorama?.warmScene(scene.id);
-    button.addEventListener('pointerenter', warm, { passive: true });
-    button.addEventListener('focus', warm, { passive: true });
-    button.addEventListener('touchstart', warm, { passive: true });
-    button.addEventListener('click', () => guideToScene(scene.id));
-    buttonBySceneId.set(scene.id, button);
-    if (!categories?.length) sceneNav.append(button);
-    return button;
-  });
 
-  if (categories?.length) {
-    groupedSceneNav = createGroupedSceneNav({
+  if (activeExperience.id === 'gaia') {
+    buttons = [];
+    worldsMinimap = createWorldsMinimap({
       container: sceneNav,
-      categories,
-      buttonBySceneId,
-      initialSceneId: sceneList[0].id,
-      onCategoryExpand: hydrateSceneThumbnails,
-      onViewChange: syncNavArrows,
+      initialStyle: settings.getMapStyle(),
+      onSelectWorld: (world) => guideToWorld(world, true),
     });
+  } else {
+    const buttonBySceneId = new Map<SceneId, HTMLButtonElement>();
+    buttons = sceneList.map((scene) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'scene-button';
+      const thumbnail = document.createElement('img');
+      thumbnail.alt = '';
+      thumbnail.width = 384;
+      thumbnail.height = 216;
+      thumbnail.loading = 'lazy';
+      thumbnail.decoding = 'async';
+      mapThumbnailByScene.set(scene.id, {
+        img: thumbnail,
+        src: `${panoramaPath(scene.id)}/thumb.jpg`,
+        hydrated: false,
+      });
+      const name = document.createElement('span');
+      name.textContent = scene.name;
+      button.append(thumbnail, name);
+      const warm = () => panorama?.warmScene(scene.id);
+      button.addEventListener('pointerenter', warm, { passive: true });
+      button.addEventListener('focus', warm, { passive: true });
+      button.addEventListener('touchstart', warm, { passive: true });
+      button.addEventListener('click', () => guideToScene(scene.id));
+      buttonBySceneId.set(scene.id, button);
+      if (!categories?.length) sceneNav.append(button);
+      return button;
+    });
+
+    if (categories?.length) {
+      groupedSceneNav = createGroupedSceneNav({
+        container: sceneNav,
+        categories,
+        buttonBySceneId,
+        initialSceneId: sceneList[0].id,
+        onCategoryExpand: hydrateSceneThumbnails,
+        onViewChange: syncNavArrows,
+      });
+    }
   }
   syncNavArrows();
 
@@ -654,10 +675,18 @@ function buildSceneButtons(sceneList: readonly Scene[], categories?: ExperienceC
     onCancelGuide: () => {
       guidedTargetScene = null;
       routeGuide?.setGuide(scenes[activeIndex].id, null);
+      worldsDock?.setGuidedTarget(null);
+      worldsMinimap?.setGuidedTarget(null);
       vrStage?.notifyRouteChanged();
       panorama?.requestRender();
     },
   });
+}
+
+function guideToWorld(world: GaiaWorldConfig, closePanel = false) {
+  if (!world.available || !world.targetSceneId) return;
+  if (closePanel) returnToViewer();
+  guideToScene(world.targetSceneId);
 }
 
 function guideToScene(targetId: SceneId) {
@@ -666,15 +695,21 @@ function guideToScene(targetId: SceneId) {
   if (targetId === currentId) {
     guidedTargetScene = null;
     routeGuide?.setGuide(currentId, null);
+    worldsDock?.setGuidedTarget(null);
+    worldsMinimap?.setGuidedTarget(null);
     vrStage?.notifyRouteChanged();
     panorama.requestRender();
     return;
   }
   guidedTargetScene = targetId;
   const step = routeGuide?.setGuide(currentId, targetId);
+  worldsDock?.setGuidedTarget(guidedTargetScene);
+  worldsMinimap?.setGuidedTarget(guidedTargetScene);
   vrStage?.notifyRouteChanged();
   if (!step) {
     guidedTargetScene = null;
+    worldsDock?.setGuidedTarget(null);
+    worldsMinimap?.setGuidedTarget(null);
     void openScene(targetId);
     return;
   }
@@ -776,6 +811,7 @@ function showScene(id: SceneId) {
   extremeBridge?.setScene(id);
   flavorIsland?.setScene(id);
   suiteStay?.setScene(id);
+  robotDog?.setScene(id);
   presenterStage?.setScene(id);
   universalScreensStage?.setScene(id);
   storeShowcase?.close();
@@ -794,6 +830,10 @@ function showScene(id: SceneId) {
     else button.removeAttribute('aria-current');
   });
   groupedSceneNav?.syncActiveScene(id);
+  worldsDock?.setScene(id);
+  worldsDock?.setGuidedTarget(guidedTargetScene);
+  worldsMinimap?.syncActiveScene(id);
+  worldsMinimap?.setGuidedTarget(guidedTargetScene);
   syncNavArrows();
   editMode.syncScene();
   vrStage?.notifySceneChanged();
@@ -821,6 +861,7 @@ async function openScene(id: SceneId) {
   extremeBridge?.setTransitioning(true);
   flavorIsland?.setTransitioning(true);
   suiteStay?.setTransitioning(true);
+  robotDog?.setTransitioning(true);
   presenterStage?.setTransitioning(true);
   universalScreensStage?.setTransitioning(true);
   storeProductsStage?.setTransitioning(true);
@@ -844,6 +885,7 @@ async function openScene(id: SceneId) {
     tourismLaguna?.setTransitioning(false);
     extremeBridge?.setTransitioning(false);
     flavorIsland?.setTransitioning(false);
+    robotDog?.setTransitioning(false);
     presenterStage?.setTransitioning(false);
     universalScreensStage?.setTransitioning(false);
     storeProductsStage?.setTransitioning(false);
@@ -919,6 +961,9 @@ const settings = createSettingsController({
     }
     vrStage?.notifySettingsChanged();
     panorama?.requestRender();
+  },
+  onMapStyleChange(style) {
+    worldsMinimap?.setStyle(style);
   },
 });
 
@@ -1030,6 +1075,7 @@ window.addEventListener('resize', () => {
   }
   if (gaiaPanel.matches(':popover-open')) panelMorph.syncOrigin(gaiaTrigger);
   if (pointExperiencePanel.isOpen()) pointExperiencePanel.syncOrigin();
+  if (robotDog?.isOpen()) robotDog.syncOrigin();
 });
 
 let gaiaDragPointerId: number | null = null;
@@ -1059,7 +1105,7 @@ gaiaFloat.addEventListener('pointerdown', (event) => {
   const target = event.target as Element;
   const dock = gaiaButton.parentElement ?? gaiaButton;
   if ((!gaiaOrbit.contains(target) && !dock.contains(target)) || volumeControlEl.contains(target)) return;
-  if ((gaiaPanel.matches(':popover-open') && !gaiaPanel.inert) || pointExperiencePanel.isOpen()) return;
+  if ((gaiaPanel.matches(':popover-open') && !gaiaPanel.inert) || pointExperiencePanel.isOpen() || robotDog?.isOpen()) return;
   event.stopPropagation();
   const rect = gaiaFloat.getBoundingClientRect();
   gaiaDragPointerId = event.pointerId;
@@ -1161,6 +1207,7 @@ function openGaiaTab(tab: HTMLButtonElement, trigger = gaiaOrbit, focusTab = tru
   }
   const alreadyOpen = isGaiaOpen();
   if (pointExperiencePanel.isOpen()) pointExperiencePanel.close();
+  if (robotDog?.isOpen()) robotDog.close(true);
   gaiaTrigger = trigger;
   panelMorph.open({
     trigger,
@@ -1290,7 +1337,7 @@ document.addEventListener('keydown', (event) => {
 });
 function dismissGaiaOutside(event: Event) {
   const target = event.target as Element;
-  if (target.closest?.('.product-hotspot, .point-hotspot, .kiosk-hotspot, .tablet-screen, .universal-screen-hud, .editor-hud, .laguna-desk-pad, .laguna-desk-orbit, .laguna-overlay, .suite-stay-dock')) return;
+  if (target.closest?.('.product-hotspot, .point-hotspot, .kiosk-hotspot, .tablet-screen, .universal-screen-hud, .editor-hud, .laguna-desk-pad, .laguna-desk-orbit, .laguna-overlay, .suite-stay-dock, .kiro-beacon, .kiro-overlay, .kiro-panel')) return;
   if (pointExperiencePanel.contains(target)) return;
   if (target.closest?.('.tour-hotspot')) {
     closeGaia();
@@ -1399,7 +1446,7 @@ gaiaPoint.addEventListener('change', () => {
 });
 
 function updateTourControls() {
-  const panelOpen = isGaiaOpen() || pointExperiencePanel.isOpen();
+  const panelOpen = isGaiaOpen() || pointExperiencePanel.isOpen() || Boolean(robotDog?.isOpen());
   const showSuiteCard = Boolean(activeSuiteCelebration && !activePoint && !panelOpen);
   const showCard = Boolean((activePoint && !activePoint.experience) || showSuiteCard);
   if (activePoint?.curiosity) gaiaTourCard.dataset.curiosity = 'true';
@@ -1599,6 +1646,15 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
 
   tour.hidden = false;
 
+  worldsDock?.dispose();
+  worldsDock = undefined;
+  if (experience.id === 'gaia') {
+    worldsDock = createWorldsDockController({
+      tourRoot: tour,
+      onSelectWorld: (world) => guideToWorld(world, true),
+    });
+  }
+
   buildSceneButtons(scenes, experience.categories);
   showScene(scenes[0].id);
   setStatus('loading', 'Cargando el recorrido…');
@@ -1787,6 +1843,34 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
         },
       });
       suiteStay.setScene(scenes[activeIndex].id);
+      robotDog?.dispose();
+      robotDog = createRobotDogController({
+        tourRoot: tour,
+        panorama,
+        morphAnchor: gaiaMorphAnchor,
+        onBeforeOpen() {
+          closeGaia(false);
+          clearActivePoint();
+          pointExperiencePanel.close();
+          voiceNarrator.stop();
+        },
+        onPlayVoice(audioSrc) {
+          playPointNarration(audioSrc, undefined, true);
+        },
+        onStopVoice() {
+          voiceNarrator.stop();
+        },
+        onOpenChange(open) {
+          if (open && status.dataset.state === 'ready') {
+            status.textContent = 'Kiro · Perro robótico 3D activo. Pulsa «Ensamblar» o toca cualquier pieza para ver su ficha.';
+          } else if (!open && status.dataset.state === 'ready') {
+            status.textContent = visitorName
+              ? `${scenes[activeIndex].name} listo para explorar, ${visitorName}.`
+              : `${scenes[activeIndex].name} listo para explorar.`;
+          }
+        },
+      });
+      robotDog.setScene(scenes[activeIndex].id);
     } else {
       elevatorRide?.dispose();
       elevatorRide = undefined;
@@ -1798,6 +1882,8 @@ async function startExperience(experience: ExperienceConfig): Promise<boolean> {
       flavorIsland = undefined;
       suiteStay?.dispose();
       suiteStay = undefined;
+      robotDog?.dispose();
+      robotDog = undefined;
       activeSuiteCelebration = null;
     }
 

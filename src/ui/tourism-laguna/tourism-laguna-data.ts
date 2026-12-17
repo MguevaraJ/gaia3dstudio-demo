@@ -99,9 +99,12 @@ export const LAGUNA_WORLDS: readonly LagunaWorld[] = [
   {
     id: 'hotel',
     name: 'Hotel boutique',
-    entrySceneId: 'gaia-11',
-    scenes: [{ id: 'gaia-11', label: 'Suite del Lago' }],
-    description: 'Entra en la suite panorámica acristalada y contempla la laguna desde tu terraza.',
+    entrySceneId: 'gaia-10',
+    scenes: [
+      { id: 'gaia-10', label: 'Muelle de la Isla' },
+      { id: 'gaia-11', label: 'Suite del Lago' },
+    ],
+    description: 'Llega al muelle frente al ascensor y accede a la suite panorámica sobre la laguna.',
     arcRotateY: -9,
     arcLiftPx: 30,
     arcDepthPx: -12,

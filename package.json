@@ -15,6 +15,7 @@
     "voices:extreme-bridge": "node scripts/generate-extreme-bridge-voices.mjs",
     "voices:flavor-island": "node scripts/generate-flavor-island-voices.mjs",
     "voices:gaia-welcome": "node scripts/generate-gaia-welcome-voice.mjs",
+    "voices:kiro": "node scripts/generate-kiro-voices.mjs",
     "deploy": "bash scripts/deploy-hostinger.sh",
     "deploy:code": "bash scripts/deploy-hostinger.sh --code-only",
     "deploy:dry": "bash scripts/deploy-hostinger.sh --dry-run"

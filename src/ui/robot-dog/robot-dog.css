@@ -1,0 +1,475 @@
+/* ============================================================
+   Kiro · Perro robótico (gaia-17 · Robótica y Cuerpo Humano)
+   ============================================================ */
+
+/* Marco holográfico proyectado en 3D directamente alrededor del perro robot real en gaia-17 */
+.kiro-beacon {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 274px;
+  height: 200px;
+  z-index: 5;
+  padding: 0;
+  border: 1px solid rgba(102, 250, 255, 0.24);
+  border-radius: 6px;
+  background: linear-gradient(
+    to top,
+    rgba(102, 250, 255, 0.14) 0%,
+    rgba(102, 250, 255, 0.04) 45%,
+    rgba(255, 228, 181, 0.02) 100%
+  );
+  box-shadow: inset 0 0 24px rgba(102, 250, 255, 0.12), 0 0 18px rgba(102, 250, 255, 0.16);
+  transform-origin: 0 0;
+  will-change: transform;
+  cursor: pointer;
+  outline: none;
+  overflow: visible;
+  transition: border-color 220ms ease, background 240ms ease, box-shadow 240ms ease;
+}
+
+.kiro-beacon[hidden] {
+  display: none;
+}
+
+.kiro-holo-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    linear-gradient(to right, rgba(102, 250, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(102, 250, 255, 0.11) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.32;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.kiro-holo-bracket {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: rgba(255, 228, 181, 0.94);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 174, 0.72));
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), border-color 200ms ease, filter 220ms ease;
+}
+
+.kiro-holo-bracket--tl { top: -2px; left: -2px; border-top-width: 3.5px; border-left-width: 3.5px; }
+.kiro-holo-bracket--tr { top: -2px; right: -2px; border-top-width: 3.5px; border-right-width: 3.5px; }
+.kiro-holo-bracket--bl { bottom: -2px; left: -2px; border-bottom-width: 3.5px; border-left-width: 3.5px; }
+.kiro-holo-bracket--br { bottom: -2px; right: -2px; border-bottom-width: 3.5px; border-right-width: 3.5px; }
+
+.kiro-holo-scan {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #8cfbff 24%, #fff6e2 50%, #8cfbff 76%, transparent);
+  box-shadow: 0 0 14px rgba(102, 250, 255, 0.95), 0 0 28px rgba(102, 250, 255, 0.55);
+  animation: kiro-holo-scan 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.kiro-holo-floor {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(102, 250, 255, 0.85) 30%, rgba(255, 232, 190, 0.95) 50%, rgba(102, 250, 255, 0.85) 70%, transparent);
+  box-shadow: 0 0 14px rgba(102, 250, 255, 0.8);
+  pointer-events: none;
+}
+
+.kiro-beacon:is(:hover, :focus-visible) {
+  border-color: rgba(102, 250, 255, 0.65);
+  background: linear-gradient(
+    to top,
+    rgba(102, 250, 255, 0.24) 0%,
+    rgba(102, 250, 255, 0.08) 50%,
+    rgba(255, 228, 181, 0.04) 100%
+  );
+  box-shadow: inset 0 0 34px rgba(102, 250, 255, 0.24), 0 0 28px rgba(102, 250, 255, 0.36);
+}
+
+.kiro-beacon:is(:hover, :focus-visible) .kiro-holo-grid {
+  opacity: 0.72;
+}
+
+.kiro-beacon:is(:hover, :focus-visible) .kiro-holo-bracket {
+  border-color: #66faff;
+  filter: drop-shadow(0 0 12px rgba(102, 250, 255, 0.95));
+}
+
+.kiro-beacon:is(:hover, :focus-visible) .kiro-holo-bracket--tl { transform: translate(-7px, -7px); }
+.kiro-beacon:is(:hover, :focus-visible) .kiro-holo-bracket--tr { transform: translate(7px, -7px); }
+.kiro-beacon:is(:hover, :focus-visible) .kiro-holo-bracket--bl { transform: translate(-7px, 7px); }
+.kiro-beacon:is(:hover, :focus-visible) .kiro-holo-bracket--br { transform: translate(7px, 7px); }
+
+/* Overlay transparente sobre el panorama */
+.kiro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(ellipse at 42% 52%, rgba(12, 24, 21, 0.2) 0%, rgba(7, 15, 13, 0.62) 100%);
+  backdrop-filter: blur(2.5px);
+  color: #fff8ed;
+  font: 14px system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  animation: kiro-fade-in 240ms ease both;
+}
+
+.kiro-overlay[hidden] {
+  display: none;
+}
+
+.kiro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+/* Mantener el orbe de Gaia visible por encima del escenario 3D */
+#tour[data-kiro-open="true"] .gaia-float {
+  z-index: 32;
+}
+
+/* Ventana emergente desde Gaia (popover anclado con panel-morph y altura fija) */
+.kiro-panel {
+  --gaia-right-edge: calc(100dvw - var(--hud-right, 24px));
+  --gaia-panel-left: clamp(var(--hud-left, 16px), var(--gaia-origin-x, 24px), calc(var(--gaia-right-edge) - 300px));
+  --gaia-panel-avail-h: calc(100dvh - var(--gaia-origin-y, 96px) - var(--panel-bottom, 16px));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  top: var(--gaia-origin-y, 96px);
+  left: var(--gaia-panel-left);
+  width: min(392px, calc(var(--gaia-right-edge) - var(--gaia-panel-left)));
+  height: min(468px, var(--gaia-panel-avail-h));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: var(--border, 1px solid rgba(255, 226, 180, 0.36));
+  border-radius: 22px;
+  background: linear-gradient(140deg, #1d312af5, #0f1f1af2 78%, #182b24eb);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 42px #09110eb5;
+  color: var(--ink, #f6f1e9);
+  font: 14px system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  transform-origin: top left;
+  backface-visibility: hidden;
+}
+
+.kiro-panel:not(:popover-open) {
+  display: none;
+}
+
+.kiro-panel[data-placement="above"] {
+  --gaia-panel-avail-h: calc(var(--gaia-origin-y, 500px) - max(14px, env(safe-area-inset-top)));
+  top: auto;
+  bottom: calc(100dvh - var(--gaia-origin-y, 500px));
+}
+
+.kiro-panel[data-awake="true"] {
+  border-color: rgba(102, 250, 255, 0.5);
+  box-shadow: 0 16px 42px #09110eb5, 0 0 28px rgba(102, 250, 255, 0.16);
+}
+
+.kiro-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kiro-panel-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.kiro-panel-kicker {
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #ffdfae;
+}
+
+.kiro-panel[data-awake="true"] .kiro-panel-kicker {
+  color: #66faff;
+}
+
+.kiro-panel-count {
+  font-size: .78rem;
+  font-weight: 600;
+  color: rgba(246, 241, 233, 0.8);
+}
+
+.kiro-close-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 232, 198, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff8ed;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.kiro-close-btn:hover {
+  border-color: #66faff;
+  background: rgba(102, 250, 255, 0.16);
+  transform: scale(1.06);
+}
+
+.kiro-progress-dots {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.kiro-progress-dot {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 238, 212, 0.16);
+  transition: background 240ms ease, box-shadow 240ms ease;
+}
+
+.kiro-progress-dot[data-state="busy"] {
+  background: #ffdd9e;
+  box-shadow: 0 0 8px rgba(255, 221, 158, 0.7);
+}
+
+.kiro-progress-dot[data-state="done"] {
+  background: #66faff;
+  box-shadow: 0 0 8px rgba(102, 250, 255, 0.65);
+}
+
+/* Cuerpo de ficha técnica dentro de ventana de altura fija */
+.kiro-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.kiro-intro-card,
+.kiro-spec-card {
+  animation: kiro-card-swap 200ms ease both;
+}
+
+.kiro-spec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kiro-spec-code {
+  display: block;
+  color: #ebc897;
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.kiro-spec-arrows {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.kiro-arrow-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 232, 198, 0.28);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff8ed;
+  font-size: .95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kiro-arrow-btn:hover {
+  border-color: #66faff;
+  color: #66faff;
+}
+
+.kiro-panel-body h3 {
+  margin: 6px 0 6px;
+  font-size: 1.12rem;
+  font-weight: 650;
+  color: #fff8ed;
+}
+
+.kiro-panel-body p {
+  margin: 0 0 12px;
+  font-size: .8rem;
+  line-height: 1.45;
+  color: #d1dad8;
+}
+
+.kiro-intro-tip {
+  font-size: .72rem !important;
+  color: rgba(255, 223, 174, 0.78) !important;
+  margin-bottom: 0 !important;
+}
+
+.kiro-panel-body dl.kiro-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.kiro-spec-cell {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 232, 198, 0.09);
+}
+
+.kiro-panel-body dt {
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #9bc8cc;
+  margin: 0 0 2px;
+}
+
+.kiro-panel-body dd {
+  margin: 0;
+  font-size: .78rem;
+  font-weight: 550;
+  color: #f6f1e9;
+  line-height: 1.25;
+}
+
+/* Pie de acciones */
+.kiro-panel-foot {
+  flex-shrink: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 232, 198, 0.14);
+}
+
+.kiro-foot-assembly[hidden],
+.kiro-foot-live[hidden] {
+  display: none;
+}
+
+.kiro-btn {
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 650;
+  border: 1px solid rgba(255, 252, 223, 0.3);
+  background: rgba(32, 38, 36, 0.85);
+  border-radius: 12px;
+  padding: 9px 12px;
+  color: #fff8ed;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.kiro-btn:hover:not(:disabled) {
+  border-color: #66faff;
+  background: rgba(28, 56, 58, 0.9);
+}
+
+.kiro-btn-auto {
+  width: 100%;
+  background: #ffedce;
+  color: #321f13;
+  border-color: #ffedce;
+}
+
+.kiro-btn-auto:hover:not(:disabled) {
+  background: #fff6e6;
+  color: #22130b;
+  border-color: #ffffff;
+}
+
+.kiro-btn-auto:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.kiro-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.kiro-mode-btn[aria-pressed="true"] {
+  border-color: #66faff;
+  background: linear-gradient(125deg, rgba(24, 92, 96, 0.92), rgba(16, 56, 60, 0.95));
+  color: #eaffff;
+  box-shadow: 0 0 14px rgba(102, 250, 255, 0.28);
+}
+
+.kiro-btn-reset {
+  width: 100%;
+  border-color: rgba(255, 223, 174, 0.34);
+  color: #ffdfae;
+  padding: 7px 10px;
+  font-size: .74rem;
+}
+
+#tour[data-clean-view="true"] .kiro-beacon,
+#tour[data-vr-active="true"] .kiro-beacon {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 860px) and (orientation: portrait) {
+  .kiro-panel {
+    height: min(390px, var(--gaia-panel-avail-h), 52dvh);
+    padding: 14px 15px;
+    gap: 9px;
+  }
+}
+
+@keyframes kiro-holo-scan {
+  0%, 100% { top: 8px; opacity: 0.35; }
+  50% { top: calc(100% - 11px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiro-holo-scan {
+    animation: none;
+  }
+}
+
+@keyframes kiro-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kiro-card-swap {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

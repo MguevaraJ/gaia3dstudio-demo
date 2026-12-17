@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T04:03:43.556Z",
+  "updatedAt": "2026-12-17T07:21:43.505Z",
   "experiences": {
     "gaia": {
       "punto-2": [
@@ -28,15 +28,15 @@
         {
           "id": "pt-gaia-7-4",
           "nodeId": "gaia-7",
-          "yaw": -57.38,
-          "pitch": -22.27,
+          "yaw": -65.2,
+          "pitch": -15.74,
           "arrivalYaw": 0
         },
         {
           "id": "pt-gaia-8-5",
           "nodeId": "gaia-8",
-          "yaw": 67.17,
-          "pitch": -23.31,
+          "yaw": 68.38,
+          "pitch": -22.6,
           "arrivalYaw": 0
         }
       ],
@@ -79,6 +79,13 @@
           "yaw": 167.03,
           "pitch": -13.62,
           "arrivalYaw": -80.21
+        },
+        {
+          "id": "pt-gaia-15-2",
+          "nodeId": "gaia-15",
+          "yaw": -36,
+          "pitch": -14,
+          "arrivalYaw": -130
         }
       ],
       "gaia-10": [
@@ -169,6 +176,170 @@
           "yaw": 180,
           "pitch": -16.69,
           "arrivalYaw": 0
+        }
+      ],
+      "gaia-15": [
+        {
+          "id": "pt-gaia-16-1",
+          "nodeId": "gaia-16",
+          "yaw": -15.52,
+          "pitch": -19.04,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-17-2",
+          "nodeId": "gaia-17",
+          "yaw": -75.02,
+          "pitch": -12.08,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-18-3",
+          "nodeId": "gaia-18",
+          "yaw": -133.15,
+          "pitch": -12.76,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-20-4",
+          "nodeId": "gaia-20",
+          "yaw": 142.15,
+          "pitch": -15.6,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-4-5",
+          "nodeId": "gaia-4",
+          "yaw": 53.81,
+          "pitch": -13.31,
+          "arrivalYaw": 11.46
+        }
+      ],
+      "gaia-17": [
+        {
+          "id": "pt-gaia-15-1",
+          "nodeId": "gaia-15",
+          "yaw": -179.53,
+          "pitch": -34.42,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-16-2",
+          "nodeId": "gaia-16",
+          "yaw": 110.81,
+          "pitch": -16.64,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-18-3",
+          "nodeId": "gaia-18",
+          "yaw": -98.6,
+          "pitch": -16.69,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-20-4",
+          "nodeId": "gaia-20",
+          "yaw": -167.78,
+          "pitch": -7.2,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-4-5",
+          "nodeId": "gaia-4",
+          "yaw": 148.34,
+          "pitch": -4.98,
+          "arrivalYaw": 11.46
+        }
+      ],
+      "gaia-18": [
+        {
+          "id": "pt-gaia-15-1",
+          "nodeId": "gaia-15",
+          "yaw": 179.84,
+          "pitch": -18.23,
+          "arrivalYaw": 45.84
+        },
+        {
+          "id": "pt-gaia-20-3",
+          "nodeId": "gaia-20",
+          "yaw": -144.91,
+          "pitch": -3.47,
+          "arrivalYaw": 0
+        }
+      ],
+      "gaia-16": [
+        {
+          "id": "pt-gaia-15-1",
+          "nodeId": "gaia-15",
+          "yaw": -179.12,
+          "pitch": -33.17,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-17-2",
+          "nodeId": "gaia-17",
+          "yaw": -99.08,
+          "pitch": -12.23,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-18-3",
+          "nodeId": "gaia-18",
+          "yaw": -147.25,
+          "pitch": -12.27,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-20-4",
+          "nodeId": "gaia-20",
+          "yaw": 148.71,
+          "pitch": -11.99,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-4-5",
+          "nodeId": "gaia-4",
+          "yaw": 82,
+          "pitch": -14,
+          "arrivalYaw": 11.46
+        }
+      ],
+      "gaia-20": [
+        {
+          "id": "pt-gaia-15-1",
+          "nodeId": "gaia-15",
+          "yaw": -127.39,
+          "pitch": -24.36,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-16-2",
+          "nodeId": "gaia-16",
+          "yaw": -133.17,
+          "pitch": -12.66,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-17-3",
+          "nodeId": "gaia-17",
+          "yaw": -177.2,
+          "pitch": -6.72,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-18-4",
+          "nodeId": "gaia-18",
+          "yaw": 140.84,
+          "pitch": -13.11,
+          "arrivalYaw": 0
+        },
+        {
+          "id": "pt-gaia-4-5",
+          "nodeId": "gaia-4",
+          "yaw": -92.31,
+          "pitch": -13.29,
+          "arrivalYaw": 11.46
         }
       ]
     }

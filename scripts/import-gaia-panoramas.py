@@ -42,6 +42,11 @@ GAIA_SCENES: tuple[tuple[str, str | None, str | None], ...] = (
     ("gaia-12", None, "ZONA DE TURISMO/12.mp4"),
     ("gaia-13", "ZONA DE TURISMO/13.jpg", "ZONA DE TURISMO/13 video.mp4"),
     ("gaia-14", "ZONA DE TURISMO/14.jpg", None),
+    ("gaia-15", "LABORATORIO DE EXPERIENCIAS/15.jpg", None),
+    ("gaia-16", "LABORATORIO DE EXPERIENCIAS/16.jpg", None),
+    ("gaia-17", "LABORATORIO DE EXPERIENCIAS/17.jpg", None),
+    ("gaia-18", "LABORATORIO DE EXPERIENCIAS/18 photo.jpg", "LABORATORIO DE EXPERIENCIAS/18.mp4"),
+    ("gaia-20", "LABORATORIO DE EXPERIENCIAS/20.jpg", None),
 )
 
 
