@@ -106,7 +106,7 @@ interface ZoneDomRefs {
 
 export function createWorldsMinimap({
   container,
-  initialStyle = 'minimal',
+  initialStyle = 'aerial',
   onSelectWorld,
 }: WorldsMinimapOptions): WorldsMinimapController {
   let activeSceneId: SceneId = GAIA_HOME_SCENE_ID;

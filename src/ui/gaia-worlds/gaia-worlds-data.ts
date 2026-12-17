@@ -146,7 +146,7 @@ export function resolveWorldByScene(sceneId: SceneId): GaiaWorldConfig | undefin
 
 export function resolveMinimapLocationPoint(
   sceneId: SceneId,
-  style: GaiaMapStyle = 'minimal',
+  style: GaiaMapStyle = 'aerial',
 ): { x: number; y: number; label: string } {
   if (sceneId === 'portico') {
     return style === 'aerial'

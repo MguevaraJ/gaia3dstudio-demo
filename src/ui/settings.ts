@@ -114,9 +114,9 @@ function saveSettings(state: OverlaySettingsState) {
 
 function loadSavedMapStyle(): GaiaMapStyle {
   try {
-    return localStorage.getItem(MAP_STYLE_STORAGE_KEY) === 'aerial' ? 'aerial' : 'minimal';
+    return localStorage.getItem(MAP_STYLE_STORAGE_KEY) === 'minimal' ? 'minimal' : 'aerial';
   } catch {
-    return 'minimal';
+    return 'aerial';
   }
 }
 
@@ -178,8 +178,8 @@ export function createSettingsController(options: SettingsControllerOptions) {
             <span class="gaia-settings-desc">Alterna entre el plano minimalista o la vista aérea de Gaia World.</span>
           </span>
           <div class="gaia-settings-segmented" role="group" aria-label="Estilo del mapa">
-            <button type="button" class="gaia-settings-seg-btn" data-map-style="minimal" aria-pressed="true">Minimalista</button>
-            <button type="button" class="gaia-settings-seg-btn" data-map-style="aerial" aria-pressed="false">Vista aérea</button>
+            <button type="button" class="gaia-settings-seg-btn" data-map-style="aerial" aria-pressed="true">Vista aérea</button>
+            <button type="button" class="gaia-settings-seg-btn" data-map-style="minimal" aria-pressed="false">Minimalista</button>
           </div>
         </div>
         <div class="gaia-settings-item">
@@ -295,7 +295,7 @@ export function createSettingsController(options: SettingsControllerOptions) {
     (Object.keys(DEFAULT_SETTINGS) as OverlaySettingKey[]).forEach((key) => {
       onSettingChange(key, state[key], state);
     });
-    updateMapStyle('minimal');
+    updateMapStyle('aerial');
   }
 
   toggleAllBtn.addEventListener('click', toggleCleanView);

@@ -258,31 +258,44 @@ export function createPointsDatabase() {
       if (res.ok) {
         const fileData = (await res.json()) as PointsDatabaseSchema;
         if (fileData && typeof fileData === 'object' && fileData.experiences) {
-          const merged: PointsDatabaseSchema = {
-            version: 1,
-            updatedAt: browserDb.data.updatedAt || fileData.updatedAt || '',
-            experiences: { ...fileData.experiences },
-            scenePoints: { ...(fileData.scenePoints ?? {}) },
-          };
-          for (const [expId, scenesMap] of Object.entries(browserDb.data.experiences) as Array<
-            [ExperienceId, Record<SceneId, StoredLinkPoint[]> | undefined]
-          >) {
-            if (!scenesMap) continue;
-            merged.experiences[expId] = {
-              ...(merged.experiences[expId] ?? {}),
-              ...scenesMap,
+          const fileTs = Date.parse(fileData.updatedAt || '');
+          const localTs = Date.parse(browserDb.data.updatedAt || '');
+          const fileIsNewer = Number.isFinite(fileTs) && (!Number.isFinite(localTs) || fileTs > localTs);
+
+          if (fileIsNewer) {
+            browserDb.data = {
+              version: 1,
+              updatedAt: fileData.updatedAt ?? '',
+              experiences: fileData.experiences,
+              scenePoints: fileData.scenePoints ?? {},
             };
-          }
-          for (const [expId, scenesMap] of Object.entries(browserDb.data.scenePoints ?? {}) as Array<
-            [ExperienceId, Record<SceneId, StoredScenePoint[]> | undefined]
-          >) {
-            if (!scenesMap) continue;
-            merged.scenePoints![expId] = {
-              ...(merged.scenePoints![expId] ?? {}),
-              ...scenesMap,
+          } else {
+            const merged: PointsDatabaseSchema = {
+              version: 1,
+              updatedAt: browserDb.data.updatedAt || fileData.updatedAt || '',
+              experiences: { ...fileData.experiences },
+              scenePoints: { ...(fileData.scenePoints ?? {}) },
             };
+            for (const [expId, scenesMap] of Object.entries(browserDb.data.experiences) as Array<
+              [ExperienceId, Record<SceneId, StoredLinkPoint[]> | undefined]
+            >) {
+              if (!scenesMap) continue;
+              merged.experiences[expId] = {
+                ...(merged.experiences[expId] ?? {}),
+                ...scenesMap,
+              };
+            }
+            for (const [expId, scenesMap] of Object.entries(browserDb.data.scenePoints ?? {}) as Array<
+              [ExperienceId, Record<SceneId, StoredScenePoint[]> | undefined]
+            >) {
+              if (!scenesMap) continue;
+              merged.scenePoints![expId] = {
+                ...(merged.scenePoints![expId] ?? {}),
+                ...scenesMap,
+              };
+            }
+            browserDb.data = merged;
           }
-          browserDb.data = merged;
           browserDb.write();
         }
       }
