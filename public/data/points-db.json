@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T07:21:43.505Z",
+  "updatedAt": "2026-12-19T09:13:01.043Z",
   "experiences": {
     "gaia": {
       "punto-2": [
@@ -203,8 +203,8 @@
         {
           "id": "pt-gaia-20-4",
           "nodeId": "gaia-20",
-          "yaw": 142.15,
-          "pitch": -15.6,
+          "yaw": 101.06,
+          "pitch": -20.29,
           "arrivalYaw": 0
         },
         {

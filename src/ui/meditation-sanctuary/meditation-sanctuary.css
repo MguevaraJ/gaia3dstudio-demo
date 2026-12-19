@@ -1,0 +1,834 @@
+.meditation-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.meditation-stage[hidden] {
+  display: none;
+}
+
+/* ─── Orbes flotantes 360° ─────────────────────────────────── */
+
+.meditation-orb {
+  --med-accent: #38e8d5;
+  --med-accent-2: #3b82f6;
+  --med-glow-rgb: 56, 232, 213;
+  --med-float-delay: 0s;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate3d(var(--orb-x, -9999px), var(--orb-y, -9999px), 0) translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+  will-change: transform, opacity;
+}
+
+.meditation-orb.is-visible {
+  opacity: 1;
+}
+
+.meditation-orb[data-orb-state='chosen'] {
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 0.48s ease, filter 0.48s ease;
+}
+
+.meditation-orb[data-orb-state='chosen'] .meditation-orb-float {
+  scale: 1.65;
+  transition: scale 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meditation-orb[data-orb-state='dismissed'] {
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity 0.38s ease, filter 0.38s ease;
+}
+
+.meditation-orb-float {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  scale: 1;
+  animation: meditation-levitate 5.6s ease-in-out infinite;
+  animation-delay: var(--med-float-delay);
+  transition: scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meditation-orb:hover .meditation-orb-float,
+.meditation-orb:focus-visible .meditation-orb-float {
+  scale: 1.1;
+}
+
+.meditation-orb:focus-visible {
+  outline: none;
+}
+
+.meditation-orb:focus-visible .meditation-orb-label {
+  box-shadow: 0 0 0 2px var(--med-accent), 0 10px 28px rgba(4, 10, 20, 0.45);
+}
+
+.meditation-orb-aura {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--med-glow-rgb), 0.44) 0%,
+    rgba(var(--med-glow-rgb), 0.14) 48%,
+    rgba(var(--med-glow-rgb), 0) 74%
+  );
+  scale: 1;
+  filter: blur(10px);
+  animation: meditation-breathe 4.8s ease-in-out infinite;
+  animation-delay: var(--med-float-delay);
+  transition: scale 0.4s ease, filter 0.4s ease;
+}
+
+.meditation-orb:hover .meditation-orb-aura {
+  scale: 1.18;
+  filter: blur(13px) brightness(1.22);
+}
+
+.meditation-orb-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(var(--med-glow-rgb), 0.48);
+  box-shadow: 0 0 14px rgba(var(--med-glow-rgb), 0.25);
+  pointer-events: none;
+}
+
+.meditation-orb-ring::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px var(--med-accent);
+  transform: translateX(-50%);
+}
+
+.meditation-orb-ring--a {
+  animation: meditation-orbit-a 9.5s linear infinite;
+}
+
+.meditation-orb-ring--b {
+  inset: 10px;
+  border-color: rgba(255, 255, 255, 0.3);
+  animation: meditation-orbit-b 13s linear infinite;
+}
+
+.meditation-orb-ring--b::after {
+  width: 4.5px;
+  height: 4.5px;
+  background: var(--med-accent);
+}
+
+.meditation-orb:hover .meditation-orb-ring--a {
+  border-color: rgba(var(--med-glow-rgb), 0.86);
+  box-shadow: 0 0 22px rgba(var(--med-glow-rgb), 0.55);
+}
+
+.meditation-orb:hover .meditation-orb-ring--b {
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 0 18px rgba(var(--med-glow-rgb), 0.38);
+}
+
+.meditation-orb-sphere {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.16) 24%, transparent 52%),
+    radial-gradient(circle at 68% 72%, var(--med-accent-2) 0%, transparent 62%),
+    radial-gradient(circle at 38% 58%, var(--med-accent) 0%, rgba(12, 22, 36, 0.65) 100%);
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.45),
+    inset -8px -10px 20px rgba(8, 16, 30, 0.42),
+    0 0 26px rgba(var(--med-glow-rgb), 0.55),
+    0 0 54px rgba(var(--med-glow-rgb), 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  overflow: hidden;
+}
+
+.meditation-orb-core {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(var(--med-glow-rgb), 0.65),
+    rgba(255, 255, 255, 0.5),
+    rgba(var(--med-glow-rgb), 0.12),
+    rgba(255, 255, 255, 0.05)
+  );
+  filter: blur(5px);
+  animation: meditation-core-spin 8s linear infinite;
+}
+
+.meditation-orb-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 14px 7px;
+  border-radius: 999px;
+  background: rgba(10, 18, 30, 0.52);
+  border: 1px solid rgba(var(--med-glow-rgb), 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(4, 10, 20, 0.36);
+  transition: transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+}
+
+.meditation-orb:hover .meditation-orb-label {
+  transform: translateY(-2px);
+  background: rgba(10, 18, 30, 0.72);
+  border-color: rgba(var(--med-glow-rgb), 0.72);
+}
+
+.meditation-orb-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(var(--med-glow-rgb), 0.45);
+}
+
+.meditation-orb-subtitle {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(232, 244, 252, 0.76);
+}
+
+/* ─── Transición portal cromático ──────────────────────────── */
+
+.meditation-portal {
+  --portal-x: 50%;
+  --portal-y: 50%;
+  --med-accent: #38e8d5;
+  --med-accent-2: #3b82f6;
+  --med-glow-rgb: 56, 232, 213;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meditation-portal.is-active {
+  opacity: 1;
+}
+
+.meditation-portal-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--portal-x) var(--portal-y),
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(var(--med-glow-rgb), 0.56) 24%,
+    color-mix(in srgb, var(--med-accent-2) 38%, rgba(8, 16, 28, 0.68)) 62%,
+    rgba(6, 12, 22, 0.72) 100%
+  );
+  transform: scale(0.18);
+  transform-origin: var(--portal-x) var(--portal-y);
+  opacity: 0;
+}
+
+.meditation-portal.is-active .meditation-portal-veil {
+  animation: meditation-portal-bloom 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.meditation-portal-ring {
+  position: absolute;
+  left: var(--portal-x);
+  top: var(--portal-y);
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 32px rgba(var(--med-glow-rgb), 0.85), inset 0 0 24px rgba(var(--med-glow-rgb), 0.5);
+  transform: translate(-50%, -50%) scale(0.35);
+  opacity: 0;
+}
+
+.meditation-portal.is-active .meditation-portal-ring--1 {
+  animation: meditation-ripple 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.meditation-portal.is-active .meditation-portal-ring--2 {
+  border-color: rgba(var(--med-glow-rgb), 0.75);
+  animation: meditation-ripple 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+}
+
+/* ─── HUD minimalista de experiencia activa ────────────────── */
+
+.meditation-hud {
+  --med-accent: #38e8d5;
+  --med-glow-rgb: 56, 232, 213;
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 7px 14px;
+  border-radius: 999px;
+  background: rgba(10, 18, 30, 0.62);
+  border: 1px solid rgba(var(--med-glow-rgb), 0.38);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 34px rgba(4, 10, 20, 0.42), 0 0 26px rgba(var(--med-glow-rgb), 0.16);
+  color: #f8fafc;
+  pointer-events: auto;
+  animation: meditation-hud-in 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meditation-hud[hidden] {
+  display: none;
+}
+
+.meditation-hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 4px;
+}
+
+.meditation-hud-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--med-accent);
+  box-shadow: 0 0 12px var(--med-accent);
+  animation: meditation-breathe 4.4s ease-in-out infinite;
+}
+
+.meditation-hud-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.meditation-hud-kicker {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(226, 240, 250, 0.66);
+}
+
+.meditation-hud-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.meditation-hud-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.meditation-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.meditation-hud-btn--primary {
+  background: rgba(var(--med-glow-rgb), 0.18);
+  border-color: rgba(var(--med-glow-rgb), 0.5);
+  color: #ffffff;
+}
+
+.meditation-hud-btn[aria-pressed='true'] {
+  background: rgba(var(--med-glow-rgb), 0.2);
+  border-color: rgba(var(--med-glow-rgb), 0.55);
+  color: #ffffff;
+}
+
+.meditation-hud.is-paused .meditation-hud-dot {
+  animation-play-state: paused;
+  opacity: 0.45;
+}
+
+/* ─── Capa de sesión guiada (transparente al arrastre 360°) ── */
+
+.meditation-session-host {
+  --med-accent: #38e8d5;
+  --med-accent-2: #3b82f6;
+  --med-glow-rgb: 56, 232, 213;
+  position: absolute;
+  inset: 0 0 88px;
+  display: grid;
+  place-items: center;
+  padding: 24px 20px;
+  pointer-events: none;
+  animation: meditation-session-in 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meditation-session-host[hidden] {
+  display: none;
+}
+
+.med-session {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #f8fafc;
+  max-width: min(640px, 92vw);
+  text-shadow: 0 2px 14px rgba(4, 14, 24, 0.65);
+}
+
+.med-session.is-paused * {
+  animation-play-state: paused !important;
+}
+
+.med-session-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 20, 30, 0.44);
+  border: 1px solid rgba(var(--med-glow-rgb), 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(235, 250, 248, 0.92);
+}
+
+.med-session-cue {
+  margin: 14px 0 0;
+  font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  text-wrap: balance;
+  color: #ffffff;
+}
+
+/* ─── Sesión 1: Para personas (Esfera de respiración 60 s) ── */
+
+.med-session--personal {
+  gap: 8px;
+}
+
+.med-breath-wrap {
+  position: relative;
+  width: clamp(168px, 26svh, 232px);
+  height: clamp(168px, 26svh, 232px);
+  margin-top: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.med-breath-halo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--med-glow-rgb), 0.36) 0%,
+    rgba(var(--med-glow-rgb), 0.12) 52%,
+    rgba(var(--med-glow-rgb), 0) 74%
+  );
+  filter: blur(12px);
+  will-change: transform;
+}
+
+.med-breath-orb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.12) 28%, transparent 56%),
+    radial-gradient(circle at 66% 72%, rgba(var(--med-glow-rgb), 0.34) 0%, rgba(10, 26, 38, 0.42) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 0 0 28px rgba(255, 255, 255, 0.32),
+    0 0 36px rgba(var(--med-glow-rgb), 0.42),
+    0 12px 38px rgba(4, 14, 24, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: transform;
+}
+
+.med-breath-clock {
+  font-size: clamp(1.35rem, 2.8svh, 1.85rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(4, 14, 24, 0.5);
+}
+
+/* ─── Sesión 2: Para empresas (Siete luces 75 s) ──────────── */
+
+.med-session--corporate {
+  gap: clamp(20px, 4.2dvh, 38px);
+}
+
+.med-seven-track {
+  position: relative;
+  width: min(36dvh, 52vw);
+  height: clamp(210px, 38dvh, 360px);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.45)) center / 1.5px 100% no-repeat;
+}
+
+.med-seven-orbit {
+  position: absolute;
+  inset: -5% 21%;
+  border: 1.75px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px rgba(255, 255, 255, 0.8),
+    0 0 18px rgba(var(--med-glow-rgb), 0.55),
+    inset 0 0 14px rgba(255, 255, 255, 0.35);
+  transform: rotate(24deg);
+  animation: med-seven-orbit 12s ease-in-out infinite alternate;
+}
+
+.med-seven-orbit--alt {
+  animation: med-seven-orbit 15s ease-in-out infinite alternate-reverse;
+  scale: -1 1;
+}
+
+.med-seven-plinth {
+  position: absolute;
+  top: 99%;
+  width: 136%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 255, 255, 0.95),
+    rgba(230, 244, 255, 0.65) 42%,
+    rgba(var(--med-glow-rgb), 0.48) 66%,
+    rgba(255, 255, 255, 0.78) 76%,
+    transparent 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 18px rgba(255, 255, 255, 0.75),
+    0 8px 22px rgba(var(--med-glow-rgb), 0.42);
+}
+
+.med-seven-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px 2px #ffffff, 0 0 14px 4px rgba(var(--med-glow-rgb), 0.85);
+  animation: med-seven-sparks ease-in-out infinite;
+  opacity: 0;
+}
+
+.med-seven-light {
+  position: relative;
+  border-radius: 50%;
+  width: clamp(14px, 2.8dvh, 26px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 37% 30%, #ffffff 4%, var(--light-c) 46%, #14263b);
+  color: var(--light-c);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65), 0 2px 8px rgba(6, 16, 32, 0.55);
+  transition: box-shadow 0.6s ease;
+}
+
+.med-seven-light.is-lit {
+  box-shadow:
+    0 0 5px 2px #ffffff,
+    0 0 16px 6px currentColor,
+    0 0 38px 12px currentColor;
+}
+
+.med-seven-light.is-active::after {
+  content: '';
+  position: absolute;
+  inset: -80%;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 16px 4px currentColor, inset 0 0 14px currentColor;
+  transform: scale(var(--size, 1));
+}
+
+.med-seven-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 580px;
+}
+
+.med-seven-message {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.9dvh, 1.04rem);
+  line-height: 1.42;
+  color: rgba(240, 249, 255, 0.92);
+  text-wrap: balance;
+}
+
+.med-seven-clock {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(10, 20, 30, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #e6f6ff;
+}
+
+@keyframes med-seven-orbit {
+  from {
+    transform: rotate(14deg) scaleX(0.82);
+  }
+  to {
+    transform: rotate(39deg) scaleX(1.08);
+  }
+}
+
+@keyframes med-seven-sparks {
+  0%, 75% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes meditation-session-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.meditation-hud-btn:hover {
+  background: rgba(var(--med-glow-rgb), 0.22);
+  border-color: rgba(var(--med-glow-rgb), 0.56);
+}
+
+.meditation-hud-btn:active {
+  transform: scale(0.97);
+}
+
+.meditation-hud-btn--exit {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.meditation-hud-btn--exit:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+/* ─── Keyframes ────────────────────────────────────────────── */
+
+@keyframes meditation-levitate {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -13px, 0);
+  }
+}
+
+@keyframes meditation-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes meditation-orbit-a {
+  0% {
+    transform: rotateX(66deg) rotateY(22deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(66deg) rotateY(22deg) rotateZ(360deg);
+  }
+}
+
+@keyframes meditation-orbit-b {
+  0% {
+    transform: rotateX(58deg) rotateY(-42deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(58deg) rotateY(-42deg) rotateZ(0deg);
+  }
+}
+
+@keyframes meditation-core-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes meditation-portal-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+  45% {
+    opacity: 0.94;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0.78;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes meditation-ripple {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(16);
+  }
+}
+
+@keyframes meditation-hud-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  .meditation-orb-float {
+    width: 94px;
+    height: 94px;
+  }
+
+  .meditation-orb-sphere {
+    width: 56px;
+    height: 56px;
+  }
+
+  .meditation-hud {
+    bottom: 18px;
+    max-width: calc(100vw - 20px);
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 20px;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .meditation-hud-divider {
+    display: none;
+  }
+
+  .meditation-hud-btn {
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+
+  .med-seven-track {
+    height: 30dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meditation-orb-float,
+  .meditation-orb-aura,
+  .meditation-orb-ring,
+  .meditation-orb-core,
+  .meditation-hud-dot {
+    animation: none;
+  }
+}
+
+/* ─── Modo inmersivo limpio durante una experiencia activa ─── */
+#tour[data-meditation-active] .tour-hotspot,
+#tour[data-meditation-active] .point-hotspot,
+#tour[data-meditation-active] .gaia-marker,
+#tour[data-meditation-active] .product-hotspot,
+#tour[data-meditation-active] .viewer-route-guide,
+#tour[data-meditation-active] .route-guide-hud,
+#tour[data-meditation-active] .gaia-worlds-dock,
+#tour[data-meditation-active] .gaia-worlds-toggle,
+#tour[data-meditation-active] #tour-location,
+#tour[data-meditation-active] #tour-brand,
+#tour[data-meditation-active] #vr-mode-button,
+#tour[data-meditation-active] #gaia-float {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 320ms ease, visibility 0s linear 320ms !important;
+}

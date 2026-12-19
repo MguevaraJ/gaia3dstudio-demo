@@ -81,6 +81,22 @@ export function createPanorama(
   const initialSceneId = activeScenes[0].id;
   let initialTilesSettled = false;
   let activeTileTracker: ActiveTileTracker | undefined;
+  let sceneGeneration = 0;
+  let expectedSceneId: SceneId | undefined;
+  let sceneAbortController = new AbortController();
+  let navToken = 0;
+  let activeSetNodePromise: Promise<unknown> | undefined;
+
+  function createAbortError(): Error {
+    return new DOMException('Stale scene tile request aborted', 'AbortError');
+  }
+
+  function advanceSceneGeneration(nextSceneId: SceneId) {
+    sceneGeneration++;
+    expectedSceneId = nextSceneId;
+    sceneAbortController.abort();
+    sceneAbortController = new AbortController();
+  }
 
   function startTileTracking(sceneId: SceneId): ActiveTileTracker {
     if (activeTileTracker && !activeTileTracker.settled) {
@@ -105,6 +121,10 @@ export function createPanorama(
   }
 
   const sceneById = new Map<SceneId, Scene>(activeScenes.map((scene) => [scene.id, scene]));
+  const panoramaRootPrefix = `${panoramaPath(initialSceneId).slice(0, -initialSceneId.length)}`;
+  const scenePathPrefix = new Map<SceneId, string>(
+    activeScenes.map((scene) => [scene.id, `${panoramaPath(scene.id)}/`]),
+  );
   const nodes = new Map(activeScenes.map((scene) => {
     const path = panoramaPath(scene.id);
     return [scene.id, {
@@ -114,6 +134,9 @@ export function createPanorama(
         baseUrl: withPanoramaVersion(`${path}/preview.jpg`),
         levels: activeLevels,
         tileUrl: (col: number, row: number, level: number) => {
+          if (expectedSceneId && expectedSceneId !== scene.id) {
+            return null;
+          }
           const url = withPanoramaVersion(`${path}/${activeLevels[level].width}/${col}-${row}.jpg`);
           const tracker = activeTileTracker;
           if (tracker && !tracker.settled && tracker.collecting && tracker.sceneId === scene.id) {
@@ -202,21 +225,76 @@ export function createPanorama(
   const origLoadImage = textureLoader.loadImage.bind(textureLoader);
   textureLoader.loadImage = ((...args: Parameters<typeof textureLoader.loadImage>) => {
     const [url] = args;
+    const isPanoramaAsset = typeof url === 'string' && url.startsWith(panoramaRootPrefix);
+    if (isPanoramaAsset && expectedSceneId) {
+      const expectedPrefix = scenePathPrefix.get(expectedSceneId);
+      if (expectedPrefix && !url.startsWith(expectedPrefix)) {
+        return Promise.reject(createAbortError());
+      }
+    }
+
+    const requestGen = sceneGeneration;
+    const signal = sceneAbortController.signal;
     const tracker = activeTileTracker;
     const isTrackedTile =
       tracker !== undefined &&
       !tracker.settled &&
       typeof url === 'string' &&
       tracker.trackedUrls.has(url);
-    if (!isTrackedTile || !tracker) {
-      return origLoadImage(...args);
+
+    if (isTrackedTile && tracker) {
+      tracker.loaderSawTile = true;
+      tracker.inFlightCount++;
     }
-    tracker.loaderSawTile = true;
-    tracker.inFlightCount++;
-    return origLoadImage(...args).finally(() => {
-      tracker.trackedUrls.delete(url);
-      tracker.inFlightCount = Math.max(0, tracker.inFlightCount - 1);
-      for (const listener of tracker.listeners) listener();
+
+    const rawPromise = origLoadImage(...args);
+    const finalizeTracked = () => {
+      if (isTrackedTile && tracker && typeof url === 'string') {
+        tracker.trackedUrls.delete(url);
+        tracker.inFlightCount = Math.max(0, tracker.inFlightCount - 1);
+        for (const listener of tracker.listeners) listener();
+      }
+    };
+
+    if (!isPanoramaAsset) {
+      return isTrackedTile ? rawPromise.finally(finalizeTracked) : rawPromise;
+    }
+
+    return new Promise<Awaited<ReturnType<typeof origLoadImage>>>((resolve, reject) => {
+      let settled = false;
+      const onAbort = () => {
+        if (settled) return;
+        settled = true;
+        finalizeTracked();
+        reject(createAbortError());
+      };
+
+      if (signal.aborted || sceneGeneration !== requestGen) {
+        onAbort();
+        return;
+      }
+
+      signal.addEventListener('abort', onAbort, { once: true });
+      rawPromise.then(
+        (img) => {
+          signal.removeEventListener('abort', onAbort);
+          if (settled) return;
+          settled = true;
+          finalizeTracked();
+          if (signal.aborted || sceneGeneration !== requestGen) {
+            reject(createAbortError());
+            return;
+          }
+          resolve(img);
+        },
+        (err) => {
+          signal.removeEventListener('abort', onAbort);
+          if (settled) return;
+          settled = true;
+          finalizeTracked();
+          reject(signal.aborted || sceneGeneration !== requestGen ? createAbortError() : err);
+        },
+      );
     });
   }) as typeof textureLoader.loadImage;
 
@@ -606,6 +684,7 @@ export function createPanorama(
 
   tour.addEventListener('node-changed', ({ node }) => {
     const id = node.id as SceneId;
+    expectedSceneId = id;
     if (activeTransitionLoaderToken !== undefined) {
       transitionLoader?.complete(activeTransitionLoaderToken);
       activeTransitionLoaderToken = undefined;
@@ -792,6 +871,7 @@ export function createPanorama(
       if (fromId === id && !retry) {
         return true;
       }
+      const token = ++navToken;
       const shouldTransition = Boolean(fromId && fromId !== id && container.dataset.vrActive !== 'true');
       const targetName = nodes.get(id)?.name;
       const reduced = isReducedMotion();
@@ -803,30 +883,40 @@ export function createPanorama(
           crossfadeAnim = undefined;
           overlayDissolver.clear();
 
-          const previewReady = preloadImage(`${targetPath}/preview.jpg`, 'high');
+          const previewReady = preloadImage(withPanoramaVersion(`${targetPath}/preview.jpg`), 'high');
           const link = fromId ? sceneById.get(fromId)?.links.find((l) => l.nodeId === id) : undefined;
 
           if (!reduced && fromId && link) {
             await viewer.stopAnimation();
+            if (token !== navToken) return false;
             const targetPos = viewer.dataHelper.cleanPosition(link.position);
             await animateDirectionalWalk(targetPos.yaw);
+            if (token !== navToken) return false;
             if (currentSceneId !== id) {
               activeTransitionLoaderToken = transitionLoader?.schedule(targetName, 260);
             }
             await previewReady;
           } else {
             await viewer.stopAnimation();
+            if (token !== navToken) return false;
             if (currentSceneId !== id) {
               activeTransitionLoaderToken = transitionLoader?.schedule(targetName, 320);
             }
             await previewReady;
           }
+          if (token !== navToken) return false;
 
           const captured = await captureOutgoingFrame(120);
+          if (token !== navToken) return false;
           overlayDissolver.capture(OUTGOING_DOM_OVERLAYS);
           if (captured) {
             crossfadeCanvas.dataset.active = 'true';
           }
+        }
+
+        if (activeSetNodePromise) {
+          await activeSetNodePromise.catch(() => {});
+          if (token !== navToken) return false;
         }
 
         resetWalkState();
@@ -834,7 +924,21 @@ export function createPanorama(
 
         const isInitialBootLoad = !fromId && id === initialSceneId && !initialTilesSettled;
         const tracker = isInitialBootLoad ? startTileTracking(id) : undefined;
-        const moved = await tour.setCurrentNode(id, { forceUpdate: retry });
+        advanceSceneGeneration(id);
+        const setNodePromise = tour.setCurrentNode(id, { forceUpdate: retry });
+        activeSetNodePromise = setNodePromise;
+        let moved = false;
+        try {
+          moved = await setNodePromise;
+        } finally {
+          if (activeSetNodePromise === setNodePromise) {
+            activeSetNodePromise = undefined;
+          }
+        }
+        if (!moved && token === navToken && currentSceneId) {
+          expectedSceneId = currentSceneId;
+        }
+        if (token !== navToken) return false;
         if (moved && isInitialBootLoad && tracker) {
           await waitForTrackedTiles(tracker, 20000, false);
           initialTilesSettled = true;
@@ -842,38 +946,42 @@ export function createPanorama(
         }
         return moved;
       } finally {
-        resetWalkState();
-        if (activeTransitionLoaderToken !== undefined) {
-          transitionLoader?.complete(activeTransitionLoaderToken);
-          activeTransitionLoaderToken = undefined;
-        }
-        delete container.dataset.sceneTransitioning;
-        if (shouldTransition && crossfadeCanvas.dataset.active === 'true') {
-          await waitForNextRender(120);
-          overlayDissolver.dissolve(reduced, 640);
-          if (typeof crossfadeCanvas.animate === 'function') {
-            const anim = crossfadeCanvas.animate(
-              [
-                { opacity: 1, transform: 'scale(1)' },
-                { opacity: 0, transform: reduced ? 'scale(1)' : 'scale(1.06)' },
-              ],
-              { duration: reduced ? 280 : 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-            );
-            crossfadeAnim = anim;
-            void anim.finished
-              .catch(() => {})
-              .finally(() => {
-                if (crossfadeAnim === anim) {
-                  delete crossfadeCanvas.dataset.active;
-                  crossfadeAnim = undefined;
-                }
-              });
+        if (token === navToken) {
+          resetWalkState();
+          if (activeTransitionLoaderToken !== undefined) {
+            transitionLoader?.complete(activeTransitionLoaderToken);
+            activeTransitionLoaderToken = undefined;
+          }
+          delete container.dataset.sceneTransitioning;
+          if (shouldTransition && crossfadeCanvas.dataset.active === 'true') {
+            await waitForNextRender(120);
+            if (token === navToken) {
+              overlayDissolver.dissolve(reduced, 640);
+              if (typeof crossfadeCanvas.animate === 'function') {
+                const anim = crossfadeCanvas.animate(
+                  [
+                    { opacity: 1, transform: 'scale(1)' },
+                    { opacity: 0, transform: reduced ? 'scale(1)' : 'scale(1.06)' },
+                  ],
+                  { duration: reduced ? 280 : 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                );
+                crossfadeAnim = anim;
+                void anim.finished
+                  .catch(() => {})
+                  .finally(() => {
+                    if (crossfadeAnim === anim) {
+                      delete crossfadeCanvas.dataset.active;
+                      crossfadeAnim = undefined;
+                    }
+                  });
+              } else {
+                delete crossfadeCanvas.dataset.active;
+                overlayDissolver.clear();
+              }
+            }
           } else {
-            delete crossfadeCanvas.dataset.active;
             overlayDissolver.clear();
           }
-        } else {
-          overlayDissolver.clear();
         }
       }
     },

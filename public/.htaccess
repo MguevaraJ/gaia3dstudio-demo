@@ -1,10 +1,12 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  RewriteCond %{REQUEST_URI} ^(.*)/(experiences|gaia|universal)/$
+  RewriteRule ^experiences/?$ / [R=301,L]
+
+  RewriteCond %{REQUEST_URI} ^(.*)/(gaia|universal)/$
   RewriteRule ^ %1/%2 [R=301,L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(experiences|gaia|universal)/?$ index.html [L]
+  RewriteRule ^(gaia|universal)/?$ index.html [L]
 </IfModule>

@@ -373,7 +373,6 @@ export const gaiaExtraScenes: Scene[] = [
     name: 'Santuario de Meditación',
     description:
       'Espacio sereno enmarcado por un gran óculo hacia las montañas al amanecer, diseñado para experiencias inmersivas de respiración y calma.',
-    videoPanorama: true,
     products: [],
     points: [
       {
@@ -399,11 +398,6 @@ export const gaiaExtraScenes: Scene[] = [
         label: 'Avatares holográficos',
         description: 'Tres guías digitales a escala real sobre pedestales luminosos listos para interactuar.',
         position: { yaw: '50deg', pitch: '0deg' },
-      },
-      {
-        label: 'Estación Edificio',
-        description: 'Consola curva y pantalla interactiva dedicadas al diseño arquitectónico del complejo.',
-        position: { yaw: '-14deg', pitch: '-4deg' },
       },
     ],
     links: [
